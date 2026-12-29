@@ -13,6 +13,9 @@ SetCompressor /SOLID lzma
 !ifndef APP_PROJECT
   !define APP_PROJECT "MaaPetit"
 !endif
+!ifndef APP_EXE
+  !define APP_EXE "MaaPetit.exe"
+!endif
 !ifndef RUN_REG_KEY
   !define RUN_REG_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 !endif
@@ -23,7 +26,7 @@ SetCompressor /SOLID lzma
 !define MUI_UNICON "${APP_ICON}"
 !define MUI_ABORTWARNING
 !define MUI_COMPONENTSPAGE_NODESC
-!define MUI_FINISHPAGE_RUN "$INSTDIR\MaaPetit.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 ; The built-in page rejects A:/ before .onVerifyInstDir. Read its raw edit on
@@ -341,7 +344,7 @@ loop:
   StrCmp $3 0 done
   System::Call '*$1(i, i, i.r4)'
   System::Call '*$1(i, i, i, p, i, i, i, i, i, &w260.r2)'
-  StrCmp $2 "MaaPetit.exe" found
+  StrCmp $2 "${APP_EXE}" found
   StrCmp $2 "maapetitd.exe" found
   StrCmp $INSTDIR "" next
   StrCmp $2 "python.exe" inspect_python
@@ -446,7 +449,7 @@ Function BeginUpgradeStash
   StrCpy $UpgradeStashError 0
   StrCpy $UpgradeInstallPhase 0
   StrCpy $UpgradeRestoreError 0
-  ${IfNot} ${FileExists} "$INSTDIR\MaaPetit.exe"
+  ${IfNot} ${FileExists} "$INSTDIR\${APP_EXE}"
   ${AndIfNot} ${FileExists} "$INSTDIR\interface.json"
   ${AndIfNot} ${FileExists} "$INSTDIR\maapetitd.exe"
   ${AndIfNot} ${FileExists} "$INSTDIR\${UPGRADE_STASH_PREFIX}*"
@@ -652,7 +655,7 @@ core_files_ready:
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "MaaPetit"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${APP_VERSION}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "MaaPetit contributors"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\MaaPetit.exe"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\${APP_EXE}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '$\"$INSTDIR\Uninstall.exe$\" /S'
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
@@ -662,10 +665,10 @@ core_files_ready:
 SectionEnd
 Section "$(StartMenu)" SEC_START
   CreateDirectory "$SMPROGRAMS\MaaPetit"
-  CreateShortcut "$SMPROGRAMS\MaaPetit\MaaPetit.lnk" "$INSTDIR\MaaPetit.exe"
+  CreateShortcut "$SMPROGRAMS\MaaPetit\MaaPetit.lnk" "$INSTDIR\${APP_EXE}"
 SectionEnd
 Section /o "$(Desktop)" SEC_DESKTOP
-  CreateShortcut "$DESKTOP\MaaPetit.lnk" "$INSTDIR\MaaPetit.exe"
+  CreateShortcut "$DESKTOP\MaaPetit.lnk" "$INSTDIR\${APP_EXE}"
 SectionEnd
 
 Function un.CleanLegacyRunKeys
@@ -680,7 +683,7 @@ Function un.CleanLegacyRunKeys
     StrCpy $5 1
   ${EndIf}
   ${If} $R6 != ""
-    StrCpy $0 "$R6\MaaPetit.exe"
+    StrCpy $0 "$R6\${APP_EXE}"
     StrCpy $1 "mxu"
   clean_run_loop:
     ClearErrors
@@ -789,16 +792,16 @@ Section "Uninstall"
   ${EndIf}
   ; 5. Run maintenance cleanup before deleting MaaPetit.exe and manifest files.
   ${If} $R6 != ""
-    IfFileExists "$INSTDIR\MaaPetit.exe" 0 missing_main_exe
+    IfFileExists "$INSTDIR\${APP_EXE}" 0 missing_main_exe
       StrCpy $0 1
       ClearErrors
       ${If} ${Silent}
-        ExecWait '"$INSTDIR\MaaPetit.exe" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}" --no-elevation' $0
+        ExecWait '"$INSTDIR\${APP_EXE}" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}" --no-elevation' $0
       ${ElseIf} $R8 == 0
       ${AndIf} $R7 == 1
-        ExecWait '"$INSTDIR\MaaPetit.exe" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}" --clear-credentials' $0
+        ExecWait '"$INSTDIR\${APP_EXE}" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}" --clear-credentials' $0
       ${Else}
-        ExecWait '"$INSTDIR\MaaPetit.exe" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}"' $0
+        ExecWait '"$INSTDIR\${APP_EXE}" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}"' $0
       ${EndIf}
       ${If} ${Errors}
       ${OrIf} $0 != 0

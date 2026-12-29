@@ -716,15 +716,16 @@ def write_installer_includes(stage_dir: Path, include_dir: Path) -> InstallerInc
 
 
 def build_installer(stage_dir: Path, version: str, output_exe: Path, *,
-                    makensis_path: Path | None = None, project: str | None = None) -> Path:
+                    makensis_path: Path | None = None, project: str | None = None,
+                    exe_name: str = "MaaPetit.exe") -> Path:
     compiler = makensis_path or find_makensis()
     if compiler is None:
         raise FileNotFoundError("NSIS 3 makensis.exe not found; set MAAPETIT_MAKENSIS or use --installer skip")
     if not re_version(version):
         raise ValueError("Invalid installer version")
     stage_dir = stage_dir.resolve()
-    if not (stage_dir / "MaaPetit.exe").is_file():
-        raise ValueError("Installer input must contain MaaPetit.exe at its root")
+    if not (stage_dir / exe_name).is_file():
+        raise ValueError(f"Installer input must contain {exe_name} at its root")
     app_project = resolve_installer_project(stage_dir, project)
     output_exe = output_exe.resolve()
     output_exe.parent.mkdir(parents=True, exist_ok=True)
@@ -732,6 +733,7 @@ def build_installer(stage_dir: Path, version: str, output_exe: Path, *,
         includes = write_installer_includes(stage_dir, Path(temp))
         command = [str(compiler), "/INPUTCHARSET", "UTF8", f"/DAPP_VERSION={version}",
                    f"/DAPP_PROJECT={nsis_string(app_project)}",
+                   f"/DAPP_EXE={nsis_string(exe_name)}",
                    f"/DUPGRADE_STASH_PREFIX={UPGRADE_STASH_PREFIX}",
                    f"/DOUTPUT_FILE={output_exe}", f"/DINSTALL_FILES={includes.install}",
                    f"/DUNINSTALL_FILES={includes.uninstall}",
@@ -771,12 +773,16 @@ def installer_from_input(input_path: Path, output: Path | None = None) -> Path:
         else:
             raise ValueError("Installer --input must be a portable ZIP or runtime directory")
         version = read_json(stage / "interface.json")["version"]
-        return build_installer(stage, version, output or ROOT / "artifacts" / f"MaaPetit-v{version}-win-x86_64-setup.exe")
+        exe_name = next(
+            (f.name for f in stage.glob("*.exe") if f.name.lower() != "maapetitd.exe"),
+            "MaaPetit.exe",
+        )
+        return build_installer(stage, version, output or ROOT / "artifacts" / f"MaaPetit-v{version}-win-x86_64-setup.exe", exe_name=exe_name)
 
 
 def package(executable: Path, *, client_cache: Path | None = None, save_cache: Path | None = None,
             installer_mode: Literal["auto", "required", "skip"] = "auto",
-            signing_key_pem: str | None = None) -> None:
+            signing_key_pem: str | None = None, exe_name: str = "MaaPetit.exe") -> None:
     signing_key = signing_key_pem if signing_key_pem is not None else os.environ.get("INTEGRITY_SIGNING_KEY", "")
     if installer_mode not in {"auto", "required", "skip"}:
         raise ValueError("Invalid installer mode")
@@ -793,7 +799,7 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
     stage = ROOT / ".build/staging" / uuid.uuid4().hex
     try:
         stage = prepare(stage, verify=False)
-        shutil.copy2(executable, stage / "MaaPetit.exe")
+        shutil.copy2(executable, stage / exe_name)
         shutil.copy2(executable.with_name("maapetitd.exe"), stage / "maapetitd.exe")
         if cached_licenses is not None:
             shutil.copytree(cached_licenses, stage / "licenses/dependencies", dirs_exist_ok=True)
@@ -825,7 +831,7 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
         packages = [binary_zip, source_zip]
         installer_exe = out / f"MaaPetit-v{version}-win-x86_64-setup.exe"
         if compiler is not None:
-            packages.append(build_installer(stage, version, installer_exe, makensis_path=compiler))
+            packages.append(build_installer(stage, version, installer_exe, makensis_path=compiler, exe_name=exe_name))
         else:
             print("Installer skipped (--installer skip or NSIS unavailable); portable and source archives are unchanged.", flush=True)
             # Do not accidentally upload a stale installer from a prior package run.
@@ -878,6 +884,7 @@ def main():
             save_cache=args.save_client_cache.resolve() if args.save_client_cache else None,
             installer_mode=args.installer,
             signing_key_pem=signing_key,
+            exe_name=args.exe_name,
         )
 
 
