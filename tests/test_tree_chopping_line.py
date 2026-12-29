@@ -1180,7 +1180,7 @@ class AiLineDetectorOptionTests(unittest.TestCase):
         # Live 12-27 11:17: a chop tile in the shade passed for the soil on the snow's far side.
         from types import SimpleNamespace
 
-        from maapetit.agent.tree_chopping.line import segment_line_route, set_line_segmenter
+        from gamepetagent.agent.tree_chopping.line import segment_line_route, set_line_segmenter
 
         soil_color = tuple(int(c) for c in cv2.cvtColor(np.uint8([[[14, 170, 110]]]), cv2.COLOR_HSV2BGR)[0, 0])
         frame = np.full((720, 1280, 3), 240, dtype=np.uint8)  # Snow all over...
@@ -1529,8 +1529,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
             nav.close()
 
     def test_a_start_back_the_way_it_came_looks_behind_first(self) -> None:
-        from maapetit.agent.navigation.line_route import start_quarter_turns
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        from gamepetagent.agent.navigation.line_route import start_quarter_turns
+        from gamepetagent.agent.tree_chopping.line import LineBranch, LineRouteView
 
         corner = (LineBranch("east", 0.0, 200),)
         for ahead, branches, behind, onward, back in (
@@ -1547,8 +1547,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
     def test_a_corner_only_remembered_is_not_turned_at_while_the_line_goes_on(self) -> None:
         # Live 12-27 03:56, a snowed-in road at night: its edge read as a branch, a step on it was gone. The line went on
         # ahead past a gap, and the camera turned off it all the same.
-        from maapetit.agent.navigation.line_route import LineRouteNavigator
-        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+        from gamepetagent.agent.navigation.line_route import LineRouteNavigator
+        from gamepetagent.agent.tree_chopping.line import LineBranch, LineRouteView
 
         further_on = (LineBranch("east", -302.0, 200), LineBranch("west", -104.0, 200))
         for name, branches, ahead, turns in (

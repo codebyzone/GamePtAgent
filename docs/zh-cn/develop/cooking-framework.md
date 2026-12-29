@@ -69,7 +69,7 @@
 
 ### 性价比做饭
 
-`value_cook` 任务（节点 `MaaPetit_ValueCook`，[#1001](https://github.com/architect9331/MaaPetit/issues/1001)）做灶台上当前选中的「完美」菜，先做售价四舍五入后多卖最多的食材搭配。
+`value_cook` 任务（节点 `GamePtAgent_ValueCook`，[#1001](https://github.com/architect9331/GamePtAgent/issues/1001)）做灶台上当前选中的「完美」菜，先做售价四舍五入后多卖最多的食材搭配。
 
 - **搭配**在 `l4/cooking_value_plan.py`，不看画面。「完美」的菜售价是 `(12 * S + 5) // 10`，`S` 是各格食材回收价的合计（分星级的按星级），所以凑整只看 `S` 除以 5 的余数。各格放的食材都不同，同一种食材的两个星级也不放在一起：每轮做完由游戏自动续料，两格放同一种食材时，下一轮可能被换成别的。只有几格都只收同一种食材时例外（`only_choice`，例如珍蟹腌笃鲜的两格竹笋）。`best` 取凑整最多的搭配；凑整相同时，依次优先食材最容易得到的（`Unit.tier`，先比搭配里最难得的那一种）、够做满一轮的、不占用窄槽位所需食材的（例如一格只能放淡水鱼、另一格任意鱼都行）、能连着做得最多的。两格的菜还限制每种搭配的份数（`_room`），免得两种鱼先用完，第三种没有搭档。`tests/test_cooking_value_cook_next.py` 用随机的小库存和穷举比对两格的菜，凑整总额几乎都等于最高值。
 - **食材分档**在 `resource/data/ingredient_tiers.json`，用 `cuisine_catalog.load_tiers` 读：水果、蔬菜、鱼和海鲜、花各从最容易得到的一档排到最难的，任务选项决定每类用到哪一档。`allowed` 按它筛每格的食材；格子不收放开的食材时用它收的最低一档，比较难易也从这一档算起，不会连带放开别的格子。加了新食材就按来源补进表里，`tests/test_ingredient_tiers.py` 拿槽位资料和图鉴数据核对，漏了或放错档会报出来。

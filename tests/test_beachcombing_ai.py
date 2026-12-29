@@ -185,7 +185,7 @@ class TestBeachDetector(unittest.TestCase):
                 self.assertNotIn("use_dml", call.kwargs)
 
     def test_beach_models_attribute_model_id_for_ort_and_cv2_fallback(self) -> None:
-        from maapetit.agent.model_metrics import model_metrics_scope
+        from gamepetagent.agent.model_metrics import model_metrics_scope
 
         with patch.object(ai, "create_ort_session", return_value=Mock()) as load:
             ai.BeachDetectorAI()
@@ -201,7 +201,7 @@ class TestBeachDetector(unittest.TestCase):
         self.addCleanup(det_fb.close)
         self.addCleanup(seg_fb.close)
         with (
-            patch.dict(os.environ, {"MAAPETIT_MODEL_METRICS": "1"}),
+            patch.dict(os.environ, {"GAMEPETAGENT_MODEL_METRICS": "1"}),
             model_metrics_scope(flush=lambda _: None) as scope,
         ):
             det_fb.detect(frame)

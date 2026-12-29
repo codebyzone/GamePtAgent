@@ -9,16 +9,16 @@ import threading
 import cv2
 import numpy as np
 
-from maapetit.agent.coastal_ai import (
+from gamepetagent.agent.coastal_ai import (
     _Cv2ModelNet,
     _OnnxNet,
     _infer_net,
     _model_id_from_path,
     _net_backend_name,
 )
-from maapetit.agent.daily.runtime import RESOURCE
-from maapetit.agent.img_types import Frame
-from maapetit.agent.ort_ctypes import OrtCtypesSession, _dml_enabled, create_ort_session
+from gamepetagent.agent.daily.runtime import RESOURCE
+from gamepetagent.agent.img_types import Frame
+from gamepetagent.agent.ort_ctypes import OrtCtypesSession, _dml_enabled, create_ort_session
 
 
 BEACH_MODEL_PATH = RESOURCE / "model" / "beachcombing" / "beachcombing_det.onnx"
@@ -265,7 +265,7 @@ _MODEL_LOCK = threading.Lock()
 
 
 def _get_model[T: (BeachDetectorAI, BeachSegmenterAI)](cache: dict[bool, T], factory: type[T]) -> T | None:
-    # Match the global ORT policy, including MAAPETIT_ORT_DML. Never reuse
+    # Match the global ORT policy, including GAMEPETAGENT_ORT_DML. Never reuse
     # a DirectML session when the current task requests CPU inference.
     use_dml = _dml_enabled()
     with _MODEL_LOCK:

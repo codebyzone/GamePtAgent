@@ -1631,7 +1631,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
     def test_indoor_map_open_failed_stops_immediately_without_second_retry(self):
         # Issue #1281：室内无法打开地图时，auto 模式必须在第 1 次开图失败后立即停止重试，
         # 绝不发起第 2 次徒劳的 8 秒开图尝试，并给出清晰的室内/仅原地聊天提示。
-        from maapetit.agent.navigation import beacon_nav
+        from gamepetagent.agent.navigation import beacon_nav
 
         clock = FakeClock(100.0)
         empty_frame = FakeFrame("indoor_empty", main_hud=True)
@@ -1714,7 +1714,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
     def test_non_map_open_nav_failures_still_retry_twice(self):
         # 非「无法打开地图」原因（如地图已打开但未找到目标、信标寻路超时、通用伪 tracker 返回 False）
         # 仍保持 MAX_CONSECUTIVE_NAV_FAILURES = 2 的正常重试行为。
-        from maapetit.agent.navigation import beacon_nav
+        from gamepetagent.agent.navigation import beacon_nav
 
         empty_frame = FakeFrame("outdoor_empty", main_hud=True)
 
@@ -1789,7 +1789,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
 
     def test_indoor_nearby_target_succeeds_without_opening_map(self):
         # 室内但目标友邻的 [F] 提示已在面前可见时，auto 模式直接交互完成聊天，绝不调用 open_map。
-        from maapetit.agent.navigation import beacon_nav
+        from gamepetagent.agent.navigation import beacon_nav
 
         clock = FakeClock(100.0)
         chat_box = (860, 260, 260, 44)
@@ -1838,7 +1838,7 @@ class TestNpcChatRealGameRegressions(unittest.TestCase):
 
     def test_open_map_dialogue_guard_enters_dialogue_instead_of_fast_failing(self):
         # open_map 命中对话保护返回 dialogue_open 时，补检应正常进入对话并完成本轮，而非误报室内打不开地图。
-        from maapetit.agent.navigation import beacon_nav
+        from gamepetagent.agent.navigation import beacon_nav
 
         clock = FakeClock(100.0)
         chat_box = (860, 260, 260, 44)

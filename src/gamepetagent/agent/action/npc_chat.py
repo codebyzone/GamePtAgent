@@ -979,7 +979,7 @@ class _NavAttemptResult:
 
 def _clear_tracker_failure_reason(tracker: Any) -> None:
     del tracker
-    beacon_nav_mod = sys.modules.get("maapetit.agent.navigation.beacon_nav")
+    beacon_nav_mod = sys.modules.get("gamepetagent.agent.navigation.beacon_nav")
     clear_fn = (
         getattr(beacon_nav_mod, "clear_last_map_tracking_failure", None)
         if beacon_nav_mod is not None
@@ -993,7 +993,7 @@ def _read_tracker_failure_reason(tracker: Any) -> str | None:
     direct = getattr(tracker, "last_failure_reason", None)
     if isinstance(direct, str) and direct:
         return direct
-    beacon_nav_mod = sys.modules.get("maapetit.agent.navigation.beacon_nav")
+    beacon_nav_mod = sys.modules.get("gamepetagent.agent.navigation.beacon_nav")
     getter = (
         getattr(beacon_nav_mod, "get_last_map_tracking_failure", None)
         if beacon_nav_mod is not None

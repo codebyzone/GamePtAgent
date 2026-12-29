@@ -15,26 +15,26 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from maapetit.agent.action import tree_chopping as tc
-from maapetit.agent.action import tree_chopping_low_angle as low
-from maapetit.agent.action import tree_chopping_pickup as pickup
-from maapetit.agent.action import tree_chopping_side as side
-from maapetit.agent.action.tree_chopping import TreeChoppingAction, run_tree_chopping_loop
-from maapetit.agent.action.tree_chopping_pickup import DropPickup, PickupResult, TreeChoppingPickupAction
-from maapetit.agent.daily.exploration import Exploration, PickupHit
-from maapetit.agent.img_types import OCRHit
-from maapetit.agent.navigation import line_route
-from maapetit.agent.navigation.line_contour import LineContour2DPlan, smooth_white_line_turnaround
-from maapetit.agent.navigation.line_route import END_PROBE_S, LineRouteNavigator
-from maapetit.agent.network_recovery import NetworkReconnectGuard
-from maapetit.agent.tree_chopping.line import LineRouteView
-from maapetit.agent.tree_chopping.low_angle import LOWANGLE_FEET_X, LOWANGLE_FEET_Y, analyze_low_angle_masks
-from maapetit.agent.tree_chopping.viewgen_ai import (
+from gamepetagent.agent.action import tree_chopping as tc
+from gamepetagent.agent.action import tree_chopping_low_angle as low
+from gamepetagent.agent.action import tree_chopping_pickup as pickup
+from gamepetagent.agent.action import tree_chopping_side as side
+from gamepetagent.agent.action.tree_chopping import TreeChoppingAction, run_tree_chopping_loop
+from gamepetagent.agent.action.tree_chopping_pickup import DropPickup, PickupResult, TreeChoppingPickupAction
+from gamepetagent.agent.daily.exploration import Exploration, PickupHit
+from gamepetagent.agent.img_types import OCRHit
+from gamepetagent.agent.navigation import line_route
+from gamepetagent.agent.navigation.line_contour import LineContour2DPlan, smooth_white_line_turnaround
+from gamepetagent.agent.navigation.line_route import END_PROBE_S, LineRouteNavigator
+from gamepetagent.agent.network_recovery import NetworkReconnectGuard
+from gamepetagent.agent.tree_chopping.line import LineRouteView
+from gamepetagent.agent.tree_chopping.low_angle import LOWANGLE_FEET_X, LOWANGLE_FEET_Y, analyze_low_angle_masks
+from gamepetagent.agent.tree_chopping.viewgen_ai import (
     ViewGenSegResult,
     build_low_angle_chop_roi_mask,
     build_low_angle_line_roi_mask,
 )
-from maapetit.agent.tree_chopping.vision import GRID_STEP_X, GRID_STEP_Y, PLAYER_TILE_CENTER_XY, TreeChoppingVision
+from gamepetagent.agent.tree_chopping.vision import GRID_STEP_X, GRID_STEP_Y, PLAYER_TILE_CENTER_XY, TreeChoppingVision
 
 from .test_tree_chopping import _install_swing_recorder, _VirtualTileWorld
 from .test_tree_chopping_line import _patched_camera
@@ -1108,7 +1108,7 @@ class SettingsTests(unittest.TestCase):
         params: dict[str, Any] = {}
 
         def add(override: dict, fill=lambda v: v) -> None:
-            for key, value in override.get("MaaPetit_TreeChopping", {}).get("custom_action_param", {}).items():
+            for key, value in override.get("GamePtAgent_TreeChopping", {}).get("custom_action_param", {}).items():
                 params[key] = fill(value)
 
         def walk(names) -> None:
@@ -1174,7 +1174,7 @@ class SettingsTests(unittest.TestCase):
             "taskName": "tree_chopping", "enabled": True,
             "optionValues": {"TreeChopping_LineWalk": {"type": "select", "caseName": "side_right"}},
         }]}]}
-        with patch.object(pickup, "mxu_config", return_value=config):
+        with patch.object(pickup, "gamepetagent_config", return_value=config):
             tc.last_run = {"route_style": "low_angle_backward"}
             self.assertEqual(pickup.chopping_params(context), ({"route_style": "low_angle_backward"}, True))
             # Used up: a second pickup in the queue starts from where the first one ended.
@@ -1182,9 +1182,9 @@ class SettingsTests(unittest.TestCase):
                 pickup.chopping_params(context), ({**defaults, "line_walk": "side", "tree_side": "right"}, False)
             )
         for broken in (OSError("gone"), ValueError("no JSON")):
-            with patch.object(pickup, "mxu_config", side_effect=broken):
+            with patch.object(pickup, "gamepetagent_config", side_effect=broken):
                 self.assertEqual(pickup.chopping_params(context), (defaults, False))
-        with patch.object(pickup, "mxu_config", return_value={"instances": [{"tasks": ["?"]}]}):
+        with patch.object(pickup, "gamepetagent_config", return_value={"instances": [{"tasks": ["?"]}]}):
             self.assertEqual(pickup.chopping_params(context), (defaults, False))
 
 
@@ -1209,7 +1209,7 @@ class TaskTests(unittest.TestCase):
             patch.object(pickup, "Runtime", return_value=runtime),
             patch.object(pickup, "display_profile", return_value=None),
             patch.object(pickup, "node_action_params", return_value={"route_style": "line"}),
-            patch.object(pickup, "mxu_config", return_value=None),
+            patch.object(pickup, "gamepetagent_config", return_value=None),
             patch.object(pickup, "run_pickup", side_effect=_run),
         ):
             context = SimpleNamespace(get_node_data=lambda name: {})
@@ -1225,7 +1225,7 @@ class TaskTests(unittest.TestCase):
         self.assertEqual((pick["group"], pick["controller"]), (chop["group"], chop["controller"]))
         self.assertNotIn("option", pick)
         node = json.loads((ROOT / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8"))[pick["entry"]]
-        self.assertEqual((node["action"], node["custom_action"]), ("Custom", "maapetit.tree_chopping_pickup"))
+        self.assertEqual((node["action"], node["custom_action"]), ("Custom", "gamepetagent.tree_chopping_pickup"))
         presets = json.loads((ROOT / "tasks" / "Presets.json").read_text(encoding="utf-8"))["preset"]
         preset = next(p for p in presets if p["name"] == "TreeChopping")
         self.assertEqual(

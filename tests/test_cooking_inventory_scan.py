@@ -1437,7 +1437,7 @@ class VisionTest(unittest.TestCase):
     def test_a_slot_list_ends_where_its_own_track_does(self):
         """Realtest 2026-12-28, 12 pages of fish: the last page has the thumb at 589 to 656. At 546
         to 614, where free cooking's list ends, a page of the slot list was still to come."""
-        from maapetit.agent.next.l2.cooking_inventory import SLOT_LIST
+        from gamepetagent.agent.next.l2.cooking_inventory import SLOT_LIST
 
         def slot_frame(thumb):
             frame = list_frame(None)

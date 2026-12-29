@@ -78,7 +78,7 @@ const ORDINARY: &[BuiltinTask] = &[
     },
     BuiltinTask {
         key: "value_cook",
-        entry: "MaaPetit_ValueCook",
+        entry: "GamePtAgent_ValueCook",
         zh: "性价比做饭",
         en: "Best-Value Cooking",
     },
@@ -192,7 +192,7 @@ const ORDINARY: &[BuiltinTask] = &[
     },
     BuiltinTask {
         key: "tree_chopping_pickup",
-        entry: "MaaPetit_TreeChoppingPickup",
+        entry: "GamePtAgent_TreeChoppingPickup",
         zh: "拾取砍树掉落物",
         en: "Pick Up Tree Drops",
     },

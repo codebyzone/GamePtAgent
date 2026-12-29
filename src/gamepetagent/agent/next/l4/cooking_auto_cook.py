@@ -70,12 +70,12 @@ from pathlib import Path
 import re
 from typing import Any, NamedTuple, Protocol
 
-from maapetit.agent.cooking_text import CookingText
-from maapetit.agent.cuisine_catalog import CuisineCatalog, load_catalog
-from maapetit.agent.ingredient_groups import IngredientGroup, IngredientGroupError
-from maapetit.agent.next.l3.cooking_budget import KEEP_ALL, higher_keep
-from maapetit.agent.next.l3.cooking_slots import Survey, take_off
-from maapetit.agent.next.l3 import (
+from gamepetagent.agent.cooking_text import CookingText
+from gamepetagent.agent.cuisine_catalog import CuisineCatalog, load_catalog
+from gamepetagent.agent.ingredient_groups import IngredientGroup, IngredientGroupError
+from gamepetagent.agent.next.l3.cooking_budget import KEEP_ALL, higher_keep
+from gamepetagent.agent.next.l3.cooking_slots import Survey, take_off
+from gamepetagent.agent.next.l3 import (
     INVENTORY_TABS,
     NO_RESERVE,
     NO_STARS,
@@ -96,8 +96,8 @@ from maapetit.agent.next.l3 import (
     Used,
     recipe_key,
 )
-from maapetit.agent.task_control import TaskStopped
-from maapetit.paths import app_root
+from gamepetagent.agent.task_control import TaskStopped
+from gamepetagent.paths import app_root
 
 from .cooking_free_cook import STOP_REASONS as FREE_STOP_TEXT
 from .cooking_free_cook import FreeCooker
@@ -1191,14 +1191,14 @@ def log_reserve(log: Callable[[str], None], keep: Mapping[str, Reserve], plan: S
 def settings_from(params: Mapping[str, Any], errors: list[str] | None = None) -> Settings:
     """The task's settings. A count of portions or rounds that is there but not a whole number of 0
     or more, or too many portions, is named in ``errors`` (and taken as 0 when the caller does not ask)."""
-    from maapetit.agent.cooking_vision import DEFAULT_COOK_MAX_QUALITY, normalize_cook_max_quality
+    from gamepetagent.agent.cooking_vision import DEFAULT_COOK_MAX_QUALITY, normalize_cook_max_quality
 
     screenshots = None
     if params.get("auto_miracle_feast_screenshot") is True:
         raw = params.get("miracle_feast_screenshot_dir")
         configured = raw.strip() if isinstance(raw, str) else ""
         try:
-            from maapetit.agent.runtime_paths import data_directory
+            from gamepetagent.agent.runtime_paths import data_directory
 
             directory = Path(configured).expanduser() if configured else DEFAULT_SCREENSHOT_DIR
             screenshots = directory if directory.is_absolute() else data_directory(app_root()) / directory
@@ -1252,7 +1252,7 @@ class Account:
         """The account read off the screen; until one is read, the client's default, asked again
         each time (a first picture without the UID must not pin every later round to it)."""
         if self._key is None:
-            from maapetit.agent.cuisine_record import default_account_key
+            from gamepetagent.agent.cuisine_record import default_account_key
 
             read = self._source.account_key()
             if read is None:
@@ -1262,7 +1262,7 @@ class Account:
 
     def _recipe(self, name: str) -> Mapping[str, Any] | None:
         """The dish's entry in the record when it is recorded as learned (state ``unlocked``)."""
-        from maapetit.agent.cuisine_record import CuisineRecordError, read_record
+        from gamepetagent.agent.cuisine_record import CuisineRecordError, read_record
 
         if self._recipes is None:
             try:
@@ -1278,7 +1278,7 @@ class Account:
     def collected(self, name: str) -> bool | None:
         """The record's handbook collection has the dish. None when that is not known: the record
         keeps no collection (万象收藏 never synced) or cannot be read."""
-        from maapetit.agent.cuisine_record import CuisineRecordError, read_record
+        from gamepetagent.agent.cuisine_record import CuisineRecordError, read_record
 
         try:
             collected = read_record(self.key()).get("collected_recipes")
@@ -1301,7 +1301,7 @@ class Account:
     def proficiency(self, name: str) -> int | None:
         """The dish's proficiency in the record (0 待掌握 to 4 完美); None when it is not recorded
         as unlocked with a tier, or the record cannot be read."""
-        from maapetit.agent.cuisine_record import PROFICIENCY_LEVELS
+        from gamepetagent.agent.cuisine_record import PROFICIENCY_LEVELS
 
         entry = self._recipe(name)
         if entry is None:
@@ -1310,7 +1310,7 @@ class Account:
         return tier if isinstance(tier, int) and not isinstance(tier, bool) and tier in PROFICIENCY_LEVELS else None
 
     def _material(self, name: str, rank: int | None) -> str | None:
-        from maapetit.agent.cuisine_record import MaterialIndex
+        from gamepetagent.agent.cuisine_record import MaterialIndex
 
         if self._index is None:
             self._index = MaterialIndex.load()
@@ -1320,7 +1320,7 @@ class Account:
     def stock(self, name: str, rank: int | None = None) -> int | None:
         """``name``'s count in the inventory record, every star level together (a partial scan's
         carried count when it has no new one); None when the record has none or cannot be read."""
-        from maapetit.agent.cuisine_record import CuisineRecordError, read_record
+        from gamepetagent.agent.cuisine_record import CuisineRecordError, read_record
 
         material = self._material(name, rank)
         if material is None:
@@ -1362,7 +1362,7 @@ class Account:
 
     def _units(self, name: str, ranks: Sequence[int], reserve: Reserve,
                max_stars: int) -> tuple[dict[int, int], bool]:
-        from maapetit.agent.cuisine_record import MAX_STARS, CuisineRecordError, MaterialIndex, read_record
+        from gamepetagent.agent.cuisine_record import MAX_STARS, CuisineRecordError, MaterialIndex, read_record
 
         try:
             inventory = read_record(self.key()).get("inventory")
@@ -1413,7 +1413,7 @@ class Account:
         counted: the plan takes what the record knows is there, the cheapest of that (a stack left
         unread can only make the record count less than the bag holds). A free cooking dish takes
         hundreds of candidates, so one of them unknown must not send every cook through the list."""
-        from maapetit.agent.cuisine_record import MAX_STARS, CuisineRecordError, MaterialIndex, read_record
+        from gamepetagent.agent.cuisine_record import MAX_STARS, CuisineRecordError, MaterialIndex, read_record
 
         try:
             inventory = read_record(self.key()).get("inventory")
@@ -1452,7 +1452,7 @@ class Account:
 
     def update_stock(self, surveys: Mapping[str, Survey], log: Callable[[str], None]) -> None:
         """Record the raw counts we actually read, before reserves and consumption."""
-        from maapetit.agent.cuisine_record import CuisineRecordError, merge_inventory_levels
+        from gamepetagent.agent.cuisine_record import CuisineRecordError, merge_inventory_levels
 
         if not surveys:
             return
@@ -1494,7 +1494,7 @@ class Account:
         """Take ``used`` off the inventory record (``cuisine_record.consume_inventory``). An
         ingredient without a count there, or a record that cannot be written, is said once.
         Returns the names of the ingredients taken off (none when the record was not written)."""
-        from maapetit.agent.cuisine_record import CuisineRecordError, consume_inventory
+        from gamepetagent.agent.cuisine_record import CuisineRecordError, consume_inventory
 
         by_material: dict[str, dict[int, int]] = {}
         names: dict[str, str] = {}
@@ -1525,7 +1525,7 @@ class Account:
 def _recorder(known: Account, data: UnlockData, stove: StoveMacros) -> Callable[[str, bool], None]:
     """Writes a dish the game knows into the account record: a free-cooking dish into the
     handbook collection, any other as learned."""
-    from maapetit.agent.cuisine_record import mark_collected, mark_unlocked
+    from gamepetagent.agent.cuisine_record import mark_collected, mark_unlocked
 
     def record(name: str, explored: bool) -> None:
         recipe = data.recipes.get(name)
@@ -1573,7 +1573,7 @@ class KitchenParts(Protocol):
 
 def auto_cook_task(kitchen: KitchenParts, params: Mapping[str, Any],
                    read_groups: Callable[[], Mapping[str, IngredientGroup]] = dict) -> bool:
-    """The task ``maapetit.next.auto_cook`` (registered in ``next.wiring``). The selected dish
+    """The task ``gamepetagent.next.auto_cook`` (registered in ``next.wiring``). The selected dish
     uses only ``kitchen.stove``; a plan also takes the recipe list and, for entries to unlock
     first and dishes made only in free cooking, free cooking. ``read_groups`` gives the user's
     ingredient groups; it is only asked when the plan names one. True when the task completed:
@@ -1634,7 +1634,7 @@ def auto_cook_task(kitchen: KitchenParts, params: Mapping[str, Any],
         stove.log("菜谱清单里没有能做的菜，没有做菜。" + ("请在任务选项里重新选菜。" if legacy else "请检查清单里的菜名。"))
         return False
     log_reserve(stove.log, keep, plan)
-    from maapetit.agent.telemetry import record_task_metrics
+    from gamepetagent.agent.telemetry import record_task_metrics
 
     last: list[str] = []  # the latest progress line, for the log when the task is stopped
 

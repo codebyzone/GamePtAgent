@@ -462,7 +462,7 @@
           "name": "rounds_150",
           "label": "$option.NpcChat_Rounds.case.rounds_150",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "GamePtAgent_NpcChat": {
               "custom_action_param": {
                 "max_rounds": 150
               }
@@ -473,7 +473,7 @@
           "name": "rounds_250",
           "label": "$option.NpcChat_Rounds.case.rounds_250",
           "pipeline_override": {
-            "MaaPetit_NpcChat": {
+            "GamePtAgent_NpcChat": {
               "custom_action_param": {
                 "max_rounds": 250
               }
@@ -515,7 +515,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_NpcChat": { "custom_action_param": { "max_rounds": "{rounds}" } }
+        "GamePtAgent_NpcChat": { "custom_action_param": { "max_rounds": "{rounds}" } }
       }
     },
     "NpcChat_NavMode": {

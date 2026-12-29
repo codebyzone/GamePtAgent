@@ -173,7 +173,7 @@
           "name": "all",
           "label": "$option.Fishing_TargetQuality.case.all",
           "pipeline_override": {
-            "MaaPetit_SixFishing": {
+            "GamePtAgent_SixFishing": {
               "custom_action_param": {
                 "target_quality": "all"
               }
@@ -184,7 +184,7 @@
           "name": "gold_priority",
           "label": "$option.Fishing_TargetQuality.case.gold_priority",
           "pipeline_override": {
-            "MaaPetit_SixFishing": {
+            "GamePtAgent_SixFishing": {
               "custom_action_param": {
                 "target_quality": "gold_priority"
               }
@@ -195,7 +195,7 @@
           "name": "gold_only",
           "label": "$option.CoastalFishing_TargetQuality.case.gold_only",
           "pipeline_override": {
-            "MaaPetit_SixFishing": {
+            "GamePtAgent_SixFishing": {
               "custom_action_param": {
                 "target_quality": "gold_only"
               }
@@ -285,7 +285,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_SixFishing": {
+            "GamePtAgent_SixFishing": {
               "custom_action_param": {
                 "record_harvest": true
               }
@@ -296,7 +296,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_SixFishing": {
+            "GamePtAgent_SixFishing": {
               "custom_action_param": {
                 "record_harvest": false
               }

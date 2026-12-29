@@ -26,11 +26,11 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
-from maapetit.agent.cooking_text import CookingText
-from maapetit.agent.cuisine_catalog import Material, Tier, load_catalog, load_tiers
-from maapetit.agent.next.l3 import STAR_LEVELS, CookRun, MacroFailed, Reserve, SlotChoice, SlotPlan, StoveMacros
-from maapetit.agent.next.l3.cooking_slots import Survey
-from maapetit.agent.task_control import TaskStopped
+from gamepetagent.agent.cooking_text import CookingText
+from gamepetagent.agent.cuisine_catalog import Material, Tier, load_catalog, load_tiers
+from gamepetagent.agent.next.l3 import STAR_LEVELS, CookRun, MacroFailed, Reserve, SlotChoice, SlotPlan, StoveMacros
+from gamepetagent.agent.next.l3.cooking_slots import Survey
+from gamepetagent.agent.task_control import TaskStopped
 
 from .cooking_auto_cook import (
     STOP_TEXT,
@@ -339,7 +339,7 @@ def _say_looser(stove: StoveMacros, pantry: Pantry, least: int) -> None:
 
 
 def value_cook_task(kitchen: KitchenParts, params: Mapping[str, Any]) -> bool:
-    """The task ``maapetit.next.value_cook`` (registered in ``next.wiring``): the dish selected at the
+    """The task ``gamepetagent.next.value_cook`` (registered in ``next.wiring``): the dish selected at the
     stove, which has to be at 完美. With ``preview`` it only reads the lists and says what it would
     cook. True when it did what was asked, also when the bag holds no such combination."""
     stove = kitchen.stove
@@ -367,7 +367,7 @@ def value_cook_task(kitchen: KitchenParts, params: Mapping[str, Any]) -> bool:
     if not stove.ready:
         stove.log("缺少自动做菜识别模板（resource/image/cooking/cook_*.png），任务无法启动。")
         return False
-    from maapetit.agent.telemetry import record_task_metrics
+    from gamepetagent.agent.telemetry import record_task_metrics
 
     t = CookingText.load()
     settings = replace(settings, text=t)

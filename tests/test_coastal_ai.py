@@ -3170,7 +3170,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
             return (side, True)
 
         fake_argv = SimpleNamespace(
-            node_name="MaaPetit_CoastalPatrolTest",
+            node_name="GamePtAgent_CoastalPatrolTest",
             custom_action_param='{"patrol_only": true, "patrol_profile": "contour_2d"}',
         )
         with (
@@ -3261,7 +3261,7 @@ class TestCoastalAIHelpers(unittest.TestCase):
             return rt
 
         fake_argv = SimpleNamespace(
-            node_name="MaaPetit_CoastalPatrolTest",
+            node_name="GamePtAgent_CoastalPatrolTest",
             custom_action_param='{"patrol_only": true, "patrol_profile": "contour_2d"}',
         )
 

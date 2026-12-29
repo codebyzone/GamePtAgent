@@ -11,14 +11,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from maapetit.agent.next.l1 import BasicOps
-from maapetit.agent.next.l2 import CookingInventoryVision, CookingStoveVision
-from maapetit.agent.next.l2.cooking_catalog import CookingCatalogVision, DishAtlas
-from maapetit.agent.next.l2.cooking_free import FreeCookingVision
-from maapetit.agent.next.l2.cooking_inventory import SLOT_LIST
-from maapetit.agent.next.l2.cooking_picker import IngredientPicker
-from maapetit.agent.next.l2.cooking_resources import INGREDIENT_ATLAS, ingredient_pictures
-from maapetit.agent.next.l3 import CookingMacros, FreeCookMacros, RecipeCatalogMacros, SlotMacros, StoveMacros
+from gamepetagent.agent.next.l1 import BasicOps
+from gamepetagent.agent.next.l2 import CookingInventoryVision, CookingStoveVision
+from gamepetagent.agent.next.l2.cooking_catalog import CookingCatalogVision, DishAtlas
+from gamepetagent.agent.next.l2.cooking_free import FreeCookingVision
+from gamepetagent.agent.next.l2.cooking_inventory import SLOT_LIST
+from gamepetagent.agent.next.l2.cooking_picker import IngredientPicker
+from gamepetagent.agent.next.l2.cooking_resources import INGREDIENT_ATLAS, ingredient_pictures
+from gamepetagent.agent.next.l3 import CookingMacros, FreeCookMacros, RecipeCatalogMacros, SlotMacros, StoveMacros
 
 ATLAS = INGREDIENT_ATLAS
 

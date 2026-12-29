@@ -27,34 +27,34 @@ import numpy as np
 
 from maa.custom_action import CustomAction
 
-from maapetit.agent.client_events import report_tree_count, tree_task
-from maapetit.agent.client_config import parse_custom_param
-from maapetit.agent import diagnostics
-from maapetit.agent.daily.exploration import PICKUP_LABEL_PICK, DialogueDetector, Exploration, PickupDetector, PickupHit
-from maapetit.agent.daily.runtime import Runtime
-from maapetit.agent.ui_overlays import (
+from gamepetagent.agent.client_events import report_tree_count, tree_task
+from gamepetagent.agent.client_config import parse_custom_param
+from gamepetagent.agent import diagnostics
+from gamepetagent.agent.daily.exploration import PICKUP_LABEL_PICK, DialogueDetector, Exploration, PickupDetector, PickupHit
+from gamepetagent.agent.daily.runtime import Runtime
+from gamepetagent.agent.ui_overlays import (
     CENTER_TOAST_ROI,
     MULTIPLAYER_VITALITY_EXHAUSTED_KEYWORDS,
     dismiss_blocking_popup as dismiss_fishing_blocking_popup,
 )
-from maapetit.agent.stamina import FoodVision, StaminaService
-from maapetit.agent.game_view import display_profile
-from maapetit.agent.navigation.controller import ForegroundInput, relative_camera
-from maapetit.agent.navigation.line_route import (
+from gamepetagent.agent.stamina import FoodVision, StaminaService
+from gamepetagent.agent.game_view import display_profile
+from gamepetagent.agent.navigation.controller import ForegroundInput, relative_camera
+from gamepetagent.agent.navigation.line_route import (
     YawSensitivity,
     align_camera_to_line as _align_yaw_closed_loop,
     turn_quarter as _turn_quarter_closed_loop,
 )
-from maapetit.agent.navigation.models import NavigationError
-from maapetit.agent.network_recovery import (
+from gamepetagent.agent.navigation.models import NavigationError
+from gamepetagent.agent.network_recovery import (
     NetworkFatal,
     NetworkOk,
     NetworkReconnectGuard,
     NetworkRecovered,
     NetworkStopped,
 )
-from maapetit.agent.registration import agent_action
-from maapetit.agent.tree_chopping.vision import (
+from gamepetagent.agent.registration import agent_action
+from gamepetagent.agent.tree_chopping.vision import (
     CANOPY_OCCLUSION_MIN_RATIO,
     CARDINAL_DIRS,
     CardinalViewVisibility,
@@ -83,7 +83,7 @@ from maapetit.agent.tree_chopping.vision import (
     resolve_tile_preset,
     rotate_cardinal_dir,
 )
-from maapetit.agent.img_types import Frame
+from gamepetagent.agent.img_types import Frame
 from .tree_chopping_controls import (
     ensure_stamina as _ensure_stamina,
     ensure_walk_mode as _ensure_walk_mode,
@@ -232,7 +232,7 @@ def _pitch_to_top_down(
 
 
 # Route trace frames are developer diagnostics, written only while the desktop app's developer mode is
-# on (`PI_MAAPETIT_DEV_MODE=1`). Not tied to 「保存调试图像」: that switch makes MaaFramework save an image for
+# on (`PI_GAMEPETAGENT_DEV_MODE=1`). Not tied to 「保存调试图像」: that switch makes MaaFramework save an image for
 # every recognition into the same folder, which would crowd these out of the size-capped log export, and it
 # turns itself off on every restart, so testers would send logs without frames. They sit directly in `debug/vision/`: the app's "export logs" packs the images
 # at that level only (12-11 tester run: frames in a subfolder never reached the exported zip), and its "clear
@@ -244,7 +244,7 @@ TRACE_SEQ_KEEP = 80  # ~140 KB each: the last 80 steps fit the export's size bud
 
 
 def _trace_frames_enabled() -> bool:
-    return os.environ.get("PI_MAAPETIT_DEV_MODE", "0").strip() == "1"
+    return os.environ.get("PI_GAMEPETAGENT_DEV_MODE", "0").strip() == "1"
 
 
 def _trace_dir():
@@ -2418,7 +2418,7 @@ def _run_tree_chopping_route(
 last_run: dict[str, Any] | None = None
 
 
-@agent_action("maapetit.tree_chopping")
+@agent_action("gamepetagent.tree_chopping")
 class TreeChoppingAction(CustomAction):
     """CustomAction entry point for top-down tile-guided auto tree chopping."""
 
@@ -2431,10 +2431,10 @@ class TreeChoppingAction(CustomAction):
     def _run_route(self, context, argv) -> bool:
         params = parse_custom_param(argv.custom_action_param)
         runtime = Runtime(context)
-        version = os.environ.get("PI_MAAPETIT_APP_VERSION", "").strip()[:32] or "未知"
+        version = os.environ.get("PI_GAMEPETAGENT_APP_VERSION", "").strip()[:32] or "未知"
         runtime.log(f"自动砍树（版本 {version}）。")
         route_style = str(params.get("route_style") or DEFAULT_ROUTE_STYLE).strip().lower()
-        from maapetit.agent.telemetry import record_task_metrics
+        from gamepetagent.agent.telemetry import record_task_metrics
 
         record_task_metrics(route_style=route_style)
         if route_style == "orchard_select":
@@ -2532,7 +2532,7 @@ class TreeChoppingAction(CustomAction):
         chop_hold_s = _parse_chop_hold_s(params.get("chop_hold_s"))
         line_kwargs: dict[str, Any] = {}
         if route_style == ROUTE_STYLE_LINE:
-            from maapetit.agent.tree_chopping.line import parse_sun_hours
+            from gamepetagent.agent.tree_chopping.line import parse_sun_hours
 
             line_walk = "side" if str(params.get("line_walk") or "").strip().lower() == "side" else "forward"
             sunrise, sunset, sun_ok = parse_sun_hours(params.get("sunrise"), params.get("sunset"))
@@ -2588,7 +2588,7 @@ class TreeChoppingAction(CustomAction):
             reconnect_guard=reconnect_guard,
             **line_kwargs,
         )
-        from maapetit.agent.telemetry import record_task_metrics
+        from gamepetagent.agent.telemetry import record_task_metrics
 
         record_task_metrics(
             route_style=route_style,

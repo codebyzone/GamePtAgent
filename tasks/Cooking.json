@@ -644,7 +644,7 @@
           "name": "best",
           "label": "$option.ValueCook_Least.case.best",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "least": "best"
               }
@@ -655,7 +655,7 @@
           "name": "good",
           "label": "$option.ValueCook_Least.case.good",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "least": "good"
               }
@@ -666,7 +666,7 @@
           "name": "even",
           "label": "$option.ValueCook_Least.case.even",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "least": "even"
               }
@@ -692,7 +692,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_ValueCook": {
+        "GamePtAgent_ValueCook": {
           "custom_action_param": {
             "max_portions": "{portions}"
           }
@@ -709,7 +709,7 @@
           "name": "tree",
           "label": "$option.ValueCook_Fruit.case.tree",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "fruit": "tree"
               }
@@ -720,7 +720,7 @@
           "name": "islet_tree",
           "label": "$option.ValueCook_Fruit.case.islet_tree",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "fruit": "islet_tree"
               }
@@ -731,7 +731,7 @@
           "name": "crop",
           "label": "$option.ValueCook_Fruit.case.crop",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "fruit": "crop"
               }
@@ -742,7 +742,7 @@
           "name": "bred",
           "label": "$option.ValueCook_Fruit.case.bred",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "fruit": "bred"
               }
@@ -753,7 +753,7 @@
           "name": "limited",
           "label": "$option.ValueCook_Fruit.case.limited",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "fruit": "limited"
               }
@@ -772,7 +772,7 @@
           "name": "bamboo",
           "label": "$option.ValueCook_Vegetable.case.bamboo",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "vegetable": "bamboo"
               }
@@ -783,7 +783,7 @@
           "name": "crop",
           "label": "$option.ValueCook_Vegetable.case.crop",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "vegetable": "crop"
               }
@@ -794,7 +794,7 @@
           "name": "mushroom",
           "label": "$option.ValueCook_Vegetable.case.mushroom",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "vegetable": "mushroom"
               }
@@ -805,7 +805,7 @@
           "name": "bred",
           "label": "$option.ValueCook_Vegetable.case.bred",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "vegetable": "bred"
               }
@@ -824,7 +824,7 @@
           "name": "home",
           "label": "$option.ValueCook_Fish.case.home",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "fish": "home"
               }
@@ -835,7 +835,7 @@
           "name": "beach",
           "label": "$option.ValueCook_Fish.case.beach",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "fish": "beach"
               }
@@ -846,7 +846,7 @@
           "name": "islet",
           "label": "$option.ValueCook_Fish.case.islet",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "fish": "islet"
               }
@@ -857,7 +857,7 @@
           "name": "limited",
           "label": "$option.ValueCook_Fish.case.limited",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "fish": "limited"
               }
@@ -876,7 +876,7 @@
           "name": "shop",
           "label": "$option.ValueCook_Flower.case.shop",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "flower": "shop"
               }
@@ -887,7 +887,7 @@
           "name": "islet",
           "label": "$option.ValueCook_Flower.case.islet",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "flower": "islet"
               }
@@ -898,7 +898,7 @@
           "name": "bred",
           "label": "$option.ValueCook_Flower.case.bred",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "flower": "bred"
               }
@@ -909,7 +909,7 @@
           "name": "limited",
           "label": "$option.ValueCook_Flower.case.limited",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "flower": "limited"
               }
@@ -928,7 +928,7 @@
           "name": "white",
           "label": "$option.ValueCook_MaxQuality.case.white",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "max_quality": "white"
               }
@@ -939,7 +939,7 @@
           "name": "blue",
           "label": "$option.ValueCook_MaxQuality.case.blue",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "max_quality": "blue"
               }
@@ -950,7 +950,7 @@
           "name": "purple",
           "label": "$option.ValueCook_MaxQuality.case.purple",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "max_quality": "purple"
               }
@@ -961,7 +961,7 @@
           "name": "gold",
           "label": "$option.ValueCook_MaxQuality.case.gold",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "max_quality": "gold"
               }
@@ -980,7 +980,7 @@
           "name": "1",
           "label": "$option.ValueCook_MaxStars.case.1",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "max_stars": 1
               }
@@ -991,7 +991,7 @@
           "name": "2",
           "label": "$option.ValueCook_MaxStars.case.2",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "max_stars": 2
               }
@@ -1002,7 +1002,7 @@
           "name": "3",
           "label": "$option.ValueCook_MaxStars.case.3",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "max_stars": 3
               }
@@ -1028,7 +1028,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_ValueCook": {
+        "GamePtAgent_ValueCook": {
           "custom_action_param": {
             "keep": "{keep}"
           }
@@ -1045,7 +1045,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "preview": true
               }
@@ -1056,7 +1056,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_ValueCook": {
+            "GamePtAgent_ValueCook": {
               "custom_action_param": {
                 "preview": false
               }
@@ -1263,7 +1263,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "MaaPetit_ValueCook",
+      "entry": "GamePtAgent_ValueCook",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",

@@ -25,21 +25,21 @@ import numpy as np
 
 from maa.custom_action import CustomAction
 
-from maapetit.agent.client_config import mxu_config, node_action_params
-from maapetit.agent.daily.exploration import PickupDetector
-from maapetit.agent.daily.runtime import Runtime
-from maapetit.agent.game_view import display_profile
-from maapetit.agent.img_types import Frame
-from maapetit.agent.inland_ai import get_inland_segmenter
-from maapetit.agent.navigation.controller import ForegroundInput
-from maapetit.agent.navigation.line_contour import LineContour2DPlan, smooth_white_line_turnaround
-from maapetit.agent.navigation.line_route import LineRouteNavigator, view_log
-from maapetit.agent.navigation.models import NavigationError
-from maapetit.agent.network_recovery import NetworkReconnectGuard
-from maapetit.agent.registration import agent_action
-from maapetit.agent.tree_chopping import side as sv
-from maapetit.agent.tree_chopping.line import game_hour_now, observe_line_route, parse_sun_hours, set_line_segmenter
-from maapetit.agent.tree_chopping.low_angle import (
+from gamepetagent.agent.client_config import gamepetagent_config, node_action_params
+from gamepetagent.agent.daily.exploration import PickupDetector
+from gamepetagent.agent.daily.runtime import Runtime
+from gamepetagent.agent.game_view import display_profile
+from gamepetagent.agent.img_types import Frame
+from gamepetagent.agent.inland_ai import get_inland_segmenter
+from gamepetagent.agent.navigation.controller import ForegroundInput
+from gamepetagent.agent.navigation.line_contour import LineContour2DPlan, smooth_white_line_turnaround
+from gamepetagent.agent.navigation.line_route import LineRouteNavigator, view_log
+from gamepetagent.agent.navigation.models import NavigationError
+from gamepetagent.agent.network_recovery import NetworkReconnectGuard
+from gamepetagent.agent.registration import agent_action
+from gamepetagent.agent.tree_chopping import side as sv
+from gamepetagent.agent.tree_chopping.line import game_hour_now, observe_line_route, parse_sun_hours, set_line_segmenter
+from gamepetagent.agent.tree_chopping.low_angle import (
     LOWANGLE_CANON_H,
     LOWANGLE_FEET_Y,
     BranchSide,
@@ -47,15 +47,15 @@ from maapetit.agent.tree_chopping.low_angle import (
     backward_camera_turn_sign,
     observe_low_angle_route,
 )
-from maapetit.agent.tree_chopping.viewgen_ai import get_chop_viewgen_segmenter
-from maapetit.agent.tree_chopping.vision import (
+from gamepetagent.agent.tree_chopping.viewgen_ai import get_chop_viewgen_segmenter
+from gamepetagent.agent.tree_chopping.vision import (
     GRID_STEP_X,
     GRID_STEP_Y,
     PLAYER_TILE_CENTER_XY,
     TreeChoppingVision,
     build_chop_hud_mask,
 )
-from maapetit.paths import app_root
+from gamepetagent.paths import app_root
 
 from . import tree_chopping as tc
 from . import tree_chopping_low_angle as low
@@ -155,9 +155,9 @@ def chopping_params(context) -> tuple[dict[str, Any], bool]:
     ran, tc.last_run = tc.last_run, None
     if ran is not None:
         return ran, True
-    params = node_action_params(context, "MaaPetit_TreeChopping")
+    params = node_action_params(context, "GamePtAgent_TreeChopping")
     try:
-        params = {**params, **saved_walk(mxu_config(app_root()) or {}, os.environ.get("MAAPETIT_DEBUG_INSTANCE"))}
+        params = {**params, **saved_walk(gamepetagent_config(app_root()) or {}, os.environ.get("GAMEPETAGENT_DEBUG_INSTANCE"))}
     except (OSError, ValueError, TypeError, AttributeError):
         pass  # Not readable: the task's defaults.
     return params, False
@@ -792,14 +792,14 @@ def run_pickup(
     return PickupResult(end.ok, end.reason, drops.holds, drops.walked)
 
 
-@agent_action("maapetit.tree_chopping_pickup")
+@agent_action("gamepetagent.tree_chopping_pickup")
 class TreeChoppingPickupAction(CustomAction):
     """CustomAction entry point of 「拾取砍树掉落物」."""
 
     def run(self, context, argv) -> bool:
         del argv
         runtime = Runtime(context)
-        version = os.environ.get("PI_MAAPETIT_APP_VERSION", "").strip()[:32] or "未知"
+        version = os.environ.get("PI_GAMEPETAGENT_APP_VERSION", "").strip()[:32] or "未知"
         runtime.log(f"拾取砍树掉落物（版本 {version}）。")
         params, back = chopping_params(context)
         result = run_pickup(
@@ -811,7 +811,7 @@ class TreeChoppingPickupAction(CustomAction):
             params,
             back=back,
         )
-        from maapetit.agent.telemetry import record_task_metrics
+        from gamepetagent.agent.telemetry import record_task_metrics
 
         record_task_metrics(
             route_style=str(params.get("route_style") or tc.DEFAULT_ROUTE_STYLE),

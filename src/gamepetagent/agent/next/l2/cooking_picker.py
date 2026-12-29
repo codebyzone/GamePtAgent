@@ -27,11 +27,11 @@ import unicodedata
 import cv2
 import numpy as np
 
-from maapetit.agent.cooking_vision import SLOT_CENTER_X_CANDIDATES, SLOT_SCAN_Y_MAX, SLOT_SCAN_Y_MIN
-from maapetit.agent.game_view import hud_x
-from maapetit.agent.img_types import Frame
-from maapetit.agent.next.l1 import NOT_SENT, REPEAT_INTERVAL, STALE, BasicOps, Command, Observation
-from maapetit.agent.next.l1.ops import text_key
+from gamepetagent.agent.cooking_vision import SLOT_CENTER_X_CANDIDATES, SLOT_SCAN_Y_MAX, SLOT_SCAN_Y_MIN
+from gamepetagent.agent.game_view import hud_x
+from gamepetagent.agent.img_types import Frame
+from gamepetagent.agent.next.l1 import NOT_SENT, REPEAT_INTERVAL, STALE, BasicOps, Command, Observation
+from gamepetagent.agent.next.l1.ops import text_key
 
 from .cooking_ingredients import INVENTORY_TABS, SWATCHES, stack_stars, star_mask
 from .cooking_inventory import (

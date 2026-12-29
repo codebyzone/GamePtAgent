@@ -617,7 +617,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "MaaPetit_TreeChoppingPickup",
+      "entry": "GamePtAgent_TreeChoppingPickup",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",

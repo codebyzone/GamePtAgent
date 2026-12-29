@@ -874,7 +874,7 @@ def test_stop_during_tab_confirmation_prevents_retry():
 def test_raised_bottom_bar_detects_stage_and_collapse_button_across_scales(monkeypatch, sy, sx):
     vision = FlowerVision(sy, sx)
     publish = Mock()
-    monkeypatch.setattr("maapetit.agent.flower_vision.video_annotations.publish_frame_boxes", publish)
+    monkeypatch.setattr("gamepetagent.agent.flower_vision.video_annotations.publish_frame_boxes", publish)
     frame = np.full((720, 1280, 3), (202, 218, 223), np.uint8)
     raised_y = 720 - round(450 * sy)
     plant = (round(797 * sx), raised_y)
@@ -3417,7 +3417,7 @@ def test_ten_button_rejects_blank_snow_bright_patches_shifted_text_and_noisy_blo
 
 def test_missed_ten_probe_preserves_video_annotations_and_never_reenters_button(monkeypatch):
     import mmap
-    from maapetit.agent import video_annotations
+    from gamepetagent.agent import video_annotations
 
     vision = FlowerVision()
     frame = np.full((720, 1280, 3), (195, 232, 245), np.uint8)

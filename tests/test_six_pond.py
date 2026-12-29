@@ -53,11 +53,11 @@ def test_six_fishing_target_quality_option():
     assert opt["type"] == "select"
     assert (
         opt["default_case"]
-        == nodes["MaaPetit_SixFishing"]["custom_action_param"]["target_quality"]
+        == nodes["GamePtAgent_SixFishing"]["custom_action_param"]["target_quality"]
         == "all"
     )
     cases = {
-        c["name"]: c["pipeline_override"]["MaaPetit_SixFishing"]["custom_action_param"]["target_quality"]
+        c["name"]: c["pipeline_override"]["GamePtAgent_SixFishing"]["custom_action_param"]["target_quality"]
         for c in opt["cases"]
     }
     assert cases == {

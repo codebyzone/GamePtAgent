@@ -2279,7 +2279,7 @@ class RefilledByTheGameTest(unittest.TestCase):
     """What the game fills a slot with again after a round, and when its list has to be opened."""
 
     def test_a_round_is_taken_off_the_fullest_stack_of_the_level(self):
-        from maapetit.agent.next.l3.cooking_slots import Survey
+        from gamepetagent.agent.next.l3.cooking_slots import Survey
 
         # 彩石鳑鲏 on the recording: 11:08:39 and, 6 rounds of the game's own refill later, 11:09:30.
         reading = Survey(3, ((3, 2, 11), (2, 2, 41), (1, 2, 35), (1, 2, 84), (1, 2, 84), (1, 2, 79)))
@@ -2359,7 +2359,7 @@ class RefilledByTheGameTest(unittest.TestCase):
                 self.assertEqual(self.fills, [6, 1])
 
     def test_a_reading_says_how_much_there_is_at_least(self):
-        from maapetit.agent.next.l3.cooking_slots import Survey, take_off
+        from gamepetagent.agent.next.l3.cooking_slots import Survey, take_off
 
         for count in (None, 0):  # it did not read, or the list leaves out what a slot holds
             reading = Survey(3, ((1, 2, count), (2, 2, 25))).after(2, 2, 5)
@@ -3037,7 +3037,7 @@ class PickerDetectorsTest(unittest.TestCase):
     def test_the_card_is_the_one_looked_for_however_unsure_its_name_reads(self):
         """鲑鱼 reads right on the card and never above 0.77 (realtest 2026-12-28), so with it in both
         slots the second one was never filled."""
-        from maapetit.agent.next.l2 import DetectionFailed
+        from gamepetagent.agent.next.l2 import DetectionFailed
         picker = self.picker()
         frame = np.zeros((720, 1280, 3), np.uint8)
         frame[109:116, 412:419] = 255  # one star
@@ -3057,7 +3057,7 @@ class PickerDetectorsTest(unittest.TestCase):
         """Dark, or in the quality's colour when it takes one only (purple: realtest 2026-12-28). On those
         pictures the disc is 64 px across, two thirds of its box in the colour. Of the disc itself 0.83 is, and
         0.03 is neither that nor the pale outline; every ingredient drawn on its own colour leaves 0.11 and more."""
-        from maapetit.agent.next.l2.cooking_ingredients import SWATCHES
+        from gamepetagent.agent.next.l2.cooking_ingredients import SWATCHES
         icons = self.picker()._icons
         # Ingredients that cover little of their ground, one of each quality.
         slots = [((53, 65, 77), "竹蛏", 0), *zip(SWATCHES, ("银鱼", "奶桃美人蕉", "云纹蛇鳝", "银龙鱼"), range(4))]
@@ -3109,9 +3109,9 @@ class PickerDetectorsTest(unittest.TestCase):
     def test_a_page_of_greyed_stacks_only_is_known(self):
         """The largest spread on pictures of 2026-12-28: 12 and 15 on the pages with greyed stacks only, 41 and
         up on those with three stacks or more the slot takes, next to none before the stacks are drawn."""
-        from maapetit.agent.next.l2 import CookingInventoryVision
-        from maapetit.agent.next.l2.cooking_inventory import COLUMN_X, LIST_BACKGROUND, SLOT_LIST, THUMB_COLOR
-        from maapetit.agent.next.l2.cooking_picker import IngredientPicker
+        from gamepetagent.agent.next.l2 import CookingInventoryVision
+        from gamepetagent.agent.next.l2.cooking_inventory import COLUMN_X, LIST_BACKGROUND, SLOT_LIST, THUMB_COLOR
+        from gamepetagent.agent.next.l2.cooking_picker import IngredientPicker
         inventory = CookingInventoryVision(self.Ops(""), SimpleNamespace())  # type: ignore[arg-type]
         inventory.layout = SLOT_LIST
         picker = IngredientPicker(self.Ops(""), inventory, SimpleNamespace(atlas=None, by_name={}))  # type: ignore[arg-type]
