@@ -796,6 +796,7 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
         raise FileNotFoundError(f"Build the desktop client first: {executable}")
     files = verify_source()
     version = read_json(ROOT / "interface.json")["version"]
+    project_name = read_json(ROOT / "interface.json").get("name") or "MaaPetit"
     stage = ROOT / ".build/staging" / uuid.uuid4().hex
     try:
         stage = prepare(stage, verify=False)
@@ -824,14 +825,14 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
             (p.relative_to(stage_resolved).as_posix() for p in release_files),
         )
         out = ROOT / "artifacts"
-        binary_zip = out / f"MaaPetit-v{version}-win-x86_64.zip"
-        source_zip = out / f"MaaPetit-v{version}-source.zip"
+        binary_zip = out / f"{project_name}-v{version}-win-x86_64.zip"
+        source_zip = out / f"{project_name}-v{version}-source.zip"
         write_zip(binary_zip, release_files, stage)
         write_zip(source_zip, files, ROOT)
         packages = [binary_zip, source_zip]
-        installer_exe = out / f"MaaPetit-v{version}-win-x86_64-setup.exe"
+        installer_exe = out / f"{project_name}-v{version}-win-x86_64-setup.exe"
         if compiler is not None:
-            packages.append(build_installer(stage, version, installer_exe, makensis_path=compiler, exe_name=exe_name))
+            packages.append(build_installer(stage, version, installer_exe, makensis_path=compiler, exe_name=exe_name, project=project_name))
         else:
             print("Installer skipped (--installer skip or NSIS unavailable); portable and source archives are unchanged.", flush=True)
             # Do not accidentally upload a stale installer from a prior package run.

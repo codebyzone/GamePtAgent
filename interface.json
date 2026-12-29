@@ -8,7 +8,7 @@
     "ko_kr": "resource/i18n/ko_kr.json",
     "vi_vn": "resource/i18n/vi_vn.json"
   },
-  "name": "MaaPetit",
+  "name": "GamePetAgent",
   "label": "MaaPetit",
   "version": "0.3.0-beta.5",
   "welcome": "$interface.welcome",
