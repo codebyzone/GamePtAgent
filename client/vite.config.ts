@@ -13,7 +13,7 @@ const host = process.env.TAURI_DEV_HOST;
 const pkg = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf-8")
 ) as { version?: string };
-const mxuVersion = pkg.version ?? "0.0.0";
+const gamepetagentVersion = pkg.version ?? "0.0.0";
 
 function aggregatorLocalIcons(): Plugin {
   const paths = JSON.parse(readFileSync(path.resolve(__dirname, 'src/data/aggregatorWikiIcons.json'), 'utf8')) as Record<string, string>;
@@ -66,7 +66,7 @@ export default defineConfig(async () => ({
     },
   },
   define: {
-    __MXU_VERSION__: JSON.stringify(mxuVersion),
+    __MXU_VERSION__: JSON.stringify(gamepetagentVersion),
   },
   build: {
     rollupOptions: {

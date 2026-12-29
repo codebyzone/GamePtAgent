@@ -187,10 +187,10 @@ export function useTaskRow({
   // 获取任务定义 - 支持 MXU 内置特殊任务与 pretask 前置任务
   const isMxuTask = isMxuSpecialTask(task.taskName);
   const isPretask = isPretaskName(task.taskName);
-  const mxuSpecialTask = isMxuTask ? getMxuSpecialTask(task.taskName) : null;
+  const gamepetagentSpecialTask = isMxuTask ? getMxuSpecialTask(task.taskName) : null;
   const pretaskItem = isPretask ? getPretaskItem(projectInterface, task.taskName) : undefined;
   const taskDef = isMxuTask
-    ? mxuSpecialTask?.taskDef
+    ? gamepetagentSpecialTask?.taskDef
     : isPretask
       ? pretaskItem
         ? buildPretaskDef(pretaskItem)

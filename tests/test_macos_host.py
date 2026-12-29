@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from maapetit.agent.mac import host, macgacha, window
-from maapetit.agent.mac.host import MacGameHost, register_provider, resolve_host
-from maapetit.agent.mac.macgacha import MacGachaHost
+from gamepetagent.agent.mac import host, macgacha, window
+from gamepetagent.agent.mac.host import MacGameHost, register_provider, resolve_host
+from gamepetagent.agent.mac.macgacha import MacGachaHost
 
 
 class TestMacGachaHost(unittest.TestCase):
@@ -227,7 +227,7 @@ class TestMacHostRegistryAndExtensionPoint(unittest.TestCase):
                 "DummyExt": {"type": "input", "values": {"marker": "from_config"}},
             }
         }
-        with mock.patch("maapetit.agent.client_config.mxu_config", return_value=fake_cfg):
+        with mock.patch("gamepetagent.agent.client_config.gamepetagent_config", return_value=fake_cfg):
             configured = host.configure({})
             self.assertIsInstance(configured, DummyHost)
             self.assertEqual(configured.marker, "from_config")

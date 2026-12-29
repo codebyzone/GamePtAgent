@@ -1,34 +1,34 @@
 {
-  "MaaPetit_Exploration": {
+  "GamePtAgent_Exploration": {
     "action": "Custom",
-    "custom_action": "maapetit.exploration"
+    "custom_action": "gamepetagent.exploration"
   },
-  "MaaPetit_Assist_Dialogue": {
+  "GamePtAgent_Assist_Dialogue": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": true
     }
   },
-  "MaaPetit_Assist_DialogueChoice": {
+  "GamePtAgent_Assist_DialogueChoice": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "mode": "first",
       "skip_npc_menu": true,
       "blacklist": ""
     }
   },
-  "MaaPetit_Assist_Pickup": {
+  "GamePtAgent_Assist_Pickup": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_PickupFilter": {
+  "GamePtAgent_Assist_PickupFilter": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "mode": "tap",
       "allow_pick": true,
@@ -39,100 +39,100 @@
       "whitelist": ""
     }
   },
-  "MaaPetit_Assist_Fishing": {
+  "GamePtAgent_Assist_Fishing": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_AutoEat": {
+  "GamePtAgent_Assist_AutoEat": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_AutoJump": {
+  "GamePtAgent_Assist_AutoJump": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_AutoSprint": {
+  "GamePtAgent_Assist_AutoSprint": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_AutoCatch": {
+  "GamePtAgent_Assist_AutoCatch": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_AutoBug": {
+  "GamePtAgent_Assist_AutoBug": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_Rhythm": {
+  "GamePtAgent_Assist_Rhythm": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_Rhythm_Audio": {
+  "GamePtAgent_Assist_Rhythm_Audio": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": true
     }
   },
-  "MaaPetit_Assist_Cooking": {
+  "GamePtAgent_Assist_Cooking": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_Crafting": {
+  "GamePtAgent_Assist_Crafting": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_FertilizerReminder": {
+  "GamePtAgent_Assist_FertilizerReminder": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_Footprints": {
+  "GamePtAgent_Assist_Footprints": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_Encyclopedia": {
+  "GamePtAgent_Assist_Encyclopedia": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": false
     }
   },
-  "MaaPetit_Assist_HarvestStats": {
+  "GamePtAgent_Assist_HarvestStats": {
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "value": true
     }

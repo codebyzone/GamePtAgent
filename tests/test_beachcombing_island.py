@@ -2,17 +2,17 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-from maapetit.agent import debug_hud
-from maapetit.agent.harvest_stats import HarvestSessionTracker, harvest_stats_path
-from maapetit.agent.file_io import read_json
+from gamepetagent.agent import debug_hud
+from gamepetagent.agent.harvest_stats import HarvestSessionTracker, harvest_stats_path
+from gamepetagent.agent.file_io import read_json
 
 
 def test_update_beachcombing_emits_category_and_critical_claw_warning(tmp_path):
     sent: list[dict] = []
     with (
-        patch("maapetit.agent.debug_hud.is_active", return_value=True),
-        patch("maapetit.agent.debug_hud._send_packet", side_effect=lambda p, **_: sent.append(p) or True),
-        debug_hud.debug_hud_scope("maapetit.beachcombing", "MaaPetit_Beachcombing", root=tmp_path),
+        patch("gamepetagent.agent.debug_hud.is_active", return_value=True),
+        patch("gamepetagent.agent.debug_hud._send_packet", side_effect=lambda p, **_: sent.append(p) or True),
+        debug_hud.debug_hud_scope("gamepetagent.beachcombing", "GamePtAgent_Beachcombing", root=tmp_path),
     ):
         debug_hud.update_beachcombing(
             phase="patrolling",

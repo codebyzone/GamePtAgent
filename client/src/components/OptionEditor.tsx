@@ -608,8 +608,8 @@ export function OptionEditor({
   // 支持 MXU 内置选项定义（检查 optionKey 是否以 __MXU_ 开头）
   const isMxuOption = optionKey.startsWith('__MXU_');
   // 通过 optionKey 从所有注册的特殊任务中反查选项定义
-  const mxuOptionDef = isMxuOption ? findMxuOptionByKey(optionKey) : null;
-  const optionDef = isMxuOption ? mxuOptionDef : projectInterface?.option?.[optionKey];
+  const gamepetagentOptionDef = isMxuOption ? findMxuOptionByKey(optionKey) : null;
+  const optionDef = isMxuOption ? gamepetagentOptionDef : projectInterface?.option?.[optionKey];
 
   // 获取当前任务的所有选项值（用于嵌套选项）；全局作用域下取 globalOptionValues
   const allOptionValues = useMemo(() => {
@@ -1419,7 +1419,7 @@ function OptionSelectComboBox({
         aria-hidden={!open}
         data-mp-select-menu="true"
         className={clsx(
-          'mxu-overlay-surface fixed overflow-hidden rounded-panel border border-border-strong bg-bg-elevated shadow-[var(--mp-shadow-popover)] flex flex-col',
+          'gamepetagent-overlay-surface fixed overflow-hidden rounded-panel border border-border-strong bg-bg-elevated shadow-[var(--mp-shadow-popover)] flex flex-col',
           portalZClass,
         )}
         style={{

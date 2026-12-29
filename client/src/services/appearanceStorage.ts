@@ -15,7 +15,7 @@ const log = loggers.config;
 
 // ── 外观 ──────────────────────────────────────────────
 
-const APPEARANCE_KEY = 'mxu-webui-appearance';
+const APPEARANCE_KEY = 'gamepetagent-webui-appearance';
 
 export interface WebUIAppearance {
   theme: Theme;
@@ -66,7 +66,7 @@ export function patchWebUIAppearance(patch: Partial<WebUIAppearance>): void {
 
 // ── 布局 ──────────────────────────────────────────────
 
-const LAYOUT_KEY = 'mxu-webui-layout';
+const LAYOUT_KEY = 'gamepetagent-webui-layout';
 
 export interface WebUILayout {
   windowSize?: WindowSize;

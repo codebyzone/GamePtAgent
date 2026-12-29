@@ -51,7 +51,7 @@ export function DebugSection() {
       backendArch: state.backendArch,
     })),
   );
-  const [mxuVersion, setMxuVersion] = useState<string | null>(null);
+  const [gamepetagentVersion, setMxuVersion] = useState<string | null>(null);
   const [maafwVersion, setMaafwVersion] = useState<string | null>(null);
   const [exeDir, setExeDir] = useState<string | null>(null);
   const [cwd, setCwd] = useState<string | null>(null);
@@ -357,7 +357,7 @@ export function DebugSection() {
         <div className="grid grid-cols-1 sm:grid-cols-2 text-xs">
           <div className="px-4 py-2 border-b sm:border-r border-border flex items-center justify-between gap-3 min-w-0">
             <span className="text-text-muted shrink-0">
-              {t('debug.appVersion', { name: projectInterface?.name || 'MaaPetit' })}
+              {t('debug.appVersion', { name: projectInterface?.name || 'GamePtAgent' })}
             </span>
             <span className="font-mono text-text-primary truncate">{version}</span>
           </div>
@@ -366,8 +366,8 @@ export function DebugSection() {
             <span className="font-mono text-text-primary truncate">{maafwVersion || '—'}</span>
           </div>
           <div className="px-4 py-2 border-b sm:border-r border-border flex items-center justify-between gap-3 min-w-0">
-            <span className="text-text-muted shrink-0">{t('debug.mxuVersion')}</span>
-            <span className="font-mono text-text-primary truncate">{mxuVersion || '—'}</span>
+            <span className="text-text-muted shrink-0">{t('debug.gamepetagentVersion')}</span>
+            <span className="font-mono text-text-primary truncate">{gamepetagentVersion || '—'}</span>
           </div>
           <div className="px-4 py-2 border-b border-border flex items-center justify-between gap-3 min-w-0">
             <span className="text-text-muted shrink-0">{t('debug.tauriVersion')}</span>

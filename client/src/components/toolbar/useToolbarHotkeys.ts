@@ -147,12 +147,12 @@ export function useToolbarHotkeys({
       }
     };
 
-    document.addEventListener('mxu-start-tasks', handleStartTasks);
-    document.addEventListener('mxu-stop-tasks', handleStopTasks);
+    document.addEventListener('gamepetagent-start-tasks', handleStartTasks);
+    document.addEventListener('gamepetagent-stop-tasks', handleStopTasks);
 
     return () => {
-      document.removeEventListener('mxu-start-tasks', handleStartTasks);
-      document.removeEventListener('mxu-stop-tasks', handleStopTasks);
+      document.removeEventListener('gamepetagent-start-tasks', handleStartTasks);
+      document.removeEventListener('gamepetagent-stop-tasks', handleStopTasks);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [instance?.id, instance?.isRunning, isStopping]);

@@ -1,7 +1,7 @@
 {
-  "MaaPetit_AutoRecovery": {
+  "GamePtAgent_AutoRecovery": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.auto_recovery"
+    "custom_action": "gamepetagent.auto_recovery"
   }
 }

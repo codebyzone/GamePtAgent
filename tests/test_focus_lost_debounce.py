@@ -4,8 +4,8 @@ from contextlib import contextmanager
 import unittest
 from unittest.mock import patch
 
-from maapetit.agent import task_control as tc_mod
-from maapetit.agent.navigation.controller import (
+from gamepetagent.agent import task_control as tc_mod
+from gamepetagent.agent.navigation.controller import (
     ForegroundInput,
     LinuxForegroundInput,
     Win32ForegroundInput,
@@ -42,13 +42,13 @@ class _FakeContext:
         self.focus_lost_mode = focus_lost_mode
 
     def run_task(self, node_name: str, override: dict | None = None) -> None:
-        if node_name == "MaaPetit_Daily_Message" and isinstance(override, dict):
-            msg = override.get("MaaPetit_Daily_Message", {}).get("focus", {}).get("Node.Action.Starting")
+        if node_name == "GamePtAgent_Daily_Message" and isinstance(override, dict):
+            msg = override.get("GamePtAgent_Daily_Message", {}).get("focus", {}).get("Node.Action.Starting")
             if isinstance(msg, str):
                 self.notifications.append(msg)
 
     def get_node_data(self, name: str) -> dict:
-        if name == "MaaPetit_FocusLost":
+        if name == "GamePtAgent_FocusLost":
             return {"action": {"param": {"custom_action_param": {"mode": self.focus_lost_mode}}}}
         return {}
 

@@ -131,7 +131,7 @@ export function useAppHotkeys(bindings: AppBindings) {
       if (combo === startKey) {
         e.preventDefault();
         document.dispatchEvent(
-          new CustomEvent('mxu-start-tasks', { detail: { source: 'hotkey', combo } }),
+          new CustomEvent('gamepetagent-start-tasks', { detail: { source: 'hotkey', combo } }),
         );
         return;
       }
@@ -139,7 +139,7 @@ export function useAppHotkeys(bindings: AppBindings) {
       if (combo === stopKey) {
         e.preventDefault();
         document.dispatchEvent(
-          new CustomEvent('mxu-stop-tasks', { detail: { source: 'hotkey', combo } }),
+          new CustomEvent('gamepetagent-stop-tasks', { detail: { source: 'hotkey', combo } }),
         );
         return;
       }
@@ -198,7 +198,7 @@ export function useAppHotkeys(bindings: AppBindings) {
 
   const triggerGlobalAction = useCallback(
     (action: 'start' | 'stop' | 'toggleDialogue' | 'minimapEdit') => {
-      const capture = document.documentElement.dataset.maapetitKeyCapture;
+      const capture = document.documentElement.dataset.gamepetagentKeyCapture;
       if (capture === 'active' || Number(capture) > Date.now()) return;
       const store = useAppStore.getState();
       const startKey = store.hotkeys?.startTasks || 'F10';
@@ -223,13 +223,13 @@ export function useAppHotkeys(bindings: AppBindings) {
         if (now - lastStartTimeRef.current < GLOBAL_HOTKEY_THROTTLE_MS) return;
         lastStartTimeRef.current = now;
         document.dispatchEvent(
-          new CustomEvent('mxu-start-tasks', {
+          new CustomEvent('gamepetagent-start-tasks', {
             detail: { source: 'global-hotkey', combo: startKey },
           }),
         );
       } else if (action === 'stop') {
         document.dispatchEvent(
-          new CustomEvent('mxu-stop-tasks', {
+          new CustomEvent('gamepetagent-stop-tasks', {
             detail: { source: 'global-hotkey', combo: stopKey },
           }),
         );

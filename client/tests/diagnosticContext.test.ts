@@ -14,7 +14,7 @@ import type { FileLoggerStatus } from '../src/utils/fileLogWriter';
 
 const projectInterface: ProjectInterface = {
   interface_version: 2,
-  name: 'MaaPetit',
+  name: 'GamePtAgent',
   version: '0.2.2',
   controller: [
     { name: 'win', type: 'Win32' },
@@ -68,7 +68,7 @@ const logFileStatus: FileLoggerStatus = {
 
 const input: ClientConfigSnapshotInput = {
   projectInterface,
-  projectName: 'MaaPetit',
+  projectName: 'GamePtAgent',
   projectVersion: '0.2.2',
   clientVersion: '0.2.2',
   mode: 'prod',

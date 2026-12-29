@@ -513,7 +513,7 @@ export function SelectDropdown({
           transformOrigin: position.bottom != null ? 'bottom' : 'top',
         }}
         className={clsx(
-          'mxu-overlay-surface fixed overflow-y-auto rounded-panel border border-border-strong bg-bg-elevated p-1 shadow-[var(--mp-shadow-popover)] outline-none',
+          'gamepetagent-overlay-surface fixed overflow-y-auto rounded-panel border border-border-strong bg-bg-elevated p-1 shadow-[var(--mp-shadow-popover)] outline-none',
           portalZClass,
         )}
       >

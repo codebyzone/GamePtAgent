@@ -269,7 +269,7 @@ export async function checkUpdate(options: CheckUpdateOptions): Promise<UpdateIn
     return null;
   }
 
-  const { resourceId, currentVersion, channel = 'stable', userAgent = 'MaaPetit' } = options;
+  const { resourceId, currentVersion, channel = 'stable', userAgent = 'GamePtAgent' } = options;
 
   if (!resourceId) {
     log.warn('未配置 mirrorchyan_rid，跳过更新检查');
@@ -536,7 +536,7 @@ function getArchForDownload(arch: string): string {
 }
 
 /**
- * 构建直接下载链接候选（优先匹配 MaaPetit-v{version}-{os}-{arch}.{ext}，兼容旧格式）
+ * 构建直接下载链接候选（优先匹配 GamePtAgent-v{version}-{os}-{arch}.{ext}，兼容旧格式）
  */
 function buildDirectDownloadCandidates(
   owner: string,
@@ -606,7 +606,7 @@ async function tryDirectDownloadUrls(
 
 /**
  * 根据 OS 和架构匹配合适的 GitHub Asset
- * 优先匹配 OS + 架构，多个匹配时优先选择名字带 mxu 的，否则选体积最大的
+ * 优先匹配 OS + 架构，多个匹配时优先选择名字带 gamepetagent 的，否则选体积最大的
  */
 export async function matchGitHubAsset(assets: GitHubAsset[]): Promise<GitHubAsset | null> {
   const osAliases = getOSAliases();
@@ -646,14 +646,14 @@ export async function matchGitHubAsset(assets: GitHubAsset[]): Promise<GitHubAss
   const ranked = archives.length ? archives : candidates;
   if (ranked.length === 1) return ranked[0];
 
-  // 多个匹配时，优先选择名字带 "mxu" 的
-  const mxuCandidate = ranked.find((asset) => asset.name.toLowerCase().includes('-mxu'));
-  if (mxuCandidate) {
-    log.info(`多个匹配，选择带 mxu 的文件: ${mxuCandidate.name}`);
-    return mxuCandidate;
+  // 多个匹配时，优先选择名字带 "gamepetagent" 的
+  const gamepetagentCandidate = ranked.find((asset) => asset.name.toLowerCase().includes('-gamepetagent'));
+  if (gamepetagentCandidate) {
+    log.info(`多个匹配，选择带 gamepetagent 的文件: ${gamepetagentCandidate.name}`);
+    return gamepetagentCandidate;
   }
 
-  // 没有 mxu 的，选择体积最大的
+  // 没有 gamepetagent 的，选择体积最大的
   const largest = ranked.reduce((max, asset) => (asset.size > max.size ? asset : max));
   log.info(`多个匹配，选择体积最大的文件: ${largest.name} (${largest.size} bytes)`);
   return largest;
@@ -940,8 +940,8 @@ async function checkGitHubUpdate(
     const hasUpdate = compareVersions(release.tag_name, currentVersion) > 0;
     const version = release.tag_name.replace(/^v/i, '');
     const baseVersion = currentVersion.replace(/^v/i, '');
-    const patch = hasUpdate && asset.name === `MaaPetit-v${version}-win-x86_64.zip`
-      ? release.assets.find((item) => item.name === `MaaPetit-v${version}-from-v${baseVersion}.patch.zip`
+    const patch = hasUpdate && asset.name === `GamePtAgent-v${version}-win-x86_64.zip`
+      ? release.assets.find((item) => item.name === `GamePtAgent-v${version}-from-v${baseVersion}.patch.zip`
         && (asset.size === 0 || (item.size > 0 && item.size < asset.size)))
       : undefined;
     const selected = patch || asset;
@@ -1095,7 +1095,7 @@ export async function getUpdateSavePath(filename?: string): Promise<string> {
 
 // changes.json 结构（增量包标识）
 interface ChangesJson {
-  maapetit_patch?: number;
+  gamepetagent_patch?: number;
   added: string[];
   deleted: string[];
   modified: string[];
@@ -1216,7 +1216,7 @@ async function installUpdatePackage(options: InstallUpdateOptions): Promise<Inst
       );
       onProgress?.('applying', 'incremental');
 
-      if (changesJson.maapetit_patch === 1) {
+      if (changesJson.gamepetagent_patch === 1) {
         await invoke('apply_project_patch', { extractDir, targetDir, newVersion });
       } else if (/\.patch\.zip$/i.test(zipPath)) {
         throw new Error('增量包缺少版本和文件校验信息');
@@ -1361,9 +1361,9 @@ export class FallbackUpdateError extends Error {
 }
 
 // 更新完成信息存储 key
-const UPDATE_COMPLETE_STORAGE_KEY = 'mxu-update-complete';
+const UPDATE_COMPLETE_STORAGE_KEY = 'gamepetagent-update-complete';
 // 待安装更新信息存储 key
-const PENDING_UPDATE_STORAGE_KEY = 'mxu-pending-update';
+const PENDING_UPDATE_STORAGE_KEY = 'gamepetagent-pending-update';
 
 /**
  * 更新完成后的信息（用于重启后显示）
@@ -1398,7 +1398,7 @@ export interface PendingUpdateInfo {
 }
 
 const RELEASE_DOWNLOAD_SECTION_RE =
-  /<!--\s*MAAPETIT-DOWNLOAD-TABLE:START\s*-->[\s\S]*?<!--\s*MAAPETIT-DOWNLOAD-TABLE:END\s*-->/g;
+  /<!--\s*GAMEPETAGENT-DOWNLOAD-TABLE:START\s*-->[\s\S]*?<!--\s*GAMEPETAGENT-DOWNLOAD-TABLE:END\s*-->/g;
 
 /**
  * 剥离 GitHub Release 顶部面向网页下载的平台徽章指引区块，
@@ -1463,7 +1463,7 @@ export function consumeUpdateCompleteInfo(): UpdateCompleteInfo | null {
 
 export function getLastSeenAppVersion(): string | null {
   try {
-    return localStorage.getItem('mxu-last-seen-version');
+    return localStorage.getItem('gamepetagent-last-seen-version');
   } catch {
     return null;
   }
@@ -1475,7 +1475,7 @@ export function setLastSeenAppVersion(version: string): void {
   }
 
   try {
-    localStorage.setItem('mxu-last-seen-version', version);
+    localStorage.setItem('gamepetagent-last-seen-version', version);
   } catch {
     /* storage may be disabled */
   }

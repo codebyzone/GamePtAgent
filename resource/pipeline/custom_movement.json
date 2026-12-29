@@ -1,7 +1,7 @@
 {
-  "MaaPetit_CustomMovement": {
+  "GamePtAgent_CustomMovement": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.custom_movement"
+    "custom_action": "gamepetagent.custom_movement"
   }
 }

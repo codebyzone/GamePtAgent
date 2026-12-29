@@ -1,4 +1,4 @@
-// MXU 配置文件结构 (mxu.json)
+// MXU 配置文件结构 (gamepetagent.json)
 
 import type { ActionConfig, OptionValue } from './interface';
 import type { AccentColor, CustomAccent } from '@/themes/types';
@@ -581,7 +581,7 @@ export interface AppSettings {
   autoStartInstanceId?: string; // 启动后自动执行的实例 ID（为空或 undefined 表示不自动执行）
   autoRunOnLaunch?: boolean; // 非开机自启动的手动启动场景下，是否也自动执行选定的实例（默认 false）
   autoStartRemovedInstanceName?: string; // 被删除的自动执行配置名称（用于提示用户）
-  /** 前置动作轮询设备就绪后、连接前的额外延迟秒数（默认 5，仅通过编辑 mxu.json 修改） */
+  /** 前置动作轮询设备就绪后、连接前的额外延迟秒数（默认 5，仅通过编辑 gamepetagent.json 修改） */
   preActionConnectDelaySec?: number;
   /** 是否开启错误与崩溃诊断上报（帮助改进软件），默认 true；调试 / 开发版本强制关闭 */
   helpImproveSoftware?: boolean;
@@ -622,7 +622,7 @@ export interface MxuConfig {
   lastActiveInstanceId?: string;
   /** 是否已完成预设初始化（首次启动自动创建预设 tab） */
   presetInitialized?: boolean;
-  /** MaaPetit 默认页签布局版本，用于一次性更新默认预设。 */
+  /** GamePtAgent 默认页签布局版本，用于一次性更新默认预设。 */
   nikkiPresetVersion?: number;
 }
 

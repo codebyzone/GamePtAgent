@@ -95,13 +95,13 @@ export function TaskDetailPanel({
 
   const isMxuTask = task ? isMxuSpecialTask(task.taskName) : false;
   const isPretask = task ? isPretaskName(task.taskName) : false;
-  const mxuSpecialTask = task && isMxuTask ? getMxuSpecialTask(task.taskName) : null;
+  const gamepetagentSpecialTask = task && isMxuTask ? getMxuSpecialTask(task.taskName) : null;
   const pretaskItem =
     task && isPretask ? getPretaskItem(projectInterface, task.taskName) : undefined;
   const taskDef = !task
     ? undefined
     : isMxuTask
-      ? mxuSpecialTask?.taskDef
+      ? gamepetagentSpecialTask?.taskDef
       : isPretask
         ? pretaskItem
           ? buildPretaskDef(pretaskItem)

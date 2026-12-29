@@ -1,51 +1,51 @@
 {
-  "MaaPetit_FocusLost": {
+  "GamePtAgent_FocusLost": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "mode": "pause"
     }
   },
-  "MaaPetit_DisplayProfile": {
+  "GamePtAgent_DisplayProfile": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "profile": "Windowed16x9"
     }
   },
-  "MaaPetit_MouseMotion": {
+  "GamePtAgent_MouseMotion": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "speed": "instant"
     }
   },
-  "MaaPetit_DirectMLAcceleration": {
+  "GamePtAgent_DirectMLAcceleration": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "enabled": false,
       "device": "auto"
     }
   },
-  "MaaPetit_NetworkReconnect": {
+  "GamePtAgent_NetworkReconnect": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "enabled": true,
       "max_retries": 3,
       "max_wait_seconds": 90
     }
   },
-  "MaaPetit_PlayerPositionCalibration": {
+  "GamePtAgent_PlayerPositionCalibration": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "gamepetagent.feature_settings",
     "custom_action_param": {
       "mode": "image_recognition"
     }

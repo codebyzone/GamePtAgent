@@ -10,10 +10,10 @@ from unittest import mock
 
 import numpy as np
 
-from maapetit.agent import rhythm_audio_runtime as rar
-from maapetit.agent.game_audio import AudioBlock, GameAudioCapture
-from maapetit.agent.rhythm_audio import HOP, HPSS_WIN, SR, WINDOW_LEN, Note
-from maapetit.agent.rhythm_song_card import SONG_START_SEC, SongCard
+from gamepetagent.agent import rhythm_audio_runtime as rar
+from gamepetagent.agent.game_audio import AudioBlock, GameAudioCapture
+from gamepetagent.agent.rhythm_audio import HOP, HPSS_WIN, SR, WINDOW_LEN, Note
+from gamepetagent.agent.rhythm_song_card import SONG_START_SEC, SongCard
 
 BLOCK_SEC = HOP / SR
 

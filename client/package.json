@@ -1,7 +1,7 @@
 {
-  "name": "maapetit-client",
+  "name": "gamepetagent-client",
   "private": true,
-  "version": "2.7.1-maapetit.36",
+  "version": "2.7.1-gamepetagent.36",
   "type": "module",
   "scripts": {
     "dev": "vite",
