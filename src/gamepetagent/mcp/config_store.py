@@ -14,7 +14,13 @@ import gamepetagent.mcp.task_schema as task_schema
 from .shared import ToolError, read_json
 
 
-LINUX_APP_NAMES = {"gamepetagent", "gamepetagent"}
+LINUX_APP_NAMES = {
+    "gamepetagent",
+    "gameptagent",
+    "gamepetagent.mcp",
+    "gamepetagent.exe",
+    "gameptagent.exe",
+}
 def _linux_running(proc_root=Path("/proc")):
     """Inspect /proc on Linux for GamePtAgent/gamepetagent processes. Fail-closed on error."""
     try:
@@ -88,7 +94,8 @@ def running():
             return True
         if res.returncode != 0 or not res.stdout:
             return True
-        return b"gamepetagent.exe" in res.stdout.lower()
+        stdout = res.stdout.lower()
+        return b"gamepetagent.exe" in stdout or b"gameptagent.exe" in stdout
     if sys.platform.startswith("linux"):
         return _linux_running()
     if sys.platform == "darwin":
