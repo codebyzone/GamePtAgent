@@ -656,6 +656,7 @@ class InstallerPackagingTests(unittest.TestCase):
                     'SilentInstall silent',
                     'SilentUnInstall silent',
                     f'!define RUN_REG_KEY "{test_key}"',
+                    '!define APP_EXE "GamePtAgent.exe"',
                     normalize_macro,
                     '!insertmacro DefineNormalizePath "un."',
                     clean_fn,

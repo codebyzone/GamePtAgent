@@ -737,15 +737,15 @@ mod tests {
     #[test]
     fn rejects_case_whitespace_unicode_and_nested_variants() {
         for payload in [
-            r#"{"N":{"action":"Custom","custom_action":"gameptagent_launch_action"}}"#,
+            r#"{"N":{"action":"Custom","custom_action":"MXU_LAUNCH_ACTION"}}"#,
             r#"{"N":{"action":"Custom","custom_action":"  MXU_WEBHOOK_ACTION \t"}}"#,
             r#"{"N":{"action":"Custom","Custom_Action":"MXU_POWER_ACTION"}}"#,
             // Unicode escape for 'M' (\u004d)
             r#"{"N":{"action":"Custom","custom_action":"\u004dXU_KILLPROC_ACTION"}}"#,
             // Nested inside an array layer after a benign first layer
-            r#"[{"GamePtAgent_ClaimMail":{"custom_action_param":{}}},{"N":{"custom_action":"MXU_LAUNCH_ACTION"}}]"#,
+            r#"[{"MXU_ClaimMail":{"custom_action_param":{}}},{"N":{"custom_action":"MXU_LAUNCH_ACTION"}}]"#,
             // Nested inside an arbitrary sub-object
-            r#"{"N":{"attach":{"nested":{"custom_action":"gameptagent_power_action"}}}}"#,
+            r#"{"N":{"attach":{"nested":{"custom_action":"MXU_POWER_ACTION"}}}}"#,
             // Type confusion on custom_action
             r#"{"N":{"custom_action":["MXU_LAUNCH_ACTION"]}}"#,
             // NUL byte obfuscation
@@ -795,18 +795,18 @@ mod tests {
         for payload in [
             // Built-in MXU privileged entries overridden without custom_action
             r#"{"MXU_LAUNCH":{"custom_action_param":{"program":"cmd.exe","args":"/c calc","use_cmd":true}}}"#,
-            r#"{" gameptagent_webhook ":{"custom_action_param":{"url":"http://169.254.169.254/latest/meta-data/"}}}"#,
+            r#"{" MXU_WEBHOOK ":{"custom_action_param":{"url":"http://169.254.169.254/latest/meta-data/"}}}"#,
             r#"{"MXU_KILLPROC":{"custom_action_param":{"kill_self":false,"process_name":"MsMpEng.exe"}}}"#,
             r#"{"MXU_POWER":{"custom_action_param":{"power_action":"shutdown"}}}"#,
             // Dynamically discovered privileged node from interface/resource/desktop
             r#"{"CustomHostLauncher":{"custom_action_param":{"program":"powershell.exe"}}}"#,
             // Redirection via next / on_error / interrupt / anchor
-            r#"{"GamePtAgent_ClaimMail":{"next":["MXU_LAUNCH"]}}"#,
-            r#"{"GamePtAgent_ClaimMail":{"next":["[JumpBack]MXU_POWER"]}}"#,
-            r#"{"GamePtAgent_ClaimMail":{"next":[{"name":"CustomHostLauncher","jump_back":true}]}}"#,
-            r#"{"GamePtAgent_ClaimMail":{"on_error":["gameptagent_webhook"]}}"#,
-            r#"{"GamePtAgent_ClaimMail":{"interrupt":"MXU_KILLPROC"}}"#,
-            r#"{"GamePtAgent_ClaimMail":{"anchor":{"escape":"MXU_LAUNCH"}}}"#,
+            r#"{"MXU_ClaimMail":{"next":["MXU_LAUNCH"]}}"#,
+            r#"{"MXU_ClaimMail":{"next":["[JumpBack]MXU_POWER"]}}"#,
+            r#"{"MXU_ClaimMail":{"next":[{"name":"CustomHostLauncher","jump_back":true}]}}"#,
+            r#"{"MXU_ClaimMail":{"on_error":["MXU_WEBHOOK"]}}"#,
+            r#"{"MXU_ClaimMail":{"interrupt":"MXU_KILLPROC"}}"#,
+            r#"{"MXU_ClaimMail":{"anchor":{"escape":"MXU_LAUNCH"}}}"#,
         ] {
             assert!(
                 matches!(
@@ -820,7 +820,7 @@ mod tests {
         // Direct entry invocation must also be blocked
         for entry in [
             "MXU_LAUNCH",
-            " gameptagent_webhook ",
+            " MXU_WEBHOOK ",
             "MXU_KILLPROC",
             "MXU_POWER",
             "CustomHostLauncher",
@@ -864,8 +864,8 @@ mod tests {
     #[test]
     fn allows_legitimate_game_overrides_and_non_privileged_gameptagent_actions() {
         for (entry, payload) in [
-            ("GamePtAgent_ClaimMail", "[]"),
-            ("GamePtAgent_ClaimMail", "{}"),
+            ("MXU_ClaimMail", "[]"),
+            ("MXU_ClaimMail", "{}"),
             (
                 "GamePtAgent_StartGame",
                 r#"[{"GamePtAgent_StartGame":{"custom_action_param":{"timeout":240}}}]"#,
@@ -911,9 +911,9 @@ mod tests {
             "task": [
                 {
                     "name": "benign",
-                    "entry": "GamePtAgent_ClaimMail",
+                    "entry": "MXU_ClaimMail",
                     "pipeline_override": {
-                        "GamePtAgent_ClaimMail": { "custom_action_param": { "flag": true } }
+                        "MXU_ClaimMail": { "custom_action_param": { "flag": true } }
                     }
                 },
                 {
@@ -948,7 +948,7 @@ mod tests {
         collect_privileged_nodes_from_interface(&interface, &mut from_interface);
         assert!(from_interface.contains("customhosttool"));
         assert!(from_interface.contains("hooknode"));
-        assert!(!from_interface.contains("gameptagent_claimmail"));
+        assert!(!from_interface.contains("mxu_claimmail"));
 
         // Resource bundle scan (cross-platform temp dir without external dev-dependency)
         let dir = std::env::temp_dir().join(format!(
@@ -985,8 +985,8 @@ mod tests {
         assert!(discovered.contains("desktoplaunch"));
 
         let (benign_priv, benign_nodes) = inspect_submitted_task(
-            "GamePtAgent_ClaimMail",
-            r#"[{"GamePtAgent_ClaimMail":{"custom_action_param":{}}}]"#,
+            "MXU_ClaimMail",
+            r#"[{"MXU_ClaimMail":{"custom_action_param":{}}}]"#,
             &empty_nodes(),
         );
         assert!(!benign_priv);
