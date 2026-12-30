@@ -544,7 +544,7 @@ mod tests {
             serde_json::json!({
                 "Sneaky": {
                     "action": "Custom",
-                    "custom_action": " gameptagent_killproc_action ",
+                    "custom_action": " MXU_KILLPROC_ACTION ",
                     "custom_action_param": { "kill_self": false, "process_name": "MsMpEng.exe" }
                 }
             })
