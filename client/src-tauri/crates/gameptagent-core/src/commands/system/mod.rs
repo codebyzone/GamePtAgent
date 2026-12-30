@@ -15,6 +15,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::sync::OnceLock;
+#[cfg(windows)]
+use std::time::Duration;
 
 /// 维护 CLI 的诊断输出。
 ///
