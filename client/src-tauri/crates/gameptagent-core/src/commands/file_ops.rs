@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
+#[cfg(any(windows, target_os = "linux"))]
 use gameptagent_maa::maa_library_filename;
 use gameptagent_storage::{get_app_data_dir, get_exe_directory, normalize_path};
 
