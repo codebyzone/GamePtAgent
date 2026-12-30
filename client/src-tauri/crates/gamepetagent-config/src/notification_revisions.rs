@@ -293,7 +293,7 @@ mod tests {
             )
         };
         let original = target("https://example.invalid", "mock-original");
-        let sealed = target("enc:v1:JSwhXT11e2YjMSIsJCUqYEQjFwA8DBA=", "mock-original");
+        let sealed = target("enc:v1:JSwhXT11e2YjMSIsJCUqYEQpFwwJORA=", "mock-original");
         let changed = target("https://example.invalid", "mock-replacement");
         let state = NotificationRevisions::initial(&original)
             .advance(&original, &sealed, "GamePtAgent", 1)

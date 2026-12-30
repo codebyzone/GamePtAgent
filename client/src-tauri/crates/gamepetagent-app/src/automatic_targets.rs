@@ -289,7 +289,7 @@ mod tests {
 
     #[test]
     fn locked_header_and_disabled_channel_are_ineligible() {
-        let mut raw = json!({"id":"a","type":"customWebhook","url":"enc:v1:JSwhXT11e2YjMSIsJCUqYEQjFwA8DBA=","body":"{}"});
+        let mut raw = json!({"id":"a","type":"customWebhook","url":"enc:v1:JSwhXT11e2YjMSIsJCUqYEQpFwwJORA=","body":"{}"});
         assert_eq!(
             channel("a".into(), &raw, Some("GamePtAgent"))
                 .unwrap()

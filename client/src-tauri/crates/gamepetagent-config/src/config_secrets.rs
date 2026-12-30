@@ -341,7 +341,7 @@ mod tests {
         let bytes: Vec<_> = b"sample".iter().zip(key).map(|(a, b)| a ^ b).collect();
         let encoded = STANDARD.encode(bytes);
         let mut saved = json!({"globalOptionValues":{"login":{"encryptedValues":{"pin":encoded}}},
-            "settings":{"externalNotification":{"configs":[{"id":"channel","url":"enc:v1:JSwhXT11e2YjMSIsJCUqYEQjFwA8DBA="}]}}});
+            "settings":{"externalNotification":{"configs":[{"id":"channel","url":"enc:v1:JSwhXT11e2YjMSIsJCUqYEQpFwwJORA="}]}}});
         transform("GamePtAgent", &mut saved, MigrateStored).unwrap();
         let sealed = saved.clone();
         transform("GamePtAgent", &mut saved, MigrateStored).unwrap();
