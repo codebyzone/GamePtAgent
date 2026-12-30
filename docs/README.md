@@ -1,6 +1,6 @@
 # GamePtAgent 文档目录 / Documentation Index
 
-在线文档站 / Official Website: [https://gamepetagent.com](https://gamepetagent.com)
+在线文档站 / Official Website: [https://gameptagent.com](https://gameptagent.com)
 
 ## 语言入口 / Languages
 

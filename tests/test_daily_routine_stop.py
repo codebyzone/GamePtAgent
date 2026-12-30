@@ -10,15 +10,15 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 
-from gamepetagent.agent import registration as reg_mod
-from gamepetagent.agent.action import daily_tasks
-from gamepetagent.agent.daily import modules as daily_modules
-from gamepetagent.agent.daily import t1_modules
-from gamepetagent.agent.daily.catalog import ModuleResult
-from gamepetagent.agent.daily.runtime import OCRHit, Runtime
-from gamepetagent.agent.daily.ui import GameUI, ensure_main_hud_on_exit
-from gamepetagent.agent.navigation.models import GameWindowClosed, NavigationError
-from gamepetagent.agent.task_control import TaskStopped
+from gameptagent.agent import registration as reg_mod
+from gameptagent.agent.action import daily_tasks
+from gameptagent.agent.daily import modules as daily_modules
+from gameptagent.agent.daily import t1_modules
+from gameptagent.agent.daily.catalog import ModuleResult
+from gameptagent.agent.daily.runtime import OCRHit, Runtime
+from gameptagent.agent.daily.ui import GameUI, ensure_main_hud_on_exit
+from gameptagent.agent.navigation.models import GameWindowClosed, NavigationError
+from gameptagent.agent.task_control import TaskStopped
 
 
 class _FakeTasker:
@@ -156,7 +156,7 @@ class TestDailyRoutineStopHandling(unittest.TestCase):
             patch.object(reg_mod, "emit_event") as emit_event,
             patch.object(reg_mod, "emit_env_profile_once"),
             patch.object(reg_mod.traceback, "print_exc"),
-            patch("gamepetagent.agent.task_control.FailureEvidence.save") as evidence_save,
+            patch("gameptagent.agent.task_control.FailureEvidence.save") as evidence_save,
         ):
             result = daily_tasks.DailyRoutineAction().run(cast(Any, context), cast(Any, argv))
 
@@ -422,7 +422,7 @@ class TestDailyRoutineStopHandling(unittest.TestCase):
             patch.object(daily_tasks, "server_day_key", return_value="2026-12-21"),
             patch.object(reg_mod, "emit_event") as emit_event,
             patch.object(reg_mod, "emit_env_profile_once"),
-            patch("gamepetagent.agent.task_control.FailureEvidence.save") as evidence_save,
+            patch("gameptagent.agent.task_control.FailureEvidence.save") as evidence_save,
         ):
             result = daily_tasks.DailyModuleAction().run(cast(Any, context), cast(Any, argv))
 
@@ -725,7 +725,7 @@ class TestDailyModulesStopBehavior(unittest.TestCase):
             patch.object(daily_tasks, "server_day_key", return_value="2026-12-21"),
             patch.object(reg_mod, "emit_event") as emit_event,
             patch.object(reg_mod, "emit_env_profile_once"),
-            patch("gamepetagent.agent.task_control.FailureEvidence.save") as evidence_save,
+            patch("gameptagent.agent.task_control.FailureEvidence.save") as evidence_save,
         ):
             result = daily_tasks.DailyRoutineAction().run(cast(Any, context), cast(Any, argv))
 

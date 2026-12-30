@@ -648,9 +648,9 @@ export const maaService = {
     runId?: string,
     savedRevision?: number,
   ): Promise<number[]> {
-    if (document.documentElement.dataset.gamepetagentStarting === 'yes')
+    if (document.documentElement.dataset.gameptagentStarting === 'yes')
       throw new Error('已有任务正在启动，请稍候。');
-    document.documentElement.dataset.gamepetagentStarting = 'yes';
+    document.documentElement.dataset.gameptagentStarting = 'yes';
     try {
       const state = await this.getAllStates();
       if (!state) throw new Error('无法确认任务运行状态，请稍后重试。');
@@ -711,7 +711,7 @@ export const maaService = {
     });
     log.info('任务已提交, taskIds:', taskIds);
     return taskIds;
-    } finally { delete document.documentElement.dataset.gamepetagentStarting; }
+    } finally { delete document.documentElement.dataset.gameptagentStarting; }
   },
 
   /**
@@ -1008,7 +1008,7 @@ export const maaService = {
     taskId?: string,
   ): Promise<number> {
     if (!isTauri()) {
-      if (!args.includes('gamepetagent.agent.start_game')) throw new Error('未知预任务');
+      if (!args.includes('gameptagent.agent.start_game')) throw new Error('未知预任务');
       const options = JSON.parse(args[args.length - 1]);
       return apiPost<number>(`/maa/instances/${encodeURIComponent(instanceId)}/prepare`, {
         run: runId,

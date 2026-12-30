@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 import pytest
 
-from gamepetagent.agent import story_auction as auction
+from gameptagent.agent import story_auction as auction
 
 
 def scene(*, solo=True, locked=False, filled=False, clock=True, icon=True):
@@ -225,8 +225,8 @@ def test_render_gaps_and_single_bright_frame_do_not_trigger_enter(monkeypatch):
 
 
 def test_run_worker_maps_navigation_error_by_focus_state(monkeypatch, capsys):
-    from gamepetagent.agent.game_view import GameFrameSizeError
-    from gamepetagent.agent.navigation.models import NavigationError
+    from gameptagent.agent.game_view import GameFrameSizeError
+    from gameptagent.agent.navigation.models import NavigationError
 
     class BrokenRuntime(FakeRuntime):
         def __init__(self, *, stopped: bool, error: Exception):

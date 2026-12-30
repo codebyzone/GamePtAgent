@@ -15,16 +15,16 @@ Auto-Rhythm Challenge reads the host's demonstration from the game audio by defa
 
 | File | Responsibility |
 | --- | --- |
-| `src/gamepetagent/agent/rhythm_dsp.py` | Signal processing for the detector, in NumPy without scipy: Butterworth filters, overlap-save streaming filters, block frequency-domain correlation, polyphase resampling, HPSS, peak finding and WAV reading |
-| `src/gamepetagent/agent/rhythm_audio.py` | Template loading, streaming detector, offline analysis, bar and round assembly |
-| `src/gamepetagent/agent/game_audio.py` | The shared game audio capture `GameAudioCapture` (see [Game Audio Capture](game-audio.md)): process or system loopback, 20 ms mono blocks at 48 kHz and the last 6 s of history |
-| `src/gamepetagent/agent/rhythm_audio_runtime.py` | Reads the game audio, pre-roll, detector thread, beat clock, chart tracking and LISTEN/PLAY phase |
-| `src/gamepetagent/agent/rhythm_charts.py` | The pre-encoded chart library: reads `charts.json`, same-key patterns, key assignment (shared with the debug UI) |
-| `src/gamepetagent/agent/rhythm_chart_tracker.py` | Live chart alignment (shared by audio and vision): scoring chart hypotheses, planning and locking, each tempo's round grid and the grid fit |
-| `src/gamepetagent/agent/rhythm_song_card.py` | Song card recognition: template match of the "本场曲目" header, the card's sound `SongCardCue`, OCR of the title and level and their match in the library |
-| `src/gamepetagent/agent/rhythm_vision.py` | `run_rhythm_session` phase machine and key scheduler, the `RhythmAudioSource` interface, chart replay and per-press keys, vision chart alignment (`_VisionChart`) |
-| `src/gamepetagent/agent/rhythm_report.py` | A session's failure report: the categories, counts and timings the session records, and the anonymous `rhythm_session` event when something went wrong (see Failure Telemetry) |
-| `src/gamepetagent/agent/daily/exploration.py` | Reads `GamePtAgent_Assist_Rhythm_Audio`, starts and stops capture for the process that owns the game window, loads the chart library, reads the song card in the capture loop and hands it to the session (audio and vision alike), logs fallbacks, sends the failure telemetry of a session that went wrong |
+| `src/gameptagent/agent/rhythm_dsp.py` | Signal processing for the detector, in NumPy without scipy: Butterworth filters, overlap-save streaming filters, block frequency-domain correlation, polyphase resampling, HPSS, peak finding and WAV reading |
+| `src/gameptagent/agent/rhythm_audio.py` | Template loading, streaming detector, offline analysis, bar and round assembly |
+| `src/gameptagent/agent/game_audio.py` | The shared game audio capture `GameAudioCapture` (see [Game Audio Capture](game-audio.md)): process or system loopback, 20 ms mono blocks at 48 kHz and the last 6 s of history |
+| `src/gameptagent/agent/rhythm_audio_runtime.py` | Reads the game audio, pre-roll, detector thread, beat clock, chart tracking and LISTEN/PLAY phase |
+| `src/gameptagent/agent/rhythm_charts.py` | The pre-encoded chart library: reads `charts.json`, same-key patterns, key assignment (shared with the debug UI) |
+| `src/gameptagent/agent/rhythm_chart_tracker.py` | Live chart alignment (shared by audio and vision): scoring chart hypotheses, planning and locking, each tempo's round grid and the grid fit |
+| `src/gameptagent/agent/rhythm_song_card.py` | Song card recognition: template match of the "本场曲目" header, the card's sound `SongCardCue`, OCR of the title and level and their match in the library |
+| `src/gameptagent/agent/rhythm_vision.py` | `run_rhythm_session` phase machine and key scheduler, the `RhythmAudioSource` interface, chart replay and per-press keys, vision chart alignment (`_VisionChart`) |
+| `src/gameptagent/agent/rhythm_report.py` | A session's failure report: the categories, counts and timings the session records, and the anonymous `rhythm_session` event when something went wrong (see Failure Telemetry) |
+| `src/gameptagent/agent/daily/exploration.py` | Reads `GamePtAgent_Assist_Rhythm_Audio`, starts and stops capture for the process that owns the game window, loads the chart library, reads the song card in the capture loop and hands it to the session (audio and vision alike), logs fallbacks, sends the failure telemetry of a session that went wrong |
 | `resource/audio/rhythm/` | `a.npy`, `w.npy`, `d.npy`, `whoosh.npy`, `countdown_beep.npy`, the song card's sound `song_card.npy`, and the 24 pre-encoded charts in `charts.json` |
 | `resource/image/rhythm/song_card_header.png` | Template of the song card's "本场曲目" header |
 | `tests/rhythm_audio_debug/` | Recording-based debug UI: aligns the pre-encoded chart library to a recording, checks each round's key choice and edits the charts |
@@ -216,7 +216,7 @@ Fallback order:
 
 ## Failure Telemetry
 
-Only a session that went wrong reports. `run_rhythm_session` fills a `RhythmSessionReport` (`src/gamepetagent/agent/rhythm_report.py`) while it runs and returns it in its result; when the session is over, the resident assist builds the anonymous `rhythm_session` event with `report.event(...)`, which gives none when `failures` is empty (the session played cleanly). The event goes out through `telemetry.emit_event`: like the other anonymous statistics, only in release builds with Anonymous Usage & Performance Telemetry turned on, from the same daily quota. One Resident Assist run sends at most `EVENTS_PER_RUN = 5`, so a song that keeps failing cannot use up the quota of other tasks.
+Only a session that went wrong reports. `run_rhythm_session` fills a `RhythmSessionReport` (`src/gameptagent/agent/rhythm_report.py`) while it runs and returns it in its result; when the session is over, the resident assist builds the anonymous `rhythm_session` event with `report.event(...)`, which gives none when `failures` is empty (the session played cleanly). The event goes out through `telemetry.emit_event`: like the other anonymous statistics, only in release builds with Anonymous Usage & Performance Telemetry turned on, from the same daily quota. One Resident Assist run sends at most `EVENTS_PER_RUN = 5`, so a song that keeps failing cannot use up the quota of other tasks.
 
 The event holds categories, counts and timings only. It never holds audio, frames, OCR text, the keys of a round, or anything about the player or the account. A locked chart is reported by its library number (`locked_chart`: one song at one level in `charts.json`; the last one locked when the lock changed), so failures piling up on one number point to a mis-encoded chart; the average bar alone also roughly tells which song it was. The contents:
 
@@ -401,15 +401,15 @@ End-to-end replay: the real `run_rhythm_session` and audio runtime replay 40 ses
 
 ## Source Index
 
-- `src/gamepetagent/agent/rhythm_dsp.py`: `BlockCorrelator`, `FirStream`, `Resampler`, `hpss_percussive_range`.
-- `src/gamepetagent/agent/rhythm_audio.py`: `RhythmAudioDetector`, `analyze`, `key_curves`, `notes_from_curves`, `build_rounds`.
-- `src/gamepetagent/agent/rhythm_audio_runtime.py`: `RhythmAudioRuntime` (`banner_phase`, `chart_round`, `chart_keys`, `song_card_cue`, `diagnostics`).
-- `src/gamepetagent/agent/rhythm_charts.py`: `load_library`, `ChartLibrary`, `Chart`, `assign`, `DELTA`.
-- `src/gamepetagent/agent/rhythm_chart_tracker.py`: `ChartTracker` (`know`, `begin`), `RoundPlan`, `Rejection`.
-- `src/gamepetagent/agent/rhythm_song_card.py`: `SongCardReader`, `SongCardCue`, `SongCard`, `match_card`.
-- `src/gamepetagent/agent/rhythm_vision.py`: `run_rhythm_session`, `RhythmAudioSource`, `sanitize_bar_duration`, `parse_listen_notes`, `listen_parse_window`, `_VisionChart`, `VisionEvidence`.
-- `src/gamepetagent/agent/rhythm_report.py`: `RhythmSessionReport` (`failures`, `event`), `EVENTS_PER_RUN`.
-- `src/gamepetagent/agent/daily/exploration.py`: `_open_rhythm_audio`, `_load_rhythm_charts`, `_open_rhythm_song_card`, `_read_rhythm_song_card`, `_feature_enabled("GamePtAgent_Assist_Rhythm_Audio", True)`.
+- `src/gameptagent/agent/rhythm_dsp.py`: `BlockCorrelator`, `FirStream`, `Resampler`, `hpss_percussive_range`.
+- `src/gameptagent/agent/rhythm_audio.py`: `RhythmAudioDetector`, `analyze`, `key_curves`, `notes_from_curves`, `build_rounds`.
+- `src/gameptagent/agent/rhythm_audio_runtime.py`: `RhythmAudioRuntime` (`banner_phase`, `chart_round`, `chart_keys`, `song_card_cue`, `diagnostics`).
+- `src/gameptagent/agent/rhythm_charts.py`: `load_library`, `ChartLibrary`, `Chart`, `assign`, `DELTA`.
+- `src/gameptagent/agent/rhythm_chart_tracker.py`: `ChartTracker` (`know`, `begin`), `RoundPlan`, `Rejection`.
+- `src/gameptagent/agent/rhythm_song_card.py`: `SongCardReader`, `SongCardCue`, `SongCard`, `match_card`.
+- `src/gameptagent/agent/rhythm_vision.py`: `run_rhythm_session`, `RhythmAudioSource`, `sanitize_bar_duration`, `parse_listen_notes`, `listen_parse_window`, `_VisionChart`, `VisionEvidence`.
+- `src/gameptagent/agent/rhythm_report.py`: `RhythmSessionReport` (`failures`, `event`), `EVENTS_PER_RUN`.
+- `src/gameptagent/agent/daily/exploration.py`: `_open_rhythm_audio`, `_load_rhythm_charts`, `_open_rhythm_song_card`, `_read_rhythm_song_card`, `_feature_enabled("GamePtAgent_Assist_Rhythm_Audio", True)`.
 - `tasks/Exploration.json`: the `AssistRhythmAudio` option and the `rhythm_assist` settings group.
 - `tests/rhythm_audio_debug/charts.py`: saving the library, chart identification and alignment over a whole recording, per-round key choice, review rules.
 - `tests/rhythm_audio_debug/README.md`: full debug UI notes.

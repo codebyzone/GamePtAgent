@@ -84,7 +84,7 @@ GamePtAgent implements the MaaFramework ProjectInterface v2 contract split acros
 - `display_short_side: 720` instructs MaaFramework to scale captured frames so the shorter dimension equals `720` pixels (`1280x720` on `16:9` windows).
 - On Windows, `permission_required: true` prompts elevation checks when the game runs as Administrator. When HDR capture (`hdrCaptureMode = auto` on an active HDR display, or `force`) is enabled in the desktop client, Rust wraps the underlying `Win32` controller with a `MaaCustomControllerCreate` proxy that replaces 8-bit `FramePool` capture with WGC FP16 + GPU tone mapping while forwarding `Seize` mouse and keyboard calls unchanged.
 - On Linux, both controllers set `use_win32_vk_code: true` so MaaFramework translates Win32 virtual-key codes to Linux `evdev` keycodes; `petit_linux_gamescope` discovers Gamescope PipeWire + `libei` EIS sockets automatically, while `petit_linux_portal` opens an `xdg-desktop-portal` ScreenCast stream and sends input via `/dev/uinput`.
-- On non-Windows hosts, when `agent.child_exec` (`"./python/python.exe"`) does not exist on disk, `crates/gamepetagent-maa/src/agent.rs` resolves the interpreter in order: `GAMEPETAGENT_PYTHON` -> `./python/bin/python3` -> `./python/bin/python` -> `./.venv/bin/python3` -> `./venv/bin/python3` -> `python3` on `PATH`, preserving the Windows portable layout and HTTP trusted-agent allowlist.
+- On non-Windows hosts, when `agent.child_exec` (`"./python/python.exe"`) does not exist on disk, `crates/gameptagent-maa/src/agent.rs` resolves the interpreter in order: `GAMEPTAGENT_PYTHON` -> `./python/bin/python3` -> `./python/bin/python` -> `./.venv/bin/python3` -> `./venv/bin/python3` -> `python3` on `PATH`, preserving the Windows portable layout and HTTP trusted-agent allowlist.
 
 ### Localization (`$i18n_key`) Resolution
 
@@ -109,7 +109,7 @@ Any UI text field (`label`, `description`, `welcome`, `contact`, or `pattern_msg
 | `daily` | Daily Placeholders | `Calendar` | Development placeholders (`tasks/Daily.json`) |
 | `developer` | Developer Diagnostics | `Wrench` | Hidden (`HIDDEN_GROUPS`) |
 
-Both the client task picker and `src/gamepetagent/mcp/` exclude tasks marked `developer_only: true`, `entry == "GamePtAgent_RouteTest"`, or whose `group` intersects:
+Both the client task picker and `src/gameptagent/mcp/` exclude tasks marked `developer_only: true`, `entry == "GamePtAgent_RouteTest"`, or whose `group` intersects:
 
 ```python
 HIDDEN_GROUPS = {"developer", "developer_zhaoxi", "developer_xinghai"}
@@ -153,7 +153,7 @@ Hidden/developer tasks exist for developer testing and manual UI snapshot calibr
 ## Tasks Reference
 
 > [!NOTE]
-> `start_game` is declared under `task` in `tasks/StartGame.json` so it can be placed anywhere in the queue (including after `close_game` for mid-queue restarts). Legacy config entries named `__MXU_PRETASK__start_game` or `__MXU_PRETASK__start_game_macos` are automatically migrated to `start_game`. When a segment starts at `start_game`, the host runs `gamepetagent.agent.start_game` and reconnects the controller before continuing subsequent tasks. Resident Assist (`GamePtAgent_Exploration`) runs from its dedicated sidebar toggle rather than a queue `task` entry, reading its 13 switches from `tasks/Exploration.json`.
+> `start_game` is declared under `task` in `tasks/StartGame.json` so it can be placed anywhere in the queue (including after `close_game` for mid-queue restarts). Legacy config entries named `__MXU_PRETASK__start_game` or `__MXU_PRETASK__start_game_macos` are automatically migrated to `start_game`. When a segment starts at `start_game`, the host runs `gameptagent.agent.start_game` and reconnects the controller before continuing subsequent tasks. Resident Assist (`GamePtAgent_Exploration`) runs from its dedicated sidebar toggle rather than a queue `task` entry, reading its 13 switches from `tasks/Exploration.json`.
 
 | Name | Source File | Pipeline `entry` | Group | Default Check | Options |
 | --- | --- | --- | --- | --- | --- |
@@ -181,9 +181,9 @@ Hidden/developer tasks exist for developer testing and manual UI snapshot calibr
 
 ## Option Types & Stored Config Representation
 
-Each entry in an `option` map uses one of four schema types (`select` is assumed if `type` is omitted; the MCP server (`src/gamepetagent/mcp/task_schema.py`) also accepts `hotkey` objects following the `input` field layout):
+Each entry in an `option` map uses one of four schema types (`select` is assumed if `type` is omitted; the MCP server (`src/gameptagent/mcp/task_schema.py`) also accepts `hotkey` objects following the `input` field layout):
 
-| Schema `type` | Schema Fields | Stored Shape in `config/gamepetagent-GamePtAgent.json` | `pipeline_override` Mechanism |
+| Schema `type` | Schema Fields | Stored Shape in `config/gameptagent-GamePtAgent.json` | `pipeline_override` Mechanism |
 | --- | --- | --- | --- |
 | `select` | `default_case` (`string`), `cases[]` (`name`, `label`, optional `description` and `caution`, optional child `option[]`, `pipeline_override`) | `{"type": "select", "caseName": "<case>"}` | Applies the selected case's `pipeline_override`; the selected case's `description`, when it has one, shows below the select, in red as a caution when the case has `caution: true` |
 | `switch` | `default_case` (`"Yes"` or `"No"`), `cases[]` (`Yes` / `No` with `pipeline_override`) | `{"type": "switch", "value": true \| false}` | UI & MCP store boolean `value` and map `true -> "Yes"`, `false -> "No"` when applying case overrides |
@@ -219,7 +219,7 @@ Runtime & Hotkeys contains the `game_keys`, `pickup_assist` and `rhythm_assist` 
 | `AssistPickupBlacklist` | `tasks/Exploration.json` (`pickup_assist`) | `input` | `keywords` (string) | `""` | `GamePtAgent_Assist_PickupFilter` |
 | `AssistRhythmAudio` | `tasks/Exploration.json` (`rhythm_assist`) | `switch` | `Yes`, `No` | `"Yes"` | `GamePtAgent_Assist_Rhythm_Audio` |
 
-`options/GameKeys.json` also defines four per-task keybind selectors (`GameKey_Phone` default `"esc"` with `esc|tab|p|f1`; `GameKey_Map` default `"m"` with `m|tab|g`; `GameKey_Backpack` default `"e"` with `e|b|i|tab`; `GameKey_Interact` default `"f"` with `f|e`). Note that `set_game_keys` in `src/gamepetagent/mcp/mutations.py` only modifies keys present in `global_option` that start with `GameKey` (currently `GameKey_Skip`, `GameKey_Phone`, `GameKey_Map`, `GameKey_Backpack`, and `GameKey_Interact`).
+`options/GameKeys.json` also defines four per-task keybind selectors (`GameKey_Phone` default `"esc"` with `esc|tab|p|f1`; `GameKey_Map` default `"m"` with `m|tab|g`; `GameKey_Backpack` default `"e"` with `e|b|i|tab`; `GameKey_Interact` default `"f"` with `f|e`). Note that `set_game_keys` in `src/gameptagent/mcp/mutations.py` only modifies keys present in `global_option` that start with `GameKey` (currently `GameKey_Skip`, `GameKey_Phone`, `GameKey_Map`, `GameKey_Backpack`, and `GameKey_Interact`).
 
 ### Resident Assist Switches (`tasks/Exploration.json`)
 

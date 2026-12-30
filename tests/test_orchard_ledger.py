@@ -5,11 +5,11 @@ from pathlib import PureWindowsPath
 
 import pytest
 
-import gamepetagent.agent.account_state as acct
-from gamepetagent.agent.orchard import OrchardError, Point, Tree
-from gamepetagent.agent.orchard.harvest import HarvestLog
-from gamepetagent.agent.orchard.ledger import Ledger
-from gamepetagent.agent.orchard.map import Atlas, publish
+import gameptagent.agent.account_state as acct
+from gameptagent.agent.orchard import OrchardError, Point, Tree
+from gameptagent.agent.orchard.harvest import HarvestLog
+from gameptagent.agent.orchard.ledger import Ledger
+from gameptagent.agent.orchard.map import Atlas, publish
 from tests.test_orchard_map import scene
 
 
@@ -58,8 +58,8 @@ def test_return_is_durable_before_next_progress_save(tmp_path, monkeypatch):
 
 
 def test_default_config_works_on_a_system_drive_without_touching_it(monkeypatch):
-    from gamepetagent.agent.orchard import ledger as orchard_ledger
-    monkeypatch.delenv("GAMEPETAGENT_ORCHARD_DIR", raising=False)
+    from gameptagent.agent.orchard import ledger as orchard_ledger
+    monkeypatch.delenv("GAMEPTAGENT_ORCHARD_DIR", raising=False)
     root = PureWindowsPath("C:", "/") / "config"
     monkeypatch.setattr(orchard_ledger, "account_state_path", lambda: root / "account_state.json")
     assert orchard_ledger.orchard_dir() == root / "orchard"

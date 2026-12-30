@@ -1,48 +1,48 @@
 [workspace]
 members = [
     ".",
-    "crates/gamepetagent-app",
-    "crates/gamepetagent-assets",
-    "crates/gamepetagent-account",
-    "crates/gamepetagent-aggregator",
-    "crates/gamepetagent-config",
-    "crates/gamepetagent-core",
-    "crates/gamepetagent-daemon",
-    "crates/gamepetagent-game-time",
-    "crates/gamepetagent-island",
-    "crates/gamepetagent-maa",
-    "crates/gamepetagent-notification",
+    "crates/gameptagent-app",
+    "crates/gameptagent-assets",
+    "crates/gameptagent-account",
+    "crates/gameptagent-aggregator",
+    "crates/gameptagent-config",
+    "crates/gameptagent-core",
+    "crates/gameptagent-daemon",
+    "crates/gameptagent-game-time",
+    "crates/gameptagent-island",
+    "crates/gameptagent-maa",
+    "crates/gameptagent-notification",
     # Leaf adapters for OS facilities and native SDKs. They do not depend on host policy.
     "crates/system/credentials",
     "crates/system/hdr",
     "crates/system/platform",
     "crates/system/storage",
-    "crates/gamepetagent-routes",
-    "crates/gamepetagent-telemetry",
-    "crates/gamepetagent-update",
-    "crates/gamepetagent-web",
+    "crates/gameptagent-routes",
+    "crates/gameptagent-telemetry",
+    "crates/gameptagent-update",
+    "crates/gameptagent-web",
 ]
 resolver = "2"
 
 [workspace.dependencies]
-gamepetagent-app = { path = "crates/gamepetagent-app" }
-gamepetagent-assets = { path = "crates/gamepetagent-assets" }
-gamepetagent-account = { path = "crates/gamepetagent-account" }
-gamepetagent-aggregator = { path = "crates/gamepetagent-aggregator" }
-gamepetagent-config = { path = "crates/gamepetagent-config" }
-gamepetagent-core = { path = "crates/gamepetagent-core" }
-gamepetagent-credentials = { path = "crates/system/credentials" }
-gamepetagent-hdr = { path = "crates/system/hdr" }
-gamepetagent-game-time = { path = "crates/gamepetagent-game-time" }
-gamepetagent-island = { path = "crates/gamepetagent-island" }
-gamepetagent-maa = { path = "crates/gamepetagent-maa" }
-gamepetagent-notification = { path = "crates/gamepetagent-notification" }
-gamepetagent-platform = { path = "crates/system/platform" }
-gamepetagent-routes = { path = "crates/gamepetagent-routes" }
-gamepetagent-storage = { path = "crates/system/storage" }
-gamepetagent-telemetry = { path = "crates/gamepetagent-telemetry" }
-gamepetagent-update = { path = "crates/gamepetagent-update" }
-gamepetagent-web = { path = "crates/gamepetagent-web" }
+gameptagent-app = { path = "crates/gameptagent-app" }
+gameptagent-assets = { path = "crates/gameptagent-assets" }
+gameptagent-account = { path = "crates/gameptagent-account" }
+gameptagent-aggregator = { path = "crates/gameptagent-aggregator" }
+gameptagent-config = { path = "crates/gameptagent-config" }
+gameptagent-core = { path = "crates/gameptagent-core" }
+gameptagent-credentials = { path = "crates/system/credentials" }
+gameptagent-hdr = { path = "crates/system/hdr" }
+gameptagent-game-time = { path = "crates/gameptagent-game-time" }
+gameptagent-island = { path = "crates/gameptagent-island" }
+gameptagent-maa = { path = "crates/gameptagent-maa" }
+gameptagent-notification = { path = "crates/gameptagent-notification" }
+gameptagent-platform = { path = "crates/system/platform" }
+gameptagent-routes = { path = "crates/gameptagent-routes" }
+gameptagent-storage = { path = "crates/system/storage" }
+gameptagent-telemetry = { path = "crates/gameptagent-telemetry" }
+gameptagent-update = { path = "crates/gameptagent-update" }
+gameptagent-web = { path = "crates/gameptagent-web" }
 
 axum = "0.7"
 base64 = "0.22"
@@ -70,10 +70,10 @@ winsafe = "0.0.28"
 zip = "7.2.0"
 
 [workspace.package]
-version = "2.7.1-gamepetagent.36"
+version = "2.7.1-gameptagent.36"
 
 [package]
-name = "gamepetagent"
+name = "gameptagent"
 version.workspace = true
 description = "GamePtAgent desktop client for Petit Planet automation, based on MXU"
 authors = ["GamePtAgent contributors"]
@@ -85,12 +85,12 @@ edition = "2021"
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
-name = "gamepetagent_lib"
-# Desktop Windows only links the binary against gamepetagent_lib; skip unused mobile staticlib/cdylib outputs.
+name = "gameptagent_lib"
+# Desktop Windows only links the binary against gameptagent_lib; skip unused mobile staticlib/cdylib outputs.
 crate-type = ["rlib"]
 
 [features]
-island-replay = ["gamepetagent-island/island-replay", "gamepetagent-maa/island-replay"]
+island-replay = ["gameptagent-island/island-replay", "gameptagent-maa/island-replay"]
 
 [[example]]
 name = "island_baseline"
@@ -101,29 +101,29 @@ tauri-build = { version = "2", features = ["codegen"] }
 
 [dependencies]
 chrono.workspace = true
-gamepetagent-assets.workspace = true
-gamepetagent-app.workspace = true
-gamepetagent-account.workspace = true
-gamepetagent-config.workspace = true
-gamepetagent-game-time.workspace = true
-gamepetagent-maa.workspace = true
-gamepetagent-notification.workspace = true
-gamepetagent-platform.workspace = true
-gamepetagent-routes.workspace = true
-gamepetagent-storage.workspace = true
-gamepetagent-telemetry.workspace = true
-gamepetagent-update.workspace = true
-gamepetagent-web.workspace = true
+gameptagent-assets.workspace = true
+gameptagent-app.workspace = true
+gameptagent-account.workspace = true
+gameptagent-config.workspace = true
+gameptagent-game-time.workspace = true
+gameptagent-maa.workspace = true
+gameptagent-notification.workspace = true
+gameptagent-platform.workspace = true
+gameptagent-routes.workspace = true
+gameptagent-storage.workspace = true
+gameptagent-telemetry.workspace = true
+gameptagent-update.workspace = true
+gameptagent-web.workspace = true
 base64.workspace = true
 qrcode.workspace = true
-gamepetagent-aggregator.workspace = true
-gamepetagent-core.workspace = true
+gameptagent-aggregator.workspace = true
+gameptagent-core.workspace = true
 # 2.11.4+ requires tauri-runtime-wry with the undecorated resize GDI leak fixed.
 tauri = { version = "2.11.4", features = ["image-png", "image-ico", "tray-icon", "macos-private-api"] }
 tauri-plugin-opener = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-dialog = "2"
-# 禁用默认的 cookies 特性，避免插件初始化时在 %LOCALAPPDATA%\org.gamepetagent.desktop\.cookies
+# 禁用默认的 cookies 特性，避免插件初始化时在 %LOCALAPPDATA%\org.gameptagent.desktop\.cookies
 # 执行磁盘读写而在受限环境（如 Win11 26H2 管理员保护/目录权限异常）下触发 os error 5 启动崩溃；
 # 客户端前端仅用该插件请求无状态的更新与远端资源接口，不依赖持久化 Cookie。
 tauri-plugin-http = { version = "2", default-features = false, features = [
@@ -162,7 +162,7 @@ wayland-protocols = { version = "0.32.13", features = ["client", "staging"] }
 wayland-protocols-plasma = { version = "0.3.12", features = ["client"] }
 
 [target.'cfg(windows)'.dependencies]
-gamepetagent-island.workspace = true
+gameptagent-island.workspace = true
 windows-version = "0.1.7"
 windows = { workspace = true, features = ["UI_Notifications", "Data_Xml_Dom", "Win32_System_WinRT", "Win32_System_Threading", "Win32_Foundation",
     "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_UI_HiDpi",

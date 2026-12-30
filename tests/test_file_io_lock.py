@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from gamepetagent.agent import file_io
+from gameptagent.agent import file_io
 from tests._fake_msvcrt import FakeMsvcrt
 
 

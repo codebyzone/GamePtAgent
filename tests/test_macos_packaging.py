@@ -12,7 +12,7 @@ for extra in (ROOT / "src", ROOT / "scripts"):
 
 import release
 import release_macos
-from gamepetagent.agent.runtime_paths import data_directory
+from gameptagent.agent.runtime_paths import data_directory
 
 
 class TestMacPackaging(unittest.TestCase):
@@ -23,18 +23,18 @@ class TestMacPackaging(unittest.TestCase):
         self.assertNotIn("opencv-python", [w["package"] for w in lock["wheels"]])
 
     def test_bundle_and_source_data_locations(self):
-        source = Path("/tmp/gamepetagent-source")
-        fake_home = Path("/tmp/gamepetagent-home")
+        source = Path("/tmp/gameptagent-source")
+        fake_home = Path("/tmp/gameptagent-home")
         with mock.patch.dict("os.environ", {}, clear=True), \
              mock.patch.object(Path, "home", return_value=fake_home):
             self.assertEqual(data_directory(source), source)
             app = Path("/Applications/GamePtAgent.app/Contents/Resources/runtime")
             self.assertEqual(data_directory(app), fake_home / "Library/Application Support/MXU")
-        with mock.patch.dict("os.environ", {"GAMEPETAGENT_DATA_DIR": "/tmp/gamepetagent-data"}):
-            self.assertEqual(data_directory(source), Path("/tmp/gamepetagent-data"))
+        with mock.patch.dict("os.environ", {"GAMEPTAGENT_DATA_DIR": "/tmp/gameptagent-data"}):
+            self.assertEqual(data_directory(source), Path("/tmp/gameptagent-data"))
 
     def test_mcp_macos_running_detection(self):
-        from gamepetagent.mcp import config_store
+        from gameptagent.mcp import config_store
 
         with mock.patch.object(
             config_store.subprocess, "run",
@@ -166,7 +166,7 @@ class TestMacPackaging(unittest.TestCase):
 
         # Integrity signing wiring stays intact across composite action, primary/fallback pools, and caller
         self.assertIn("INTEGRITY_SIGNING_KEY", build_action)
-        self.assertIn("GAMEPETAGENT_REQUIRE_INTEGRITY_SIGNATURE", build_action)
+        self.assertIn("GAMEPTAGENT_REQUIRE_INTEGRITY_SIGNATURE", build_action)
         self.assertEqual(macos_wf.count("integrity-signing-key:"), 2)
         self.assertEqual(macos_wf.count("require-integrity-signature:"), 2)
         self.assertIn("INTEGRITY_SIGNING_KEY", macos_job.group(1))

@@ -399,7 +399,7 @@ export interface ShopOcrCaptureResult {
   rawTexts: string[];
 }
 
-const SHOP_OCR_HOTKEY_STORAGE_KEY = 'gamepetagent.aggregator.shopOcrHotkey';
+const SHOP_OCR_HOTKEY_STORAGE_KEY = 'gameptagent.aggregator.shopOcrHotkey';
 export const DEFAULT_SHOP_OCR_HOTKEY = 'F8';
 
 export function getShopOcrHotkey(): string {
@@ -527,7 +527,7 @@ function sanitizeMutationResponse(value: unknown, allowOwnerToken: boolean): unk
   return Object.fromEntries(Object.entries(value).filter(([key]) => !key.toLowerCase().endsWith('token') || allowOwnerToken && key === 'ownerToken').map(([key, child]) => [key, sanitizeMutationResponse(child, allowOwnerToken)]));
 }
 
-const STORAGE_PREFIX = 'gamepetagent.aggregator.';
+const STORAGE_PREFIX = 'gameptagent.aggregator.';
 function readLocal<T>(key: string, fallback: T): T {
   try { const value = localStorage.getItem(STORAGE_PREFIX + key); return value ? JSON.parse(value) as T : fallback; } catch { return fallback; }
 }

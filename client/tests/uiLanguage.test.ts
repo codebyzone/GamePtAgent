@@ -82,7 +82,7 @@ describe('language preference storage', () => {
   });
 
   it('ignores preferences that are not supported languages', () => {
-    const store = new Map<string, string>([['gamepetagent-language', 'fr-FR']]);
+    const store = new Map<string, string>([['gameptagent-language', 'fr-FR']]);
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => store.get(key) ?? null,
       setItem: (key: string, value: string) => void store.set(key, value),

@@ -12,7 +12,7 @@ import { randomUUID } from '@/utils/randomUUID';
 import { fetchBackpack, saveBackpackScan, type BackpackView } from './backpackService';
 import { watchJournal } from './hostClient';
 
-const INSTANCE_ID = 'gamepetagent-bag-scan';
+const INSTANCE_ID = 'gameptagent-bag-scan';
 
 interface BagReport {
   status?: 'running' | 'succeeded' | 'failed' | 'stopped';
@@ -127,7 +127,7 @@ export async function startBagScan(): Promise<void> {
   const controller = new AbortController();
   cancellation = controller;
   const { signal } = controller;
-  if (typeof document !== 'undefined') document.addEventListener('gamepetagent-stop-tasks', stopBagScan);
+  if (typeof document !== 'undefined') document.addEventListener('gameptagent-stop-tasks', stopBagScan);
   useBag.setState({ busy: true, stopping: false, lines: [i18n.t('bag.connecting')] });
 
   let reading = false;
@@ -190,7 +190,7 @@ export async function startBagScan(): Promise<void> {
     notifyToast('error', message);
   } finally {
     finished = true;
-    if (typeof document !== 'undefined') document.removeEventListener('gamepetagent-stop-tasks', stopBagScan);
+    if (typeof document !== 'undefined') document.removeEventListener('gameptagent-stop-tasks', stopBagScan);
     cancellation = null;
     useBag.setState({ busy: false, stopping: false });
   }

@@ -5,10 +5,10 @@ from unittest.mock import Mock, call
 
 import pytest
 
-from gamepetagent.agent.action import pond_calibration as cal
-from gamepetagent.agent.action import pond_route as route
-from gamepetagent.agent.action import pond_six as six
-from gamepetagent.agent.task_control import TaskStopped
+from gameptagent.agent.action import pond_calibration as cal
+from gameptagent.agent.action import pond_route as route
+from gameptagent.agent.action import pond_six as six
+from gameptagent.agent.task_control import TaskStopped
 
 
 @pytest.mark.parametrize("node", ["GamePtAgent_SixCalibration", "GamePtAgent_SixFishing"])

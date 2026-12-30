@@ -2,6 +2,6 @@
   "GamePtAgent_CustomMovement": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.custom_movement"
+    "custom_action": "gameptagent.custom_movement"
   }
 }

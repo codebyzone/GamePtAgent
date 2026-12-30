@@ -1,4 +1,4 @@
-use gamepetagent_config::{AppConfigState, CredentialKind};
+use gameptagent_config::{AppConfigState, CredentialKind};
 use std::sync::{Arc, Mutex};
 use tauri::ipc::Channel;
 
@@ -16,7 +16,7 @@ pub fn cancel_mac_update() {
 pub async fn install_mac_update(
     app: tauri::AppHandle,
     version: String,
-    state: tauri::State<'_, Arc<gamepetagent_maa::MaaState>>,
+    state: tauri::State<'_, Arc<gameptagent_maa::MaaState>>,
     project: tauri::State<'_, Arc<AppConfigState>>,
     progress: Channel<f64>,
     custom_mirrors: Option<Vec<String>>,
@@ -25,7 +25,7 @@ pub async fn install_mac_update(
     if !cfg!(all(target_os = "macos", target_arch = "aarch64")) {
         return Err("Requires Apple Silicon".into());
     }
-    if !gamepetagent_maa::try_begin_update_install(&state)? {
+    if !gameptagent_maa::try_begin_update_install(&state)? {
         return Err("Stop active tasks before updating.".into());
     }
     let (tx, rx) = tokio::sync::oneshot::channel();
@@ -42,7 +42,7 @@ pub async fn install_mac_update(
     .await;
     CANCEL.lock().unwrap().take();
     if result.is_err() {
-        let _ = gamepetagent_maa::end_update_install(&state);
+        let _ = gameptagent_maa::end_update_install(&state);
     } else {
         app.exit(0);
     }
@@ -98,7 +98,7 @@ async fn prepare(
         .map_err(|_| "Update client unavailable")?
         .get(url);
     if let Some(token) =
-        gamepetagent_config::get_credential_if_configured(config, CredentialKind::GithubPat)?
+        gameptagent_config::get_credential_if_configured(config, CredentialKind::GithubPat)?
     {
         request = request.bearer_auth(token);
     }
@@ -107,7 +107,7 @@ async fn prepare(
     let destination = stage.path().join(&name);
     let sink = progress.clone();
     let download = async {
-        let release: gamepetagent_update::GitHubRelease = request
+        let release: gameptagent_update::GitHubRelease = request
             .send()
             .await
             .and_then(reqwest::Response::error_for_status)
@@ -116,7 +116,7 @@ async fn prepare(
             .await
             .map_err(|_| "Invalid release response")?;
         let (url, digest, size) = official_asset(&release, &version)?;
-        let result = gamepetagent_update::download_file(
+        let result = gameptagent_update::download_file(
             move |p| {
                 let _ = sink.send(p.progress.min(99.0));
             },
@@ -182,7 +182,7 @@ fn only_newer_releases() {
 }
 
 fn official_asset(
-    release: &gamepetagent_update::GitHubRelease,
+    release: &gameptagent_update::GitHubRelease,
     version: &semver::Version,
 ) -> Result<(String, String, u64), String> {
     let name = format!("GamePtAgent-v{version}-macos-aarch64.dmg");
@@ -209,7 +209,7 @@ fn official_asset(
 #[test]
 fn rejects_draft_wrong_tag_or_untrusted_download() {
     let version = semver::Version::new(1, 2, 3);
-    let mut release: gamepetagent_update::GitHubRelease = serde_json::from_value(serde_json::json!({
+    let mut release: gameptagent_update::GitHubRelease = serde_json::from_value(serde_json::json!({
         "name":"test","tag_name":"v1.2.3","prerelease":false,"draft":true,
         "assets":[{"name":"GamePtAgent-v1.2.3-macos-aarch64.dmg","size":5,
         "browser_download_url":"https://github.com/architect9331/GamePtAgent/releases/download/v1.2.3/GamePtAgent-v1.2.3-macos-aarch64.dmg",

@@ -10,10 +10,10 @@ from unittest.mock import patch
 
 import numpy as np
 
-from gamepetagent.agent import fishing_audio as fa
-from gamepetagent.agent import fishing_shared as fs
-from gamepetagent.agent import fishing_vision as fv
-from gamepetagent.agent.fishing_shared import CastMiss
+from gameptagent.agent import fishing_audio as fa
+from gameptagent.agent import fishing_shared as fs
+from gameptagent.agent import fishing_vision as fv
+from gameptagent.agent.fishing_shared import CastMiss
 from tests._fishing_fakes import FakeFishingVision, FakeRuntime
 
 
@@ -587,7 +587,7 @@ class KnockOptionWiringTests(unittest.TestCase):
         self.assertEqual(fa.KNOCK_SILENCE_SECONDS, 8.0)
 
     def test_aim_result_has_default_release_timestamp(self) -> None:
-        from gamepetagent.agent.coastal_vision import AimResult
+        from gameptagent.agent.coastal_vision import AimResult
 
         self.assertIsNone(AimResult("cancelled", None).released_at)
         self.assertEqual(AimResult("hit_cast", None, released_at=12.5).released_at, 12.5)

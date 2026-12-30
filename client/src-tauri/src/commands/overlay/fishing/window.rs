@@ -16,7 +16,7 @@ use super::{
     },
     FishingOverlayDragResult, FishingOverlayOptions,
 };
-use gamepetagent_maa::island_trace::{self as trace, Source, Stage};
+use gameptagent_maa::island_trace::{self as trace, Source, Stage};
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::thread::Builder as ThreadBuilder;
 use std::time::Instant;
@@ -63,11 +63,11 @@ fn create_overlay_window_for_coordinator(app: &AppHandle) {
     }
 
     #[cfg(target_os = "windows")]
-    if let Some(data_dir) = gamepetagent_core::webview_data_dir() {
+    if let Some(data_dir) = gameptagent_core::webview_data_dir() {
         builder = builder.data_directory(data_dir.to_path_buf());
     }
 
-    if gamepetagent_maa::island_trace::enabled() {
+    if gameptagent_maa::island_trace::enabled() {
         builder = builder.initialization_script(crate::island_trace::INIT);
     }
     let window = match builder.build() {
@@ -82,7 +82,7 @@ fn create_overlay_window_for_coordinator(app: &AppHandle) {
         }
     };
 
-    crate::island_trace::track(&window, gamepetagent_maa::island_trace::Source::Island);
+    crate::island_trace::track(&window, gameptagent_maa::island_trace::Source::Island);
     let Some(id) = created() else {
         let _ = window.destroy();
         return;
@@ -175,7 +175,7 @@ fn ensure_coordinator_running(app: &AppHandle) {
     };
     let app_handle = app.clone();
     let _ = ThreadBuilder::new()
-        .name("gamepetagent-fishing-overlay".into())
+        .name("gameptagent-fishing-overlay".into())
         .spawn(move || {
             let mut applied_capture = None;
             let mut last_ignore: Option<bool> = None;

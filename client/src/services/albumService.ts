@@ -56,8 +56,8 @@ function albumLocked(): boolean {
   return busy || saving;
 }
 
-const INSTANCE_ID = 'gamepetagent-album-sync';
-const LAST_SESSION_KEY = 'gamepetagent-album-session-v1';
+const INSTANCE_ID = 'gameptagent-album-sync';
+const LAST_SESSION_KEY = 'gameptagent-album-session-v1';
 
 export type AlbumSyncReport = {
   session?: string;
@@ -507,7 +507,7 @@ export async function startAlbum(): Promise<void> {
   const signal = cancellation.signal;
   const onGlobalStop = () => stopAlbum();
   if (typeof document !== 'undefined') {
-    document.addEventListener('gamepetagent-stop-tasks', onGlobalStop);
+    document.addEventListener('gameptagent-stop-tasks', onGlobalStop);
   }
   lastReportResults = null;
   useAlbum.setState({
@@ -601,7 +601,7 @@ export async function startAlbum(): Promise<void> {
   } finally {
     finished = true;
     if (typeof document !== 'undefined') {
-      document.removeEventListener('gamepetagent-stop-tasks', onGlobalStop);
+      document.removeEventListener('gameptagent-stop-tasks', onGlobalStop);
     }
     cancellation = null;
     useAlbum.setState({ busy: false, retrying: false, stopping: false });

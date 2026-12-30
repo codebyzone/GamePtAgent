@@ -15,14 +15,14 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from gamepetagent.agent import rhythm_charts as rc
-from gamepetagent.agent import rhythm_vision as rv
-from gamepetagent.agent.rhythm_chart_tracker import PlanNote, Rejection, RoundPlan
-from gamepetagent.agent.game_view import DisplayProfile, require_game_frame
-from gamepetagent.agent.navigation.models import GameWindowClosed
-from gamepetagent.agent.rhythm_audio import Note as AudioNote
-from gamepetagent.agent.rhythm_song_card import SongCard
-from gamepetagent.agent.task_control import TaskStopped
+from gameptagent.agent import rhythm_charts as rc
+from gameptagent.agent import rhythm_vision as rv
+from gameptagent.agent.rhythm_chart_tracker import PlanNote, Rejection, RoundPlan
+from gameptagent.agent.game_view import DisplayProfile, require_game_frame
+from gameptagent.agent.navigation.models import GameWindowClosed
+from gameptagent.agent.rhythm_audio import Note as AudioNote
+from gameptagent.agent.rhythm_song_card import SongCard
+from gameptagent.agent.task_control import TaskStopped
 
 
 def _make_samples(
@@ -2332,8 +2332,8 @@ class TestRhythmSessionVisionChart(unittest.TestCase):
 
 class TestAssistRhythmAudioCleanup(unittest.TestCase):
     def test_the_assist_releases_the_keys_when_stopping_the_audio_fails(self) -> None:
-        from gamepetagent.agent.daily import exploration as exp_mod
-        from gamepetagent.agent.game_keys import GameKeys
+        from gameptagent.agent.daily import exploration as exp_mod
+        from gameptagent.agent.game_keys import GameKeys
 
         clock = mock.Mock()
         clock.monotonic.return_value = 10.0

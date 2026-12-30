@@ -132,7 +132,7 @@ def prepare(output):
                         raise ValueError(f"Unsupported wheel data path: {name}")
                     name = "/".join(parts[2:])
                 release.extract_member(archive, member, site, name)
-    shutil.copytree(ROOT/"src/gamepetagent", site/"gamepetagent", ignore=release.runtime_ignored)
+    shutil.copytree(ROOT/"src/gameptagent", site/"gameptagent", ignore=release.runtime_ignored)
     for name in release.RUNTIME_DIRS:
         shutil.copytree(ROOT/name, output/name, ignore=release.runtime_ignored)
     release.write_cooking_names(output)
@@ -180,19 +180,19 @@ assert '.'.join(map(str, sys.version_info[:3])) == expected['python_version']
 for wheel in expected['wheels']:
     assert importlib.metadata.version(wheel['package']).lstrip('v') == wheel['version'], wheel['package']
 assert Library.version().lstrip('v') == expected['maafw_version']
-Tasker.set_log_dir(os.path.join(os.environ['GAMEPETAGENT_DATA_DIR'], 'debug'))
+Tasker.set_log_dir(os.path.join(os.environ['GAMEPTAGENT_DATA_DIR'], 'debug'))
 resource = Resource()
 resource.use_cpu()
 assert resource.post_bundle('resource').wait().succeeded
 assert resource.post_bundle('resource/platforms/macos').wait().succeeded
 print('Native SDK, OCR resources and pinned dependencies verified.')
 """, """
-import gamepetagent.agent.main, gamepetagent.mcp
+import gameptagent.agent.main, gameptagent.mcp
 print('Native Agent registrations verified; no game operations submitted.')
 """, """
 from pathlib import Path
 import numpy as np
-from gamepetagent.agent.ort_ctypes import create_ort_session
+from gameptagent.agent.ort_ctypes import create_ort_session
 session = create_ort_session(Path('resource/model/fish/fish_det.onnx').read_bytes())
 assert session is not None
 result = session.run(np.zeros((1,3,384,640), dtype=np.float32))
@@ -200,8 +200,8 @@ assert result.shape == (1,6,5040), result.shape
 session.close()
 print('Bundled ONNX Runtime CPU inference verified.')
 """]
-    with tempfile.TemporaryDirectory(prefix="gamepetagent-runtime-check-") as data:
-        env = dict(os.environ, MAAFW_BINARY_PATH=str(runtime/"maafw"), GAMEPETAGENT_DATA_DIR=data,
+    with tempfile.TemporaryDirectory(prefix="gameptagent-runtime-check-") as data:
+        env = dict(os.environ, MAAFW_BINARY_PATH=str(runtime/"maafw"), GAMEPTAGENT_DATA_DIR=data,
                    PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
         for code in checks:
             result = subprocess.run([str(python), "-B", "-c", code, json.dumps(lock)],
@@ -331,14 +331,14 @@ def main():
     verify.add_argument("--runtime", type=Path, required=True)
     pack = sub.add_parser("package")
     pack.add_argument("--runtime", type=Path, default=ROOT/".build/macos/runtime")
-    pack.add_argument("--executable", type=Path, default=ROOT/"client/src-tauri/target/release/gamepetagent")
+    pack.add_argument("--executable", type=Path, default=ROOT/"client/src-tauri/target/release/gameptagent")
     pack.add_argument("--output", type=Path, default=ROOT/"artifacts/macos")
-    pack.add_argument("--identity", default=os.environ.get("GAMEPETAGENT_SIGNING_IDENTITY") or "-")
-    pack.add_argument("--notary-profile", default=os.environ.get("GAMEPETAGENT_NOTARY_PROFILE"))
+    pack.add_argument("--identity", default=os.environ.get("GAMEPTAGENT_SIGNING_IDENTITY") or "-")
+    pack.add_argument("--notary-profile", default=os.environ.get("GAMEPTAGENT_NOTARY_PROFILE"))
     pack.add_argument(
         "--self-signed",
         action="store_true",
-        default=os.environ.get("GAMEPETAGENT_SIGNING_SELF_SIGNED", "").strip().lower() in {"1", "true", "yes"},
+        default=os.environ.get("GAMEPTAGENT_SIGNING_SELF_SIGNED", "").strip().lower() in {"1", "true", "yes"},
         help="Sign with a fixed self-signed certificate (omits --timestamp and hardened runtime flags).",
     )
     args = parser.parse_args()

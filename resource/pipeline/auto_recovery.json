@@ -2,6 +2,6 @@
   "GamePtAgent_AutoRecovery": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.auto_recovery"
+    "custom_action": "gameptagent.auto_recovery"
   }
 }

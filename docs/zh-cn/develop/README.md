@@ -14,11 +14,11 @@ GamePtAgent/
 |   |-- image/                # UI 模板匹配素材
 |   |-- model/                # PP-OCRv6 small 模型及鱼影检测、海岸分割 ONNX 模型
 |   `-- pipeline/             # MaaFramework 流水线节点定义（*.json）
-|-- src/gamepetagent/             # Python 3.12 包：paths.py、mcp/ 与 agent/（动作、视觉、寻路、ONNX）
+|-- src/gameptagent/             # Python 3.12 包：paths.py、mcp/ 与 agent/（动作、视觉、寻路、ONNX）
 |-- client/
 |   |-- src/                  # React 19 + TypeScript + Zustand 桌面与 Web 共用前端
-|   `-- src-tauri/            # Rust 宿主（gamepetagent）、HDR WGC 色调映射控制器、Axum Web 服务
-|-- ai/                       # 用户首次配置引导技能（skills/gamepetagent-setup/）与弃用 mcp_server.py 垫片
+|   `-- src-tauri/            # Rust 宿主（gameptagent）、HDR WGC 色调映射控制器、Axum Web 服务
+|-- ai/                       # 用户首次配置引导技能（skills/gameptagent-setup/）与弃用 mcp_server.py 垫片
 |-- build/                    # 运行时依赖锁、OCR 模型哈希锁与在线更新镜像配置
 |-- scripts/                  # PowerShell 构建入口、源码校验、增量补丁与发布同步脚本
 |-- tests/                    # Python pytest 单元测试套件

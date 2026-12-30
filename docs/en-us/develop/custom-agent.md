@@ -1,6 +1,6 @@
 # Custom Agent Guide
 
-GamePtAgent executes game automation inside the embedded Python 3.12.10 process (`gamepetagent.agent`). Declarative files (`tasks/*.json`, `options/*.json`, `resource/pipeline/*.json`, and `resource/i18n/*.json`) expose parameters to the UI, while Python `@agent_action` and `@agent_recognition` classes handle 3D navigation, vision loops, and input safety.
+GamePtAgent executes game automation inside the embedded Python 3.12.10 process (`gameptagent.agent`). Declarative files (`tasks/*.json`, `options/*.json`, `resource/pipeline/*.json`, and `resource/i18n/*.json`) expose parameters to the UI, while Python `@agent_action` and `@agent_recognition` classes handle 3D navigation, vision loops, and input safety.
 
 ## Step-by-Step: Adding a New Task
 
@@ -8,20 +8,20 @@ GamePtAgent executes game automation inside the embedded Python 3.12.10 process 
 
 A task with many steps that keeps checking the screen can use the layered style instead; see [Tasks with Many Steps](#tasks-with-many-steps-the-layered-framework) below.
 
-Create a module under `action/` (or add a handler class to an existing domain module). Always decorate with `@agent_action` from `gamepetagent.agent.registration`, not raw `AgentServer.custom_action`, so your handler inherits profiling, UI status scoping, telemetry summaries, failure snapshot capture, and C-callback exception containment:
+Create a module under `action/` (or add a handler class to an existing domain module). Always decorate with `@agent_action` from `gameptagent.agent.registration`, not raw `AgentServer.custom_action`, so your handler inherits profiling, UI status scoping, telemetry summaries, failure snapshot capture, and C-callback exception containment:
 
 ```python
 from __future__ import annotations
 
 from maa.custom_action import CustomAction
 
-from gamepetagent.agent.client_config import parse_custom_param
-from gamepetagent.agent.daily.runtime import Runtime
-from gamepetagent.agent.registration import agent_action
-from gamepetagent.agent.task_control import TaskStopped
+from gameptagent.agent.client_config import parse_custom_param
+from gameptagent.agent.daily.runtime import Runtime
+from gameptagent.agent.registration import agent_action
+from gameptagent.agent.task_control import TaskStopped
 
 
-@agent_action("gamepetagent.my_feature")
+@agent_action("gameptagent.my_feature")
 class MyFeatureAction(CustomAction):
     def run(self, context, argv):
         runtime = Runtime(context)
@@ -42,18 +42,18 @@ class MyFeatureAction(CustomAction):
 
 Decorator options in `registration.py`:
 
-- `stop_on_failure=True`: calls `context.tasker.post_stop()` if the action returns `False` or raises an exception. Reserve this for queue-wide prerequisites such as `gamepetagent.start_game`; normal tasks keep `stop_on_failure=False` so subsequent tasks in the queue can continue.
-- `_TELEMETRY_SILENT_ACTIONS`: utility carrier or logging actions (`LogMessageAction`, `InspectUIAction`, `PressConfiguredKeyAction`, `gamepetagent.feature_settings`, `gamepetagent.game_key`) are listed in `_TELEMETRY_SILENT_ACTIONS` so high-frequency helper calls do not emit `task_summary` events.
+- `stop_on_failure=True`: calls `context.tasker.post_stop()` if the action returns `False` or raises an exception. Reserve this for queue-wide prerequisites such as `gameptagent.start_game`; normal tasks keep `stop_on_failure=False` so subsequent tasks in the queue can continue.
+- `_TELEMETRY_SILENT_ACTIONS`: utility carrier or logging actions (`LogMessageAction`, `InspectUIAction`, `PressConfiguredKeyAction`, `gameptagent.feature_settings`, `gameptagent.game_key`) are listed in `_TELEMETRY_SILENT_ACTIONS` so high-frequency helper calls do not emit `task_summary` events.
 
 ### 2. Import the Module in `main.py`
 
 Add an explicit top-level import in `main.py`:
 
 ```python
-import gamepetagent.agent.action.my_feature
+import gameptagent.agent.action.my_feature
 ```
 
-Both live `AgentServer` sessions and `scripts/release.py`'s `verify_runtime()` import check import `gamepetagent.agent.main` to populate `_ACTION_TYPES` and `_RECOGNITION_TYPES`.
+Both live `AgentServer` sessions and `scripts/release.py`'s `verify_runtime()` import check import `gameptagent.agent.main` to populate `_ACTION_TYPES` and `_RECOGNITION_TYPES`.
 
 ### 3. Add a Pipeline Entry Node
 
@@ -64,7 +64,7 @@ Declare the `DirectHit` entry node and its default `custom_action_param` values 
   "GamePtAgent_MyFeature": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.my_feature",
+    "custom_action": "gameptagent.my_feature",
     "custom_action_param": {
       "max_rounds": 5
     },
@@ -81,7 +81,7 @@ Declare the `DirectHit` entry node and its default `custom_action_param` values 
 
 ## Tasks with Many Steps: the Layered Framework
 
-`src/gamepetagent/agent/next/` is a layered framework for the Agent. The refactored cooking scans, Auto-Cooking and Auto-Explore are built on it. It keeps reading the screen, operating the game and deciding what to do apart, so a change to the game's screens only touches the recognition, and the flow can be tested without the game. It is optional: a simple task still goes in `action/` as described above.
+`src/gameptagent/agent/next/` is a layered framework for the Agent. The refactored cooking scans, Auto-Cooking and Auto-Explore are built on it. It keeps reading the screen, operating the game and deciding what to do apart, so a change to the game's screens only touches the recognition, and the flow can be tested without the game. It is optional: a simple task still goes in `action/` as described above.
 
 | Layer | What goes here | Example (Scan Cooking Inventory) |
 | --- | --- | --- |
@@ -101,15 +101,15 @@ The full rules and what each layer holds are in the [Cooking Framework](cooking-
 
 ## Writing a Custom Recognition (`@agent_recognition`)
 
-Use `@agent_recognition("gamepetagent.<name>")` when declarative MaaFramework nodes need custom OpenCV preprocessing (see `recognition/ui_template.py` for the reference `gamepetagent.ui_template` implementation):
+Use `@agent_recognition("gameptagent.<name>")` when declarative MaaFramework nodes need custom OpenCV preprocessing (see `recognition/ui_template.py` for the reference `gameptagent.ui_template` implementation):
 
 ```python
 from maa.custom_recognition import CustomRecognition
-from gamepetagent.agent.client_config import parse_custom_param
-from gamepetagent.agent.registration import agent_recognition
+from gameptagent.agent.client_config import parse_custom_param
+from gameptagent.agent.registration import agent_recognition
 
 
-@agent_recognition("gamepetagent.custom_probe")
+@agent_recognition("gameptagent.custom_probe")
 class CustomProbeRecognition(CustomRecognition):
     def analyze(self, context, argv):
         del context
@@ -131,7 +131,7 @@ The `@agent_recognition` wrapper in `registration.py` automatically:
 
 - **`720p` short-side baseline**: `petit_windows` sets `display_short_side: 720`. On `16:9` (`Windowed16x9`), frames arrive as `1280x720` BGR `numpy.ndarray` (`shape == (720, 1280, 3)`).
 - **`16:10` fullscreen support**: When `GameDisplayProfile` is `Fullscreen16x10`, `game_view.py` validates `16:10` dimensions and translates HUD anchors. Never hardcode assumptions that frame width is always `1280` without consulting `game_view` helpers.
-- **HDR `CustomController` compatibility**: When HDR WGC tone mapping is active, the controller info reports a `custom` proxy carrying the target `hwnd` rather than a bare Win32 controller type. Use `gamepetagent.agent.navigation.controller.is_win32_controller_info(info)` whenever checking whether a Win32 `hwnd` is attached.
+- **HDR `CustomController` compatibility**: When HDR WGC tone mapping is active, the controller info reports a `custom` proxy carrying the target `hwnd` rather than a bare Win32 controller type. Use `gameptagent.agent.navigation.controller.is_win32_controller_info(info)` whenever checking whether a Win32 `hwnd` is attached.
 
 ## Cooperative Task Control & Mouse Guard Rules
 

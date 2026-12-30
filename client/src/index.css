@@ -9,9 +9,9 @@
 @custom-variant max-lg (@container mp-viewport (width < 1024px));
 
 /* 独立透明悬浮窗（?window=fishing-overlay）强制背景透明、无滚动条 */
-html.gamepetagent-overlay-window,
-body.gamepetagent-overlay-window,
-body.gamepetagent-overlay-window #root {
+html.gameptagent-overlay-window,
+body.gameptagent-overlay-window,
+body.gameptagent-overlay-window #root {
   background: transparent !important;
   background-color: transparent !important;
   box-shadow: none !important;
@@ -676,7 +676,7 @@ body {
 }
 
 /* driver.js 引导样式覆盖 - 对齐新版 Cool Light / Classic Dark 浮层卡片体系 */
-.gamepetagent-onboarding-popover.driver-popover {
+.gameptagent-onboarding-popover.driver-popover {
   background-color: var(--color-bg-elevated, var(--color-bg-secondary));
   color: var(--color-text-primary);
   border: 1px solid var(--color-border-strong);
@@ -688,7 +688,7 @@ body {
   font-family: inherit;
 }
 
-.gamepetagent-onboarding-popover .driver-popover-title {
+.gameptagent-onboarding-popover .driver-popover-title {
   color: var(--color-text-primary);
   font-family: inherit;
   font-size: var(--text-heading);
@@ -697,7 +697,7 @@ body {
   letter-spacing: -0.01em;
 }
 
-.gamepetagent-onboarding-popover .driver-popover-description {
+.gameptagent-onboarding-popover .driver-popover-description {
   color: var(--color-text-secondary);
   font-family: inherit;
   font-size: var(--text-reading);
@@ -705,18 +705,18 @@ body {
   margin-top: 6px;
 }
 
-.gamepetagent-onboarding-popover .driver-popover-close-btn {
+.gameptagent-onboarding-popover .driver-popover-close-btn {
   color: var(--color-text-muted);
   border-radius: var(--radius-sm);
   transition: color 120ms ease, background-color 120ms ease;
 }
 
-.gamepetagent-onboarding-popover .driver-popover-close-btn:hover {
+.gameptagent-onboarding-popover .driver-popover-close-btn:hover {
   color: var(--color-text-primary);
   background-color: var(--color-bg-hover);
 }
 
-.gamepetagent-onboarding-popover .driver-popover-footer {
+.gameptagent-onboarding-popover .driver-popover-footer {
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--color-border);
@@ -726,7 +726,7 @@ body {
   gap: 8px;
 }
 
-.gamepetagent-onboarding-popover .driver-popover-progress-text {
+.gameptagent-onboarding-popover .driver-popover-progress-text {
   color: var(--color-text-muted);
   font-family: inherit;
   font-size: var(--text-body);
@@ -734,13 +734,13 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.gamepetagent-onboarding-popover .driver-popover-navigation-btns {
+.gameptagent-onboarding-popover .driver-popover-navigation-btns {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.gamepetagent-onboarding-popover .driver-popover-navigation-btns button {
+.gameptagent-onboarding-popover .driver-popover-navigation-btns button {
   font-family: inherit;
   height: 30px;
   padding: 0 11px;
@@ -756,47 +756,47 @@ body {
   transition: filter 120ms ease, background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
-.gamepetagent-onboarding-popover .driver-popover-navigation-btns .driver-popover-prev-btn {
+.gameptagent-onboarding-popover .driver-popover-navigation-btns .driver-popover-prev-btn {
   border: 1px solid var(--color-border-strong);
   background: var(--color-bg-elevated, var(--color-bg-secondary));
   color: var(--color-text-primary);
   box-shadow: var(--mp-shadow-ctrl);
 }
 
-.gamepetagent-onboarding-popover .driver-popover-navigation-btns .driver-popover-prev-btn:hover {
+.gameptagent-onboarding-popover .driver-popover-navigation-btns .driver-popover-prev-btn:hover {
   filter: brightness(0.98);
 }
 
-.gamepetagent-onboarding-popover .driver-popover-navigation-btns .driver-popover-next-btn {
+.gameptagent-onboarding-popover .driver-popover-navigation-btns .driver-popover-next-btn {
   border: none;
   background: var(--color-cta-bg, var(--color-accent));
   color: var(--color-cta-text, var(--color-on-accent));
   box-shadow: none;
 }
 
-.gamepetagent-onboarding-popover .driver-popover-navigation-btns .driver-popover-next-btn:hover {
+.gameptagent-onboarding-popover .driver-popover-navigation-btns .driver-popover-next-btn:hover {
   background: var(--color-cta-hover, var(--color-accent-hover));
   filter: none;
 }
 
-.gamepetagent-onboarding-popover .driver-popover-arrow-side-left {
+.gameptagent-onboarding-popover .driver-popover-arrow-side-left {
   border-left-color: var(--color-bg-elevated, var(--color-bg-secondary));
 }
 
-.gamepetagent-onboarding-popover .driver-popover-arrow-side-right {
+.gameptagent-onboarding-popover .driver-popover-arrow-side-right {
   border-right-color: var(--color-bg-elevated, var(--color-bg-secondary));
 }
 
-.gamepetagent-onboarding-popover .driver-popover-arrow-side-top {
+.gameptagent-onboarding-popover .driver-popover-arrow-side-top {
   border-top-color: var(--color-bg-elevated, var(--color-bg-secondary));
 }
 
-.gamepetagent-onboarding-popover .driver-popover-arrow-side-bottom {
+.gameptagent-onboarding-popover .driver-popover-arrow-side-bottom {
   border-bottom-color: var(--color-bg-elevated, var(--color-bg-secondary));
 }
 
 /* className 不能包含 "driver-popover"，否则会被 driver.js 的事件嗅探吞掉点击 */
-.gamepetagent-onboarding-popover .gamepetagent-onboarding-skip {
+.gameptagent-onboarding-popover .gameptagent-onboarding-skip {
   border: 1px solid transparent;
   background: transparent;
   color: var(--color-text-muted);
@@ -804,7 +804,7 @@ body {
   padding: 0 8px;
 }
 
-.gamepetagent-onboarding-popover .gamepetagent-onboarding-skip:hover {
+.gameptagent-onboarding-popover .gameptagent-onboarding-skip:hover {
   background: var(--color-bg-hover);
   color: var(--color-text-primary);
 }
@@ -815,22 +815,22 @@ body {
   --mp-dimmed-task-opacity: 0.94;
   --color-text-muted: color-mix(in srgb, var(--color-text-primary) 85%, var(--color-bg-canvas));
   --color-text-secondary: color-mix(in srgb, var(--color-text-primary) 93%, var(--color-bg-canvas));
-  --gamepetagent-bg-primary: color-mix(in srgb, var(--color-bg-primary) 45%, transparent);
-  --gamepetagent-bg-secondary: color-mix(in srgb, var(--color-bg-secondary) 40%, transparent);
-  --gamepetagent-bg-tertiary: color-mix(in srgb, var(--color-bg-tertiary) 40%, transparent);
-  --gamepetagent-bg-panel: color-mix(in srgb, var(--color-bg-panel) 48%, transparent);
-  --gamepetagent-bg-chrome: color-mix(in srgb, var(--color-bg-chrome) 56%, transparent);
-  --gamepetagent-bg-elevated: color-mix(in srgb, var(--color-bg-elevated) 72%, transparent);
+  --gameptagent-bg-primary: color-mix(in srgb, var(--color-bg-primary) 45%, transparent);
+  --gameptagent-bg-secondary: color-mix(in srgb, var(--color-bg-secondary) 40%, transparent);
+  --gameptagent-bg-tertiary: color-mix(in srgb, var(--color-bg-tertiary) 40%, transparent);
+  --gameptagent-bg-panel: color-mix(in srgb, var(--color-bg-panel) 48%, transparent);
+  --gameptagent-bg-chrome: color-mix(in srgb, var(--color-bg-chrome) 56%, transparent);
+  --gameptagent-bg-elevated: color-mix(in srgb, var(--color-bg-elevated) 72%, transparent);
 }
 
 /* 悬浮层（下拉、弹出面板、抽屉、模态框）：比页面面板更实并叠加毛玻璃，
    避免壁纸透过来干扰读字。 */
-.has-background-image .gamepetagent-overlay-surface {
-  --gamepetagent-bg-primary: color-mix(in srgb, var(--color-bg-primary) 55%, transparent);
-  --gamepetagent-bg-secondary: color-mix(in srgb, var(--color-bg-secondary) 50%, transparent);
-  --gamepetagent-bg-tertiary: color-mix(in srgb, var(--color-bg-tertiary) 50%, transparent);
-  --gamepetagent-bg-panel: color-mix(in srgb, var(--color-bg-panel) 72%, transparent);
-  --gamepetagent-bg-elevated: color-mix(in srgb, var(--color-bg-elevated) 78%, transparent);
+.has-background-image .gameptagent-overlay-surface {
+  --gameptagent-bg-primary: color-mix(in srgb, var(--color-bg-primary) 55%, transparent);
+  --gameptagent-bg-secondary: color-mix(in srgb, var(--color-bg-secondary) 50%, transparent);
+  --gameptagent-bg-tertiary: color-mix(in srgb, var(--color-bg-tertiary) 50%, transparent);
+  --gameptagent-bg-panel: color-mix(in srgb, var(--color-bg-panel) 72%, transparent);
+  --gameptagent-bg-elevated: color-mix(in srgb, var(--color-bg-elevated) 78%, transparent);
   backdrop-filter: blur(12px);
 }
 
@@ -852,7 +852,7 @@ html:not(.dark) .has-background-image:has([data-lift-selection]) {
 
 /* Surfaces with their own fill should not inherit the wallpaper's brightness. */
 .has-background-image :is(
-  .mp-card, .mp-surface, .mp-card-panel, .mp-island-pane, .mp-island-logs, .mp-starsea-aurora, .mp-dialog-panel, .gamepetagent-overlay-surface,
+  .mp-card, .mp-surface, .mp-card-panel, .mp-island-pane, .mp-island-logs, .mp-starsea-aurora, .mp-dialog-panel, .gameptagent-overlay-surface,
   .mp-segmented:not(.mp-page-header *), .mp-rail:not(.mp-page-header *),
   .bg-bg-elevated, .bg-bg-panel, .bg-bg-primary, .bg-bg-secondary, .bg-bg-tertiary,
   [role="menu"], [role="listbox"], [role="dialog"]
@@ -868,23 +868,23 @@ html:not(.dark) .has-background-image:has([data-lift-selection]) {
 /* Keep wallpaper fills at utility priority so hover and focus variants can win. */
 @layer utilities {
   :where(.has-background-image) .bg-bg-secondary {
-    background-color: var(--gamepetagent-bg-secondary);
+    background-color: var(--gameptagent-bg-secondary);
   }
   :where(.has-background-image) .bg-bg-tertiary {
-    background-color: var(--gamepetagent-bg-tertiary);
+    background-color: var(--gameptagent-bg-tertiary);
   }
   :where(.has-background-image) .bg-bg-primary,
   :where(.has-background-image) .bg-bg-canvas {
-    background-color: var(--gamepetagent-bg-primary);
+    background-color: var(--gameptagent-bg-primary);
   }
   :where(.has-background-image) .bg-bg-panel {
-    background-color: var(--gamepetagent-bg-panel);
+    background-color: var(--gameptagent-bg-panel);
   }
   :where(.has-background-image) .bg-bg-chrome {
-    background-color: var(--gamepetagent-bg-chrome);
+    background-color: var(--gameptagent-bg-chrome);
   }
   :where(.has-background-image) .bg-bg-elevated {
-    background-color: var(--gamepetagent-bg-elevated);
+    background-color: var(--gameptagent-bg-elevated);
   }
 }
 

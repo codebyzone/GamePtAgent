@@ -11,7 +11,7 @@ import { useCuisineRecordStore } from '@/stores/cuisineRecordStore';
 import { parseDishScan, type DishScan, type Policy } from '@/utils/dishPlan';
 import { getConfigDir, joinPath, isTauri, isWindowsOS } from '@/utils/paths';
 
-const INSTANCE_ID = 'gamepetagent-cuisine-scan';
+const INSTANCE_ID = 'gameptagent-cuisine-scan';
 
 // Load the toast library lazily so that importing the workbench stays cheap.
 function notifyToast(kind: 'success' | 'error', message: string): void {
@@ -140,7 +140,7 @@ async function startScan(kind: CuisineScanKind, params: Record<string, unknown> 
   let startedRecordTask = false;
   let reloaded = false;
   useCuisineScan.setState({ active, kind, stopping: false, message: i18n.t(scan.running), messageKind: exploring ? 'explore' : kind });
-  document.addEventListener('gamepetagent-stop-tasks', stopCuisineScan);
+  document.addEventListener('gameptagent-stop-tasks', stopCuisineScan);
   try {
     if (shop) {
       const { CUISINE_RECIPES, getRecipeName } = await import('@/utils/cuisineRecipes');
@@ -216,7 +216,7 @@ async function startScan(kind: CuisineScanKind, params: Record<string, unknown> 
     useCuisineScan.setState({ message });
     notifyToast('error', message);
   } finally {
-    document.removeEventListener('gamepetagent-stop-tasks', stopCuisineScan);
+    document.removeEventListener('gameptagent-stop-tasks', stopCuisineScan);
     useCuisineScan.setState({ active: null, kind: null, stopping: false });
     // 停止或出错时，智能体已经写进记录的（比如探索成功的菜）也要显示出来；看的账号不变
     if (startedRecordTask && !reloaded) await useCuisineRecordStore.getState().load().catch(() => undefined);

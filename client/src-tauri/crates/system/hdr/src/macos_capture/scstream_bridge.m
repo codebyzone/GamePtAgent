@@ -1,5 +1,5 @@
 // Persistent ScreenCaptureKit SCStream bridge for low-latency macOS window capture.
-// Compiled only on macOS (14.0+) via client/src-tauri/crates/gamepetagent-core/build.rs.
+// Compiled only on macOS (14.0+) via client/src-tauri/crates/gameptagent-core/build.rs.
 #import <CoreGraphics/CoreGraphics.h>
 #import <CoreMedia/CoreMedia.h>
 #import <CoreVideo/CoreVideo.h>
@@ -92,7 +92,7 @@ static SCStreamConfiguration *make_stream_config(size_t outW, size_t outH) {
 
 @interface GamePtAgentSCDelegate : NSObject <SCStreamOutput, SCStreamDelegate>
 // Atomic strong reference ensures in-flight `didStopWithError:` / `didOutputSampleBuffer:`
-// safely retain the box even when `gamepetagent_scstream_destroy` clears `delegate.box = nil`.
+// safely retain the box even when `gameptagent_scstream_destroy` clears `delegate.box = nil`.
 @property(atomic, strong) GamePtAgentSCStreamBox *box;
 @end
 
@@ -314,7 +314,7 @@ static void shutdown_stream_box(GamePtAgentSCStreamBox *box, BOOL stopCapture) {
     }
 }
 
-GamePtAgentSCStream *gamepetagent_scstream_create(uint32_t window_id, int32_t target_short_side) {
+GamePtAgentSCStream *gameptagent_scstream_create(uint32_t window_id, int32_t target_short_side) {
     @autoreleasepool {
         __block SCWindow *targetWindow = nil;
         dispatch_semaphore_t contentSem = dispatch_semaphore_create(0);
@@ -356,7 +356,7 @@ GamePtAgentSCStream *gamepetagent_scstream_create(uint32_t window_id, int32_t ta
         dispatch_queue_attr_t attr = dispatch_queue_attr_make_with_qos_class(
             DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0
         );
-        dispatch_queue_t queue = dispatch_queue_create("org.gamepetagent.scstream", attr);
+        dispatch_queue_t queue = dispatch_queue_create("org.gameptagent.scstream", attr);
 
         SCStream *stream = [[SCStream alloc] initWithFilter:filter configuration:config delegate:delegate];
         box.stream = stream;
@@ -387,7 +387,7 @@ GamePtAgentSCStream *gamepetagent_scstream_create(uint32_t window_id, int32_t ta
     }
 }
 
-int32_t gamepetagent_scstream_copy_latest(
+int32_t gameptagent_scstream_copy_latest(
     GamePtAgentSCStream *state,
     uint8_t *dst,
     size_t dst_cap,
@@ -439,7 +439,7 @@ int32_t gamepetagent_scstream_copy_latest(
     return result;
 }
 
-void gamepetagent_scstream_destroy(GamePtAgentSCStream *state) {
+void gameptagent_scstream_destroy(GamePtAgentSCStream *state) {
     if (!state) {
         return;
     }

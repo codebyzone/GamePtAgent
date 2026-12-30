@@ -54,7 +54,7 @@ describe('integrity helpers and diagnostic pipeline', () => {
     const summary = formatIntegritySummary(sampleModified);
     const snapshot = buildClientConfigSnapshot({
       projectVersion: '0.2.6-beta.7',
-      clientVersion: '2.7.1-gamepetagent.29',
+      clientVersion: '2.7.1-gameptagent.29',
       integrityStatus: sampleModified.status,
       integritySummary: summary,
     });

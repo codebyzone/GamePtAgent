@@ -8,7 +8,7 @@ pub use super::minimap_logic::{
     clamp_rect_to_monitors, merge_overrides_json, validate_island_id, MinimapOverridesPatch,
     MinimapSyncedSettings, MonitorRect, WindowRect,
 };
-use gamepetagent_storage::{get_app_data_dir, write_atomic};
+use gameptagent_storage::{get_app_data_dir, write_atomic};
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -220,7 +220,7 @@ fn ensure_minimap_window(app: &AppHandle, state: &Arc<MinimapState>, geom: Optio
     }
 
     #[cfg(target_os = "windows")]
-    if let Some(data_dir) = gamepetagent_core::webview_data_dir() {
+    if let Some(data_dir) = gameptagent_core::webview_data_dir() {
         log::info!("创建悬浮小地图窗口: rect=({:.1}, {:.1}, {:.1}x{:.1}), mode={}, data_dir={}", clamped.x, clamped.y, clamped.width, clamped.height, window_mode, data_dir.display());
         builder = builder.data_directory(data_dir.to_path_buf());
     }

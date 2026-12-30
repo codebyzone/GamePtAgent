@@ -126,7 +126,7 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
       if (cmd === 'get_data_dir') return 'C:/GamePtAgent';
       if (cmd === 'get_arch') return 'x86_64';
       if (cmd === 'check_changes_json') {
-        return { gamepetagent_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] };
+        return { gameptagent_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] };
       }
       if (cmd === 'apply_project_patch') {
         throw new Error('patch verification failed');
@@ -249,7 +249,7 @@ describe('silentUpdater + updateService fallback to executable installer (end-to
       }
       if (cmd === 'check_changes_json') {
         return extractCalls === 1
-          ? { gamepetagent_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] }
+          ? { gameptagent_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] }
           : null;
       }
       if (cmd === 'apply_project_patch') {

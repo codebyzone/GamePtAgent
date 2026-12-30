@@ -2,8 +2,8 @@ import { flowerKey, type FlowerColorId, type FlowerFamilyId,
   type FlowerPlantCell, type FlowerRecipe, type BoundaryMode } from './flowerHybrid';
 import { KNOWN_FLOWER_KEYS, type FlowerInventory } from './flowerBoard';
 
-export const LEDGER_KEY = 'gamepetagent-flower-ledger-v1';
-export const JOURNAL_KEY = 'gamepetagent-flower-journal-v1';
+export const LEDGER_KEY = 'gameptagent-flower-ledger-v1';
+export const JOURNAL_KEY = 'gameptagent-flower-journal-v1';
 export interface StockNote {
   planted: number;
   reserve: number;

@@ -23,7 +23,7 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from gamepetagent.agent.action._island_calibration import (
+from gameptagent.agent.action._island_calibration import (
     KEEP_PREV_CALIBRATION_LOG,
     ZOOM_CLICK_POST_DELAY,
     ZOOM_SETTLE_INTERVAL,
@@ -33,11 +33,11 @@ from gamepetagent.agent.action._island_calibration import (
     preserve_calibration_if_fallback,
     wait_zoom_settle,
 )
-from gamepetagent.agent.action.island_map import _zoom_out_to_min, run_island_map_init
-from gamepetagent.agent.game_keys import DEFAULTS, GameKeys, node_name
-from gamepetagent.agent.navigation.island_cache import IslandCacheStore, default_calibration
-from gamepetagent.agent.navigation.map_objects import MapObjectResult
-from gamepetagent.agent.navigation.map_panorama import ISLAND_2D_CONFIG, MAP_ZOOM_OUT_PT, IslandPanoramaCache
+from gameptagent.agent.action.island_map import _zoom_out_to_min, run_island_map_init
+from gameptagent.agent.game_keys import DEFAULTS, GameKeys, node_name
+from gameptagent.agent.navigation.island_cache import IslandCacheStore, default_calibration
+from gameptagent.agent.navigation.map_objects import MapObjectResult
+from gameptagent.agent.navigation.map_panorama import ISLAND_2D_CONFIG, MAP_ZOOM_OUT_PT, IslandPanoramaCache
 
 _KEY_NODES = {
     "GamePtAgent_Key_Forward": ("forward", "w"),
@@ -411,8 +411,8 @@ class InitCalibrationWriteGuardTests(unittest.TestCase):
                 fallback = default_calibration()
                 fallback.update({"self_player_name": "测试玩家", "fallback_reason": "no_open_los"})
                 rt2 = _MapRuntime(_frames())
-                with mock.patch("gamepetagent.agent.action.island_map.run_safe_auto_calibration", lambda *a, **k: dict(fallback)), \
-                        mock.patch("gamepetagent.agent.action.island_map._try_build_motion_driver", lambda *a, **k: None):
+                with mock.patch("gameptagent.agent.action.island_map.run_safe_auto_calibration", lambda *a, **k: dict(fallback)), \
+                        mock.patch("gameptagent.agent.action.island_map._try_build_motion_driver", lambda *a, **k: None):
                     res2 = run_island_map_init(
                         rt2, run_calibration=True, export_diagnostic=False,
                         cache_root=td, detector=_StubDetector(), map_session=_MapSession(frame),

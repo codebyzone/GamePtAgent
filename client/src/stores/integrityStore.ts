@@ -35,7 +35,7 @@ export interface IntegrityReport {
   extraFiles: string[];
 }
 
-const DISMISS_STORAGE_KEY = 'gamepetagent.integrityBannerDismissed';
+const DISMISS_STORAGE_KEY = 'gameptagent.integrityBannerDismissed';
 
 export function isIntegrityWarningStatus(status?: IntegrityStatus | null): boolean {
   return status === 'unofficial_build' || status === 'official_modified';

@@ -7,12 +7,12 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from gamepetagent.agent import client_events as ce
-from gamepetagent.agent import fishing_shared as fs
-from gamepetagent.agent import fishing_vision as fv
-from gamepetagent.agent.action import coastal_fishing as cf
-from gamepetagent.agent.action.coastal_patrol import casting as casting_mod
-from gamepetagent.agent.network_recovery import NetworkReconnectGuard
+from gameptagent.agent import client_events as ce
+from gameptagent.agent import fishing_shared as fs
+from gameptagent.agent import fishing_vision as fv
+from gameptagent.agent.action import coastal_fishing as cf
+from gameptagent.agent.action.coastal_patrol import casting as casting_mod
+from gameptagent.agent.network_recovery import NetworkReconnectGuard
 from tests._fishing_fakes import FakeDialogueDetector, FakeFishingVision
 
 

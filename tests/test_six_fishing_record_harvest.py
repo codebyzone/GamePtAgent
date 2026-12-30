@@ -8,8 +8,8 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from gamepetagent.agent.action import pond_six as six
-from gamepetagent.agent.action.pond_fishing import PondFishing
+from gameptagent.agent.action import pond_six as six
+from gameptagent.agent.action.pond_fishing import PondFishing
 
 ROOT = Path(__file__).resolve().parents[1]
 

@@ -1,4 +1,4 @@
-"""The backpack scan (``gamepetagent.next.bag_scan``), from the parameters to the report.
+"""The backpack scan (``gameptagent.next.bag_scan``), from the parameters to the report.
 
 A small stand-in for the game sits below L1: it draws the backpack's curved grid, answers keys,
 clicks, drags and the wheel, and "reads" text it knows is there. The items are made up; how well
@@ -15,17 +15,17 @@ import cv2
 import numpy as np
 import pytest
 
-from gamepetagent.agent.game_view import GameViewport
-from gamepetagent.agent.img_types import OCRHit
-from gamepetagent.agent.next.l1.runtime_adapter import RuntimeOps
-from gamepetagent.agent.next.l2 import BAG_TABS, BagList, BagVision, DetectionFailed, ItemMatcher, LivingItems, Look, save_pictures
-from gamepetagent.agent.next.l2 import backpack, cooking_resources, item_matching, item_pictures
-from gamepetagent.agent.next.l2.item_pictures import DISC_COLOURS, album_picture, icon_picture, load_pictures
-from gamepetagent.agent.next.l3 import BagMacros
-from gamepetagent.agent.next.l4 import bag_scan, scan_report
-from gamepetagent.agent.next.l4.bag_scan import BagPlan, bag_scan_task
-from gamepetagent.agent.stats_accounts import compute_uid_ocr_roi
-from gamepetagent.agent.task_control import TaskStopped
+from gameptagent.agent.game_view import GameViewport
+from gameptagent.agent.img_types import OCRHit
+from gameptagent.agent.next.l1.runtime_adapter import RuntimeOps
+from gameptagent.agent.next.l2 import BAG_TABS, BagList, BagVision, DetectionFailed, ItemMatcher, LivingItems, Look, save_pictures
+from gameptagent.agent.next.l2 import backpack, cooking_resources, item_matching, item_pictures
+from gameptagent.agent.next.l2.item_pictures import DISC_COLOURS, album_picture, icon_picture, load_pictures
+from gameptagent.agent.next.l3 import BagMacros
+from gameptagent.agent.next.l4 import bag_scan, scan_report
+from gameptagent.agent.next.l4.bag_scan import BagPlan, bag_scan_task
+from gameptagent.agent.stats_accounts import compute_uid_ocr_roi
+from gameptagent.agent.task_control import TaskStopped
 
 ROOT = Path(__file__).resolve().parents[1]
 SESSION = "0123456789abcdef" * 2
@@ -340,7 +340,7 @@ def test_nothing_is_scanned_for_an_account_that_would_be_a_guess(kept, monkeypat
 
 
 def test_an_account_is_certain_when_active_or_the_only_one(tmp_path):
-    from gamepetagent.agent.cuisine_record import certain_account_key, default_account_key
+    from gameptagent.agent.cuisine_record import certain_account_key, default_account_key
     assert certain_account_key(tmp_path) == "default"
     folder = tmp_path / "config" / "backpack" / "CN"
     folder.mkdir(parents=True)
@@ -885,7 +885,7 @@ def test_icons_come_from_the_pack_and_what_it_lacks_from_the_client(tmp_path):
 
 
 def test_icons_are_looked_for_where_the_client_keeps_its_data(tmp_path, monkeypatch):
-    monkeypatch.setenv("GAMEPETAGENT_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("GAMEPTAGENT_DATA_DIR", str(tmp_path))
     installed = tmp_path / "cache/resource-packs/living-icons.npz"
     single = tmp_path / "cache/aggregator/icons/肤色 #2.png"
     for path in (installed, single):

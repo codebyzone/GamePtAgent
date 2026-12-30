@@ -4,8 +4,8 @@ from contextlib import contextmanager
 import unittest
 from unittest.mock import patch
 
-from gamepetagent.agent import task_control as tc_mod
-from gamepetagent.agent.navigation.controller import (
+from gameptagent.agent import task_control as tc_mod
+from gameptagent.agent.navigation.controller import (
     ForegroundInput,
     LinuxForegroundInput,
     Win32ForegroundInput,

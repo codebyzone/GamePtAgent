@@ -7,7 +7,7 @@ GamePtAgent 采用 MaaFramework ProjectInterface v2 规范（`interface_version:
 
 ## 文件分层结构
 
-客户端与 MCP 服务器（`python -m gamepetagent.mcp`）启动时先读取 `interface.json`，再按 `import` 数组的声明顺序依次读取分片文件并合并顶层字段：
+客户端与 MCP 服务器（`python -m gameptagent.mcp`）启动时先读取 `interface.json`，再按 `import` 数组的声明顺序依次读取分片文件并合并顶层字段：
 
 - **列表型字段**（`task`、`pretask`、`preset`、`global_option`、`setting`）：按 `import` 顺序追加拼接。
 - **字典型字段**（`option`）：按选项键名合并到同一命名空间，后导入的同名键会覆盖先导入的定义，因此所有分片中的选项键名须保持全局唯一。
@@ -85,7 +85,7 @@ GamePtAgent 在 `interface.json` 中声明 1 个 Windows 控制器与 2 个 Linu
 ### 资源与 Agent 进程（`resource` / `agent`）
 
 - `resource`：固定声明 `"default"` 资源集，`path` 为 `["./resource"]`，绑定 `controller: ["petit_windows", "petit_linux_gamescope", "petit_linux_portal"]`。MaaFramework 从 `./resource/pipeline/` 与 `./resource/model/ocr/` 加载流水线和 OCR 模型。
-- `agent`：`child_exec` 保留 `"./python/python.exe"`，`child_args` 为 `["-u", "-m", "gamepetagent.agent"]`。MaaFramework 启动 AgentClient 后，会自动把生成的 `AgentIdentifier`（`socket_id`）追加到 `child_args` 末尾拉起子进程。在非 Windows 平台上，若 `./python/python.exe` 不存在，Rust 端 `crates/gamepetagent-maa/src/agent.rs` 会按 `GAMEPETAGENT_PYTHON` → `./python/bin/python3` → `./python/bin/python` → `./.venv/bin/python3` → `./venv/bin/python3` → `PATH` 中的 `python3` 自动解析解释器，既不破坏 Windows 便携包与 HTTP 白名单校验，也兼容 Linux venv/系统 Python。
+- `agent`：`child_exec` 保留 `"./python/python.exe"`，`child_args` 为 `["-u", "-m", "gameptagent.agent"]`。MaaFramework 启动 AgentClient 后，会自动把生成的 `AgentIdentifier`（`socket_id`）追加到 `child_args` 末尾拉起子进程。在非 Windows 平台上，若 `./python/python.exe` 不存在，Rust 端 `crates/gameptagent-maa/src/agent.rs` 会按 `GAMEPTAGENT_PYTHON` → `./python/bin/python3` → `./python/bin/python` → `./.venv/bin/python3` → `./venv/bin/python3` → `PATH` 中的 `python3` 自动解析解释器，既不破坏 Windows 便携包与 HTTP 白名单校验，也兼容 Linux venv/系统 Python。
 
 ### 任务分组与开发隐藏组（`group` / `HIDDEN_GROUPS`）
 
@@ -100,7 +100,7 @@ GamePtAgent 在 `interface.json` 中声明 1 个 Windows 控制器与 2 个 Linu
 | `daily` | 日常（开发中） | `Calendar` | 任务带 `"developer_only": true`，仅客户端开启开发者模式时在界面显示，且会被 MCP 屏蔽 |
 | `developer` | 开发与调试 | `Wrench` | 任务带 `"developer_only": true`，且被 MCP 列入 `HIDDEN_GROUPS` 强制屏蔽 |
 
-在 `src/gamepetagent/mcp/` 中，`visible()` 同时拦截命中 `HIDDEN_GROUPS`（`{"developer", "developer_zhaoxi", "developer_xinghai"}`）、带 `"developer_only": true` 或入口为 `GamePtAgent_RouteTest` 的任务，确保其不会暴露在 `get_setup_status`、`list_tasks`、`list_presets`、`get_task_options` 中，且会被 `add_task`、`remove_task`、`reorder_tasks`、`apply_preset`、`set_task_enabled`、`set_task_option` 拒绝或原位跳过。
+在 `src/gameptagent/mcp/` 中，`visible()` 同时拦截命中 `HIDDEN_GROUPS`（`{"developer", "developer_zhaoxi", "developer_xinghai"}`）、带 `"developer_only": true` 或入口为 `GamePtAgent_RouteTest` 的任务，确保其不会暴露在 `get_setup_status`、`list_tasks`、`list_presets`、`get_task_options` 中，且会被 `add_task`、`remove_task`、`reorder_tasks`、`apply_preset`、`set_task_enabled`、`set_task_option` 拒绝或原位跳过。
 
 ### 遥测端点配置（`telemetry`）
 
@@ -116,7 +116,7 @@ GamePtAgent 在 `interface.json` 中声明 1 个 Windows 控制器与 2 个 Linu
 
 ### 正式任务与开发任务（`task`）
 
-`start_game` 已调整为普通任务（保留对历史配置 `__MXU_PRETASK__start_game` / `__MXU_PRETASK__start_game_macos` 的自动兼容迁移），可排在队列任意位置；宿主在执行到 `start_game` 分段时自动通过已配置的 Python 解释器运行 `gamepetagent.agent.start_game` 完成启动器拉起与窗口重连。
+`start_game` 已调整为普通任务（保留对历史配置 `__MXU_PRETASK__start_game` / `__MXU_PRETASK__start_game_macos` 的自动兼容迁移），可排在队列任意位置；宿主在执行到 `start_game` 分段时自动通过已配置的 Python 解释器运行 `gameptagent.agent.start_game` 完成启动器拉起与窗口重连。
 
 | 任务 `name` | 中文标签 | 定义文件 | 分组 | 默认勾选 | 开发者专属 | 入口节点 `entry` | 关联选项 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -159,9 +159,9 @@ GamePtAgent 在 `interface.json` 中声明 1 个 Windows 控制器与 2 个 Linu
 
 ### 四种选项类型契约
 
-任务与全局设置共使用 `select`、`switch`、`checkbox`、`input` 四种选项类型（客户端与 MCP 校验器另兼容 `hotkey` 结构）。清单定义、MCP 简写传参与 `config/gamepetagent-GamePtAgent.json` 落盘格式的对应关系如下：
+任务与全局设置共使用 `select`、`switch`、`checkbox`、`input` 四种选项类型（客户端与 MCP 校验器另兼容 `hotkey` 结构）。清单定义、MCP 简写传参与 `config/gameptagent-GamePtAgent.json` 落盘格式的对应关系如下：
 
-| 类型 `type` | 清单定义关键字段 | `pipeline_override` 生效方式 | MCP 调用传参示例 | `gamepetagent-GamePtAgent.json` 存储形态 |
+| 类型 `type` | 清单定义关键字段 | `pipeline_override` 生效方式 | MCP 调用传参示例 | `gameptagent-GamePtAgent.json` 存储形态 |
 | --- | --- | --- | --- | --- |
 | `select` | `cases: [{name, label, description?, caution?, pipeline_override, option?}]`, `default_case: "<name>"` | 命中单个 `case.name` 后注入其 `pipeline_override`；若该 `case` 含嵌套 `option` 数组则激活子选项；选中的 `case` 有 `description` 时显示在下拉框下面，`caution: true` 时用红字，作为风险提示 | `"gold_priority"` | `{"type": "select", "caseName": "gold_priority"}` |
 | `switch` | `cases: [{name: "Yes", ...}, {name: "No", ...}]`, `default_case: "Yes" \| "No"` | 清单层面采用 `Yes` / `No` 二元 `cases` 声明各自的 `pipeline_override`；界面渲染为布尔开关 | `true` 或 `false` | `{"type": "switch", "value": true}`（运行时由客户端映射回 `"Yes"` / `"No"` 分支） |
@@ -170,7 +170,7 @@ GamePtAgent 在 `interface.json` 中声明 1 个 Windows 控制器与 2 个 Linu
 
 ### 全局选项与设置面板分组
 
-跨任务共享的选项通过顶层 `global_option` 声明，在 `config/gamepetagent-GamePtAgent.json` 中保存在根级 `globalOptionValues` 下。全局选项按 `setting` 分组。
+跨任务共享的选项通过顶层 `global_option` 声明，在 `config/gameptagent-GamePtAgent.json` 中保存在根级 `globalOptionValues` 下。全局选项按 `setting` 分组。
 
 | 设置组 `setting.name` | 中文名称 | 默认展开 | 包含的 `global_option` 键 |
 | --- | --- | --- | --- |

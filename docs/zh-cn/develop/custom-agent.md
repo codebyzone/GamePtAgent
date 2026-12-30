@@ -10,9 +10,9 @@ GamePtAgent 的自动化任务由「JSON 入口声明 + Python 自定义动作/�
 
 步骤多、要反复看画面核对的任务，可以改用分层写法，见下文「步骤多的任务：参考分层框架」。
 
-在 `action/` 下新建模块（或并入职责相近的现有模块，例如领奖类逻辑统一放在 `action/claim_tasks.py`），继承 `CustomAction` 并使用 `gamepetagent.agent.registration` 提供的 `@agent_action` 装饰器注册名称。
+在 `action/` 下新建模块（或并入职责相近的现有模块，例如领奖类逻辑统一放在 `action/claim_tasks.py`），继承 `CustomAction` 并使用 `gameptagent.agent.registration` 提供的 `@agent_action` 装饰器注册名称。
 
-自定义动作统一使用 `gamepetagent.<snake_case>` 命名空间：
+自定义动作统一使用 `gameptagent.<snake_case>` 命名空间：
 
 ```python
 from __future__ import annotations
@@ -20,10 +20,10 @@ from __future__ import annotations
 import time as wall_time
 from maa.custom_action import CustomAction
 
-from gamepetagent.agent.client_config import parse_custom_param
-from gamepetagent.agent.daily.runtime import Runtime
-from gamepetagent.agent.registration import agent_action
-from gamepetagent.agent.task_control import TaskStopped
+from gameptagent.agent.client_config import parse_custom_param
+from gameptagent.agent.daily.runtime import Runtime
+from gameptagent.agent.registration import agent_action
+from gameptagent.agent.task_control import TaskStopped
 
 
 def _sleep_stoppable(runtime: Runtime, seconds: float) -> None:
@@ -37,7 +37,7 @@ def _sleep_stoppable(runtime: Runtime, seconds: float) -> None:
         wall_time.sleep(min(0.05, remaining))
 
 
-@agent_action("gamepetagent.claim_demo")
+@agent_action("gameptagent.claim_demo")
 class ClaimDemoAction(CustomAction):
     def run(self, context, argv) -> bool:
         runtime = Runtime(context)
@@ -59,24 +59,24 @@ class ClaimDemoAction(CustomAction):
 ```
 
 > [!IMPORTANT]
-> 仅当该动作是后续所有任务的前置硬依赖（如 `gamepetagent.start_game`）时，才在装饰器上设置 `@agent_action("...", stop_on_failure=True)`。普通业务任务保持默认的 `stop_on_failure=False`，单项失败后装饰器会自动保存失败现场截图并放行队列中的下一个任务。
+> 仅当该动作是后续所有任务的前置硬依赖（如 `gameptagent.start_game`）时，才在装饰器上设置 `@agent_action("...", stop_on_failure=True)`。普通业务任务保持默认的 `stop_on_failure=False`，单项失败后装饰器会自动保存失败现场截图并放行队列中的下一个任务。
 
 ### 第二步：（按需）编写或复用识别器
 
 绝大多数界面判定可直接复用以下两种现成能力，无需新建识别器：
 
 1. **内置 OCR**：在 Pipeline 节点中声明 `"recognition": "OCR"`、`"expected"` 正则与 `"roi"`，或在 Python 动作中直接调用 `runtime.ocr(frame=frame)`。
-2. **亮色/色彩过滤模板匹配（`gamepetagent.ui_template`）**：适合背景半透明变化但图标高亮或具备固定 HSV 色调的游戏 HUD 元素，支持 `gray_limit`、`color` 与 Alpha `mask` 参数，详见 [Pipeline 与模型约定](../protocol/pipeline-schema.md)。
+2. **亮色/色彩过滤模板匹配（`gameptagent.ui_template`）**：适合背景半透明变化但图标高亮或具备固定 HSV 色调的游戏 HUD 元素，支持 `gray_limit`、`color` 与 Alpha `mask` 参数，详见 [Pipeline 与模型约定](../protocol/pipeline-schema.md)。
 
-当现有识别方式确实无法表达目标特征时，可在 `recognition/` 下新建类，继承 `CustomRecognition` 并使用 `@agent_recognition("gamepetagent.<name>")` 装饰：
+当现有识别方式确实无法表达目标特征时，可在 `recognition/` 下新建类，继承 `CustomRecognition` 并使用 `@agent_recognition("gameptagent.<name>")` 装饰：
 
 ```python
 from maa.custom_recognition import CustomRecognition
-from gamepetagent.agent.client_config import parse_custom_param
-from gamepetagent.agent.registration import agent_recognition
+from gameptagent.agent.client_config import parse_custom_param
+from gameptagent.agent.registration import agent_recognition
 
 
-@agent_recognition("gamepetagent.demo_badge")
+@agent_recognition("gameptagent.demo_badge")
 class DemoBadgeRecognition(CustomRecognition):
     def analyze(self, context, argv):
         del context
@@ -95,8 +95,8 @@ class DemoBadgeRecognition(CustomRecognition):
 `@agent_action` 与 `@agent_recognition` 只有在模块被 Python 解释器导入时才会写入注册表并挂载到 `AgentServer`。新建独立文件后，必须在 `main.py` 顶部的导入区显式加入：
 
 ```python
-import gamepetagent.agent.action.claim_demo
-import gamepetagent.agent.recognition.demo_badge
+import gameptagent.agent.action.claim_demo
+import gameptagent.agent.recognition.demo_badge
 ```
 
 如果漏掉这一步，客户端执行任务时 MaaFramework 会报告找不到对应的 `custom_action` 或 `custom_recognition`，且 `scripts/build.ps1 -Action Runtime` 阶段可能无法提前发现未引用的孤立文件。
@@ -109,7 +109,7 @@ import gamepetagent.agent.recognition.demo_badge
 "GamePtAgent_ClaimDemo": {
   "recognition": "DirectHit",
   "action": "Custom",
-  "custom_action": "gamepetagent.claim_demo",
+  "custom_action": "gameptagent.claim_demo",
   "custom_action_param": {
     "max_retries": 3
   },
@@ -171,7 +171,7 @@ import gamepetagent.agent.recognition.demo_badge
 
 ## 步骤多的任务：参考分层框架
 
-`src/gamepetagent/agent/next/` 是智能体的分层框架，重构版的料理扫描、自动做菜和自动探索在上面实现。它把「看画面」「操作」「决定做什么」分开，游戏改了界面只用改识别，流程可以脱离游戏测试。这套写法不强制，简单的任务照上面的步骤写在 `action/` 里就行。
+`src/gameptagent/agent/next/` 是智能体的分层框架，重构版的料理扫描、自动做菜和自动探索在上面实现。它把「看画面」「操作」「决定做什么」分开，游戏改了界面只用改识别，流程可以脱离游戏测试。这套写法不强制，简单的任务照上面的步骤写在 `action/` 里就行。
 
 | 层 | 放什么 | 例子（扫描料理库存） |
 | --- | --- | --- |

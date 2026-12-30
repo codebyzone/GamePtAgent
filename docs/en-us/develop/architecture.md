@@ -1,6 +1,6 @@
 # Architecture
 
-GamePtAgent runs as a single desktop process (`GamePtAgent.exe`, built from the Tauri 2 Rust binary `gamepetagent.exe`) paired with an isolated Python 3.12.10 Agent child process managed through MaaFramework IPC.
+GamePtAgent runs as a single desktop process (`GamePtAgent.exe`, built from the Tauri 2 Rust binary `gameptagent.exe`) paired with an isolated Python 3.12.10 Agent child process managed through MaaFramework IPC.
 
 ## Four-Layer System Diagram
 
@@ -12,7 +12,7 @@ GamePtAgent runs as a single desktop process (`GamePtAgent.exe`, built from the 
                          | Tauri IPC                    | HTTP / WS (:12701)
                          v                              v
 +-------------------------------------------------------------------------+
-|  Tauri 2 Rust Host (client/src-tauri, binary: gamepetagent)                      |
+|  Tauri 2 Rust Host (client/src-tauri, binary: gameptagent)                      |
 |  - commands/* (Tauri IPC)      - Axum Web Server + /ws broadcast        |
 |  - WH_MOUSE_LL mouse_guard     - HDR WGC FP16 + D3D11 CS Tonemap Proxy  |
 |  - Incremental updater & multi-mirror speed switcher  - Sentry (no PII) |
@@ -27,15 +27,15 @@ GamePtAgent runs as a single desktop process (`GamePtAgent.exe`, built from the 
                                      | AgentServer Unix/Win32 socket IPC
                                      v
 +-------------------------------------------------------------------------+
-|  Python 3.12.10 Agent (python -m gamepetagent.agent)                         |
+|  Python 3.12.10 Agent (python -m gameptagent.agent)                         |
 |  - registration.py (@agent_action / @agent_recognition + FailureEvidence|
 |  - task_control.py (ForegroundSession) & mouse_guard.py (SHM client)    |
 |  - ort_ctypes.py v2 -> maafw/onnxruntime_maa.dll (fish_det, coastal_seg)|
 |  - navigation/ (6 modules), fishing/cooking/daily/resident-assist loops |
 +-------------------------------------------------------------------------+
 
-External setup sidecar (src/gamepetagent/mcp/):
-  AI Client  <-- stdio JSON-RPC 2.0 -->  python -m gamepetagent.mcp
+External setup sidecar (src/gameptagent/mcp/):
+  AI Client  <-- stdio JSON-RPC 2.0 -->  python -m gameptagent.mcp
   Read-only by default. Writes require --allow-write and the app closed.
 ```
 
@@ -43,7 +43,7 @@ External setup sidecar (src/gamepetagent/mcp/):
 
 The frontend uses React 19, Vite, and Zustand stores, sharing the same bundle between the Tauri window (WebView2 on Windows, WebKitGTK on Linux) and the embedded Axum web server:
 
-- **Queue & configuration UI**: parses `interface.json` and its imported JSON fragments at runtime, compiling user selections into `pipeline_override` payloads persisted in `config/gamepetagent-GamePtAgent.json`.
+- **Queue & configuration UI**: parses `interface.json` and its imported JSON fragments at runtime, compiling user selections into `pipeline_override` payloads persisted in `config/gameptagent-GamePtAgent.json`.
 - **Theme engine**: supports dark and light modes with 8 accent presets (`quece` default, `petit`, `starlight`, `sakura`, `terracotta`, `violet`, `twilight`, `crimson`) under `client/src/themes/presets/accents/`.
 - **Offline planning workbenches**: pure client-side calculators requiring no game connection:
   - `client/src/utils/cropPlantingData.ts`: 17 crops, 68 radiant crop kings, 153 fruit entries, 6 mutation color tags, 5-tier `RADIANT_PITY_TABLE`, and 12 planting progression levels (`PLANTING_LEVELS`).
@@ -52,15 +52,15 @@ The frontend uses React 19, Vite, and Zustand stores, sharing the same bundle be
   - `client/src/utils/cuisineRecipes.ts`: all 165 recipes (`simple`: 44, `signature`: 43, `banquet`: 32, `free`: 9, `secret`: 25, `miracle`: 8, `mysterious`: 4) across 4 cookware types and 8 buff categories.
 
   - The creature, neighbor and starsea views (`CreatureWorkbenchModal.tsx`, `NeighborWorkbenchModal.tsx`, `StarseaWorkbenchModal.tsx`) also live in `client/src/components/`.
-- **Mobile layout**: `hooks/useIsMobile.ts` tracks viewport changes below the 768 px breakpoint. The navigation column never disappears: below the 1080 px breakpoint it automatically collapses to a 56 px icon rail (icons plus hairline group dividers) and expands again at 1080 px or wider, and the expanded state always reflows the main column inline instead of using an overlay. Manual toggles override the current state until the next breakpoint crossing. Collapsing and expanding share one transition selected by `data-nav-collapsed` on the `mp-nav-shell` wrapper (`.mp-nav-rail` / `.mp-nav-fade` / `.mp-nav-fade-collapsed` in `gamepetagent.css`): the rail width interpolates while expanded labels fade out before the rail markers fade in, and the reverse happens on expansion. The app's interface-motion switch and the system reduced-motion preference turn the whole transition into an instant switch. The collapse toggle is an ordinary row at the bottom of the rail sharing the `mp-nav-row` height and padding with the settings entry, so it sits directly on the navigation surface: it needs no surface variable, border, shadow or reveal animation, and it cannot leave the pointer or leave a ghost behind while the rail interpolates. Narrow-screen sheets keep using `MobileSheet.tsx` in `components/shell/`.
+- **Mobile layout**: `hooks/useIsMobile.ts` tracks viewport changes below the 768 px breakpoint. The navigation column never disappears: below the 1080 px breakpoint it automatically collapses to a 56 px icon rail (icons plus hairline group dividers) and expands again at 1080 px or wider, and the expanded state always reflows the main column inline instead of using an overlay. Manual toggles override the current state until the next breakpoint crossing. Collapsing and expanding share one transition selected by `data-nav-collapsed` on the `mp-nav-shell` wrapper (`.mp-nav-rail` / `.mp-nav-fade` / `.mp-nav-fade-collapsed` in `gameptagent.css`): the rail width interpolates while expanded labels fade out before the rail markers fade in, and the reverse happens on expansion. The app's interface-motion switch and the system reduced-motion preference turn the whole transition into an instant switch. The collapse toggle is an ordinary row at the bottom of the rail sharing the `mp-nav-row` height and padding with the settings entry, so it sits directly on the navigation surface: it needs no surface variable, border, shadow or reveal animation, and it cannot leave the pointer or leave a ghost behind while the rail interpolates. Narrow-screen sheets keep using `MobileSheet.tsx` in `components/shell/`.
 
 ## Tauri 2 Rust Host (`client/src-tauri/`)
 
-`client/src-tauri/` is a multi-crate Cargo workspace. It contains the desktop shell `gamepetagent` (`src/`, renamed to `GamePtAgent.exe`), the headless daemon `crates/gamepetagent-daemon/`, and the other crates declared in `client/src-tauri/Cargo.toml`. Key modules include:
+`client/src-tauri/` is a multi-crate Cargo workspace. It contains the desktop shell `gameptagent` (`src/`, renamed to `GamePtAgent.exe`), the headless daemon `crates/gameptagent-daemon/`, and the other crates declared in `client/src-tauri/Cargo.toml`. Key modules include:
 
-- **Command handlers by crate**: MaaFramework lifecycle in `crates/gamepetagent-maa` (`crates/gamepetagent-maa/src/commands/maa_core.rs`, `crates/gamepetagent-maa/src/agent.rs`), fishing harvest aggregation in `crates/gamepetagent-account` (`crates/gamepetagent-account/src/fishing_stats.rs`), update mirror probing and delta patching in `crates/gamepetagent-update` (`crates/gamepetagent-update/src/update.rs`, `crates/gamepetagent-update/src/update_mirrors.rs`), diagnostic bundles and telemetry in `crates/gamepetagent-telemetry` (`crates/gamepetagent-telemetry/src/task_diagnostics.rs`, `crates/gamepetagent-telemetry/src/diagnostic_upload.rs`, `crates/gamepetagent-telemetry/src/telemetry.rs`). Shell-only tray/window/overlay commands live in `client/src-tauri/src/commands/`.
-- **Host services**: `crates/gamepetagent-aggregator/src/lib.rs` shares a process-local cache between IPC and HTTP. `crates/gamepetagent-routes/src/lib.rs` manages route files that the Agent validates again. `client/src-tauri/src/commands/overlay/debug.rs` manages the debug HUD and local UDP receiver, while `crates/gamepetagent-core/src/commands/storage_cleanup.rs` enforces age and size limits on caches and logs.
-- **`crates/gamepetagent-core/src/single_instance.rs`**: folder-scoped single-instance lock. The scope is a SHA-256 hash over the normalized data directory and current user identity; on Windows a named pipe (`FILE_FLAG_FIRST_PIPE_INSTANCE` + current-user SID DACL + Medium integrity label) serves as both the mutex and the wake channel, so an unelevated double-click wakes and focuses the elevated instance without another UAC prompt; on Unix it combines `flock`, a per-user runtime-directory Unix socket, and a `poll` self-pipe for shutdown. The probe runs before UAC self-elevation and WebView2 detection, and in-app restarts hand the lock over through `--replace-pid` / `GAMEPETAGENT_REPLACE_PID`.
+- **Command handlers by crate**: MaaFramework lifecycle in `crates/gameptagent-maa` (`crates/gameptagent-maa/src/commands/maa_core.rs`, `crates/gameptagent-maa/src/agent.rs`), fishing harvest aggregation in `crates/gameptagent-account` (`crates/gameptagent-account/src/fishing_stats.rs`), update mirror probing and delta patching in `crates/gameptagent-update` (`crates/gameptagent-update/src/update.rs`, `crates/gameptagent-update/src/update_mirrors.rs`), diagnostic bundles and telemetry in `crates/gameptagent-telemetry` (`crates/gameptagent-telemetry/src/task_diagnostics.rs`, `crates/gameptagent-telemetry/src/diagnostic_upload.rs`, `crates/gameptagent-telemetry/src/telemetry.rs`). Shell-only tray/window/overlay commands live in `client/src-tauri/src/commands/`.
+- **Host services**: `crates/gameptagent-aggregator/src/lib.rs` shares a process-local cache between IPC and HTTP. `crates/gameptagent-routes/src/lib.rs` manages route files that the Agent validates again. `client/src-tauri/src/commands/overlay/debug.rs` manages the debug HUD and local UDP receiver, while `crates/gameptagent-core/src/commands/storage_cleanup.rs` enforces age and size limits on caches and logs.
+- **`crates/gameptagent-core/src/single_instance.rs`**: folder-scoped single-instance lock. The scope is a SHA-256 hash over the normalized data directory and current user identity; on Windows a named pipe (`FILE_FLAG_FIRST_PIPE_INSTANCE` + current-user SID DACL + Medium integrity label) serves as both the mutex and the wake channel, so an unelevated double-click wakes and focuses the elevated instance without another UAC prompt; on Unix it combines `flock`, a per-user runtime-directory Unix socket, and a `poll` self-pipe for shutdown. The probe runs before UAC self-elevation and WebView2 detection, and in-app restarts hand the lock over through `--replace-pid` / `GAMEPTAGENT_REPLACE_PID`.
 - **`crates/system/platform/src/mouse_guard.rs`**: hosts a low-level Windows mouse hook (`WH_MOUSE_LL`) controlled over named shared memory (`"MPMG"`, magic `0x4D50_4D47`) so background synthetic clicks are never deflected by physical mouse movement.
 - **`client/src-tauri/src/webview2/`**: detects missing Microsoft Edge WebView2 runtimes on clean Windows installations (`detection.rs`, `dialog.rs`, `install.rs`) and guides bootstrap installation.
 
@@ -78,20 +78,20 @@ Standard 8-bit window capture blows out highlights and shifts UI template colors
 | `ffi.rs` | Raw C ABI declarations for MaaFramework custom controller callbacks and buffer setters |
 | `managed.rs` | `ManagedController`, `BoundTasker`, and `BoundAgentClient` (`ControllerBound` RAII wrappers) enforcing strict teardown order so native callbacks never outlive the proxy |
 
-`hdrCaptureMode` (`auto` by default, `force`, or `off`) is desktop-only (`isTauri()`); switching between `off` and `auto`/`force` requires reconnecting, whereas `hdrBrightness` (`50%` to `150%`, step `5%`) updates an atomic multiplier live without reconnecting. On the Python side, `coastal_samples.py`, `src/gamepetagent/agent/telemetry.py`, and `fishing_vision.py` recognize `custom+hwnd` controller metadata and exempt Windows Graphics Capture border pixels properly.
+`hdrCaptureMode` (`auto` by default, `force`, or `off`) is desktop-only (`isTauri()`); switching between `off` and `auto`/`force` requires reconnecting, whereas `hdrBrightness` (`50%` to `150%`, step `5%`) updates an atomic multiplier live without reconnecting. On the Python side, `coastal_samples.py`, `src/gameptagent/agent/telemetry.py`, and `fishing_vision.py` recognize `custom+hwnd` controller metadata and exempt Windows Graphics Capture border pixels properly.
 
 ### Notification delivery
 
 The host records the run outcome independently of delivery. The [notification system](notification-architecture.md) selects recipients for each event, rechecks authorization before sending, and records a result for each channel.
 
-### Axum Web Server (`crates/gamepetagent-web`)
+### Axum Web Server (`crates/gameptagent-web`)
 
 - **Port and binding** — The default is `127.0.0.1:12701`. The desktop can try the next port when busy and binds `0.0.0.0` only after the user confirms `allowLanHttp` and restarts. The daemon requires an available port and a separate `--allow-lan` flag for LAN access. Both serve unencrypted HTTP.
 - **Endpoints** under `/api` include `/ws` (WebSocket state, log, and frame stream), `/interface`, `/account-state`, `/fishing-stats`, `/logs`, `/heartbeat`, `/maa/state`, `/maa/devices`, `/maa/windows`, and `/maa/instances/:id/*` for instance queue control and live screenshots from phones or LAN browsers.
 
-## Python 3.12 Agent Core (`gamepetagent.agent`)
+## Python 3.12 Agent Core (`gameptagent.agent`)
 
-`main.py` (invoked via `python -m gamepetagent.agent <socket_id>`) resolves the app root via `gamepetagent.paths.app_root()`, sets `MAAFW_BINARY_PATH` to `<root>/maafw` when present, imports modules from `action/` and `recognition/` to register actions and recognizers, and connects `AgentServer` to the `<socket_id>` passed by MaaFramework.
+`main.py` (invoked via `python -m gameptagent.agent <socket_id>`) resolves the app root via `gameptagent.paths.app_root()`, sets `MAAFW_BINARY_PATH` to `<root>/maafw` when present, imports modules from `action/` and `recognition/` to register actions and recognizers, and connects `AgentServer` to the `<socket_id>` passed by MaaFramework.
 
 ### Execution Guards & Cooperative Control
 
@@ -131,7 +131,7 @@ Rather than shipping a separate `onnxruntime` Python wheel, `ort_ctypes.py` bind
 
 ### DirectML and Humanized Mouse Motion
 
-- **DirectML**: Vision inference defaults to CPU. `GAMEPETAGENT_ORT_DML` overrides the switch. On Windows, enable it in Display & Vision Engine and choose a device for the next task. Automatic selection tries `GAMEPETAGENT_DML_DEVICE` first, then probes in DXGI order, trying indirect displays that Windows reports as lacking render support last. The picker labels these displays and shows their driver names when available. Manual selection matches the saved device identity instead of using the environment index. If no unique match exists or initialization fails, inference falls back to CPU without trying another GPU. Refresh and reselect after a hardware or identity change. Inference logs report the actual backend, GPU index and name, and fallback reasons per model. This does not affect the game, UI or HDR capture GPU.
+- **DirectML**: Vision inference defaults to CPU. `GAMEPTAGENT_ORT_DML` overrides the switch. On Windows, enable it in Display & Vision Engine and choose a device for the next task. Automatic selection tries `GAMEPTAGENT_DML_DEVICE` first, then probes in DXGI order, trying indirect displays that Windows reports as lacking render support last. The picker labels these displays and shows their driver names when available. Manual selection matches the saved device identity instead of using the environment index. If no unique match exists or initialization fails, inference falls back to CPU without trying another GPU. Refresh and reselect after a hardware or identity change. Inference logs report the actual backend, GPU index and name, and fallback reasons per model. This does not affect the game, UI or HDR capture GPU.
 - **Humanized mouse motion**: `MouseMotionSpeed` in `options/Runtime.json` sets `GamePtAgent_MouseMotion` for `navigation/controller.py`. The default `instant` sends one movement; `brisk`, `natural` and `relaxed` vary step counts and timing. Frame-by-frame control loops can use `relative_camera(..., humanize=False)` to avoid adding latency to their own corrections.
 
 ### Typed State Machines, Network Recovery and Quotas
@@ -141,7 +141,7 @@ Rather than shipping a separate `onnxruntime` Python wheel, `ort_ctypes.py` bind
 
 ### Redeem Codes
 
-`RedeemCodesPanel.tsx` and `redeemCodesStore.ts` manage the UI. Rust's `crates/gamepetagent-account/src/redeem_codes.rs` and the Agent's `redeem_codes.py` handle the online catalog, cache and UID-scoped redemption records. When changing `action/claim_tasks.py`, keep account keys aligned across both implementations (`CN:<uid>` or `default`).
+`RedeemCodesPanel.tsx` and `redeemCodesStore.ts` manage the UI. Rust's `crates/gameptagent-account/src/redeem_codes.rs` and the Agent's `redeem_codes.py` handle the online catalog, cache and UID-scoped redemption records. When changing `action/claim_tasks.py`, keep account keys aligned across both implementations (`CN:<uid>` or `default`).
 
 ## Managing credentials in the Web UI
 
@@ -156,7 +156,7 @@ Pairing codes are single-use. The browser cookie has a rolling one-year lifetime
 Telemetry endpoints are declared in `interface.json` (`telemetry.sentry`), subject to five strict code-level boundaries:
 
 1. **Blocked in dev/debug builds**: `services/telemetryService.ts` (`isTelemetryBlockedByBuild()`) disables reporting whenever `import.meta.env.DEV` is true or the build is non-production.
-2. **No default PII**: Rust initializes Sentry (`crates/gamepetagent-telemetry/src/telemetry.rs`) with `send_default_pii(false)` and identifies installations solely by a one-way hashed anonymous `MACHINE_ID`.
+2. **No default PII**: Rust initializes Sentry (`crates/gameptagent-telemetry/src/telemetry.rs`) with `send_default_pii(false)` and identifies installations solely by a one-way hashed anonymous `MACHINE_ID`.
 3. **Three user opt-out switches**: users can independently toggle `helpImproveSoftware` (error & crash diagnostics, failure logs, and UID-masked failure bundles), `helpImproveUsageTelemetry` (PII-free usage & performance JSON stats, at most 40 events/day per device), and `helpImproveCoastalSamples` (UID-masked visual scene sampling for fishing and white-line route tasks, at most 8 frames/day per device, prioritizing failure and dark-lighting scenes).
 4. **Free-text redaction**: `summarizeInputValue()` in `services/telemetryService.ts` collapses every free-text input (`StartGameProgram`, `Redeem_Codes`, `Nav_CustomNpc`, pickup/dialogue keywords, webhook URLs) to `'filled'` or `'empty'`, never transmitting raw strings or local paths.
 5. **Mandatory UID masking on images**: `coastal_samples.py` passes fishing and white-line route frames through `diagnostics.diagnostic_image(frame, full_frame=True)` to black out the bottom-right player UID rectangle before JPEG encoding and upload.

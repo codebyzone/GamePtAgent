@@ -14,8 +14,8 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from gamepetagent.agent.navigation.map_objects import BuildingObject, TreeObject
-from gamepetagent.agent.navigation.weighted_grid import (
+from gameptagent.agent.navigation.map_objects import BuildingObject, TreeObject
+from gameptagent.agent.navigation.weighted_grid import (
     TERRAIN_BRIDGE,
     TERRAIN_BUILDING,
     TERRAIN_CLIFF_1,

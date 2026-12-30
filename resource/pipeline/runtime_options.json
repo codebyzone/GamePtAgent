@@ -2,7 +2,7 @@
   "GamePtAgent_FocusLost": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.feature_settings",
+    "custom_action": "gameptagent.feature_settings",
     "custom_action_param": {
       "mode": "pause"
     }
@@ -10,7 +10,7 @@
   "GamePtAgent_DisplayProfile": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.feature_settings",
+    "custom_action": "gameptagent.feature_settings",
     "custom_action_param": {
       "profile": "Windowed16x9"
     }
@@ -18,7 +18,7 @@
   "GamePtAgent_MouseMotion": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.feature_settings",
+    "custom_action": "gameptagent.feature_settings",
     "custom_action_param": {
       "speed": "instant"
     }
@@ -26,7 +26,7 @@
   "GamePtAgent_DirectMLAcceleration": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.feature_settings",
+    "custom_action": "gameptagent.feature_settings",
     "custom_action_param": {
       "enabled": false,
       "device": "auto"
@@ -35,7 +35,7 @@
   "GamePtAgent_NetworkReconnect": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.feature_settings",
+    "custom_action": "gameptagent.feature_settings",
     "custom_action_param": {
       "enabled": true,
       "max_retries": 3,
@@ -45,7 +45,7 @@
   "GamePtAgent_PlayerPositionCalibration": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.feature_settings",
+    "custom_action": "gameptagent.feature_settings",
     "custom_action_param": {
       "mode": "image_recognition"
     }

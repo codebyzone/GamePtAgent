@@ -10,11 +10,11 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from gamepetagent.agent.daily.runtime import OCRHit
-from gamepetagent.agent.daily.ui import GameUI
-from gamepetagent.agent import fishing_vision as fv_mod
-from gamepetagent.agent.game_view import GameViewport, panel_x
-from gamepetagent.agent.network_recovery import (
+from gameptagent.agent.daily.runtime import OCRHit
+from gameptagent.agent.daily.ui import GameUI
+from gameptagent.agent import fishing_vision as fv_mod
+from gameptagent.agent.game_view import GameViewport, panel_x
+from gameptagent.agent.network_recovery import (
     BOTTOM_LEFT_HUD_ROI,
     NETWORK_MODAL_ROI,
     NETWORK_RECONNECT_NODE,
@@ -35,7 +35,7 @@ from gamepetagent.agent.network_recovery import (
     detect_center_prompt_modal,
     detect_network_disconnect_modal,
     load_network_reconnect_config,
-    network_reconnect_override_from_gamepetagent_config,
+    network_reconnect_override_from_gameptagent_config,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -211,7 +211,7 @@ class TestNetworkReconnectConfigAndVisual(unittest.TestCase):
         self.assertEqual(custom_cfg.max_wait_seconds, 120.0)
 
         # Verify standalone startup pretask MXU config extraction
-        gamepetagent_override = network_reconnect_override_from_gamepetagent_config(
+        gameptagent_override = network_reconnect_override_from_gameptagent_config(
             {
                 "globalOptionValues": {
                     "NetworkReconnect": {"type": "switch", "value": False},
@@ -222,7 +222,7 @@ class TestNetworkReconnectConfigAndVisual(unittest.TestCase):
                 }
             }
         )
-        self.assertEqual(gamepetagent_override, {"enabled": False, "max_retries": 6, "max_wait_seconds": 150})
+        self.assertEqual(gameptagent_override, {"enabled": False, "max_retries": 6, "max_wait_seconds": 150})
 
     def test_detect_center_prompt_modal_positive_variants_and_negatives(self) -> None:
         modal = _synth_network_modal_frame()
@@ -551,7 +551,7 @@ class TestNetworkReconnectConfigAndVisual(unittest.TestCase):
         self.assertEqual(cfg_inf_int.window_seconds, 600.0)
 
         # MXU globalOptionValues path exercises _coerce_int / _coerce_float too.
-        gamepetagent_override = network_reconnect_override_from_gamepetagent_config(
+        gameptagent_override = network_reconnect_override_from_gameptagent_config(
             {
                 "globalOptionValues": {
                     "NetworkReconnect": {"type": "switch", "value": True},
@@ -565,8 +565,8 @@ class TestNetworkReconnectConfigAndVisual(unittest.TestCase):
                 }
             }
         )
-        self.assertEqual(gamepetagent_override["max_retries"], 3)
-        self.assertEqual(gamepetagent_override["max_wait_seconds"], 90)
+        self.assertEqual(gameptagent_override["max_retries"], 3)
+        self.assertEqual(gameptagent_override["max_wait_seconds"], 90)
 
 
 class TestNetworkReconnectStateMachine(unittest.TestCase):
@@ -1110,7 +1110,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         self.assertEqual(res.outcome, "network_failed")
 
     def test_start_game_aborts_and_returns_false_on_fatal_network_error(self) -> None:
-        from gamepetagent.agent.action import start_game as sg_mod
+        from gameptagent.agent.action import start_game as sg_mod
 
         modal_frame = _synth_network_modal_frame()
         fake_tasker = SimpleNamespace(stopping=False, post_stop=Mock())
@@ -1200,7 +1200,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         self.assertEqual(g_kw._config.max_retries, 5)
 
     def test_check_and_recover_or_handback_and_start_game_dual_stages(self) -> None:
-        from gamepetagent.agent.action import start_game as sg_mod
+        from gameptagent.agent.action import start_game as sg_mod
 
         clock = {"t": 0.0}
         clicks, logs, diags = [], [], []
@@ -1310,7 +1310,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
             self.assertNotEqual(call.args[0], ("验证码", "密码登录", "扫码登录"))
 
     def test_make_reel_network_checker_maps_all_four_outcomes(self) -> None:
-        from gamepetagent.agent import fishing_shared as fs
+        from gameptagent.agent import fishing_shared as fs
 
         frame = np.zeros((16, 16, 3), dtype=np.uint8)
         fatal_msgs: list[str] = []
@@ -1334,7 +1334,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         self.assertEqual(fatal_msgs, ["超时失败"])
 
     def test_default_clock_honors_monkeypatched_task_time_monotonic(self) -> None:
-        from gamepetagent.agent import network_recovery as nr_mod
+        from gameptagent.agent import network_recovery as nr_mod
 
         clock = {"t": 50.0}
         clicks, logs, diags = [], [], []
@@ -1366,7 +1366,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         cross_bridge,
         estimate_pose=None,
     ):
-        from gamepetagent.agent.action import bazaar_bridge_fishing as bf_mod
+        from gameptagent.agent.action import bazaar_bridge_fishing as bf_mod
 
         dummy_frame = np.zeros((16, 16, 3), dtype=np.uint8)
         rt = SimpleNamespace(
@@ -1408,7 +1408,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
             patch.object(action, "_navigate_to_spot", side_effect=navigate_to_spot),
             patch.object(action, "_fish_current_spot", fish_current_spot),
             patch.object(action, "_cross_bridge_to_opposite_bank", cross_bridge),
-            patch("gamepetagent.agent.telemetry.record_task_metrics"),
+            patch("gameptagent.agent.telemetry.record_task_metrics"),
         ]
         if estimate_pose is not None:
             patches.append(patch.object(action, "_estimate_pose", return_value=estimate_pose))
@@ -1419,7 +1419,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         return ok, dismiss_mock, tracker
 
     def test_bazaar_nav_recovery_skips_popup_dismiss_and_fatal_sets_stop_patrol(self) -> None:
-        from gamepetagent.agent.action import bazaar_bridge_fishing as bf_mod
+        from gameptagent.agent.action import bazaar_bridge_fishing as bf_mod
 
         dummy_frame = np.zeros((16, 16, 3), dtype=np.uint8)
         init_pose = bf_mod.BazaarPose(x=-200.0, y=-250.0, yaw_deg=0.0, inliers=20, keyframe="south")
@@ -1463,7 +1463,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         self.assertEqual(tracker_fat.finish.call_args.kwargs.get("status"), "interrupted")
 
     def test_bazaar_cross_bridge_recovery_skips_popup_dismiss_and_updates_next_pose(self) -> None:
-        from gamepetagent.agent.action import bazaar_bridge_fishing as bf_mod
+        from gameptagent.agent.action import bazaar_bridge_fishing as bf_mod
 
         dummy_frame = np.zeros((16, 16, 3), dtype=np.uint8)
         south_pose = bf_mod.BazaarPose(x=-200.0, y=-250.0, yaw_deg=0.0, inliers=20, keyframe="south")

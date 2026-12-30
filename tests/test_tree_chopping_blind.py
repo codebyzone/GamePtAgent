@@ -2,8 +2,8 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from gamepetagent.agent.action import tree_chopping as tc
-from gamepetagent.agent.action.tree_chopping_blind import BlindLayout, Step, run_blind_tree_route
+from gameptagent.agent.action import tree_chopping as tc
+from gameptagent.agent.action.tree_chopping_blind import BlindLayout, Step, run_blind_tree_route
 
 
 @pytest.mark.parametrize('side,sign', [('right', 1), ('left', -1)])
@@ -73,14 +73,14 @@ def test_blind_chop_and_stop(auto_pickup):
     with patch.object(tc, 'ensure_axe_equipped', return_value=True), patch.object(tc, '_ensure_walk_mode'), \
             patch.object(tc, '_hold_binding_timed') as pulse, patch.object(tc, '_has_vitality_exhausted_toast', return_value=False), \
             patch.object(tc, '_execute_chop_and_pickup', side_effect=[('ok', 0, 'east'), ('no_stamina', 0, 'west')]) as chop:
-        from gamepetagent.agent.client_events import tree_task, report_tree_count
+        from gameptagent.agent.client_events import tree_task, report_tree_count
         import json
-        with patch("gamepetagent.agent.client_events._write_event_line") as emit:
+        with patch("gameptagent.agent.client_events._write_event_line") as emit:
             with tree_task(42):
                 assert run_blind_tree_route(rt, BlindLayout(rows=1, columns=3, chop_hold_s=3.2, auto_pickup=auto_pickup))
             report_tree_count(99)
             emit.assert_called_once()
-            prefix = "__GAMEPETAGENT_TREE_COUNT_V1__"
+            prefix = "__GAMEPTAGENT_TREE_COUNT_V1__"
             assert emit.call_args.args[0].startswith(prefix)
             assert json.loads(emit.call_args.args[0][len(prefix):]) == {"task": 42, "unit": "actions", "count": 1}
         assert [c.kwargs['forced_tree_dir'] for c in chop.call_args_list] == ['east', 'west']
@@ -181,7 +181,7 @@ def test_blind_waits_after_facing_before_swing():
 @pytest.mark.parametrize('dy', [-118, 0, 142])
 def test_measure_translation_excludes_player(dy):
     import numpy as np
-    from gamepetagent.agent.action.tree_chopping_blind import _background_shift
+    from gameptagent.agent.action.tree_chopping_blind import _background_shift
 
     frame = np.random.default_rng(42).integers(0, 256, (720, 1280, 3), dtype=np.uint8)
     moved = np.roll(frame, dy, axis=0)
@@ -335,11 +335,11 @@ def test_blind_task_defaults_match_runtime():
     ({'blind_chop_hold_s': 'nan', 'auto_eat': True}, 1.5, True)])
 def test_blind_action_uses_shared_auto_eat_and_ignores_legacy_hold(extra, hold, eat):
     import json
-    from gamepetagent.agent.telemetry import telemetry_scope
+    from gameptagent.agent.telemetry import telemetry_scope
     params = {'route_style': 'blind', 'chop_hold_s': 6.0, 'auto_eat': False, 'pickup_hold_s': 3.0, **extra}
     with (telemetry_scope() as metrics,
           patch.object(tc, 'Runtime'),
-          patch('gamepetagent.agent.action.tree_chopping_blind.run_blind_tree_route', return_value=True) as run):
+          patch('gameptagent.agent.action.tree_chopping_blind.run_blind_tree_route', return_value=True) as run):
         assert tc.TreeChoppingAction.run.__wrapped__(tc.TreeChoppingAction(), Mock(),
                                                    Mock(custom_action_param=json.dumps(params)))
     layout = run.call_args.args[1]
@@ -349,12 +349,12 @@ def test_blind_action_uses_shared_auto_eat_and_ignores_legacy_hold(extra, hold, 
 
 def test_orchard_action_records_route_style_telemetry():
     import json
-    from gamepetagent.agent.telemetry import telemetry_scope
+    from gameptagent.agent.telemetry import telemetry_scope
 
     params = dict(route_style='orchard_select', orchard_code='', orchard_heading='north', auto_eat=True)
     with (telemetry_scope() as metrics,
           patch.object(tc, 'Runtime'),
-          patch('gamepetagent.agent.action.tree_chopping_orchard.run_orchard', return_value=True) as run):
+          patch('gameptagent.agent.action.tree_chopping_orchard.run_orchard', return_value=True) as run):
         assert tc.TreeChoppingAction.run.__wrapped__(tc.TreeChoppingAction(), Mock(),
                                                    Mock(custom_action_param=json.dumps(params)))
     run.assert_called_once()
@@ -394,9 +394,9 @@ def test_windowed_profile_recognizes_borderless_16x9_scaled_and_dim_axe_icon():
     import cv2
     import numpy as np
 
-    from gamepetagent.agent.fishing_vision import TOOL_TAB_ROI
-    from gamepetagent.agent.game_view import DisplayProfile
-    from gamepetagent.agent.tree_chopping.vision import TreeChoppingVision
+    from gameptagent.agent.fishing_vision import TOOL_TAB_ROI
+    from gameptagent.agent.game_view import DisplayProfile
+    from gameptagent.agent.tree_chopping.vision import TreeChoppingVision
 
     vision = TreeChoppingVision(profile=DisplayProfile.WINDOWED)
     assert vision.axe_action_ready and vision.wheel_axe_ready and vision.tool_tab_ready
@@ -451,7 +451,7 @@ def test_windowed_profile_recognizes_borderless_16x9_scaled_and_dim_axe_icon():
 
 
 def test_ensure_axe_equipped_rechecks_fresh_frames_before_opening_wheel():
-    from gamepetagent.agent.tree_chopping.vision import ensure_axe_equipped
+    from gameptagent.agent.tree_chopping.vision import ensure_axe_equipped
 
     stale_frame = object()
     miss_frame = object()
@@ -474,7 +474,7 @@ def test_ensure_axe_equipped_rechecks_fresh_frames_before_opening_wheel():
 
 
 def test_ensure_axe_equipped_still_switches_when_axe_truly_missing():
-    from gamepetagent.agent.tree_chopping.vision import VK_TAB, ensure_axe_equipped
+    from gameptagent.agent.tree_chopping.vision import VK_TAB, ensure_axe_equipped
 
     missing = object()
     wheel_open = object()
@@ -498,7 +498,7 @@ def test_ensure_axe_equipped_still_switches_when_axe_truly_missing():
         is_wheel_slot_highlighted=Mock(side_effect=lambda frame, _xy: frame is wheel_sel),
     )
 
-    with patch('gamepetagent.agent.navigation.controller.relative_camera'):
+    with patch('gameptagent.agent.navigation.controller.relative_camera'):
         assert ensure_axe_equipped(rt, adapter, vision, frame=missing, confirm_rechecks=2, confirm_delay_s=0.0) is True  # type: ignore[arg-type]
 
     adapter.controller.post_key_down.assert_called_once_with(VK_TAB)

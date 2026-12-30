@@ -125,8 +125,8 @@ export function MusicAutoPlayPanel({
   useEffect(() => {
     if (!active) return;
     const stop = () => activeRef.current?.abort();
-    document.addEventListener('gamepetagent-stop-tasks', stop);
-    return () => document.removeEventListener('gamepetagent-stop-tasks', stop);
+    document.addEventListener('gameptagent-stop-tasks', stop);
+    return () => document.removeEventListener('gameptagent-stop-tasks', stop);
   }, [active]);
   useEffect(() => () => activeRef.current?.abort(), []);
 

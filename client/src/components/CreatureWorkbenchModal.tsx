@@ -202,7 +202,7 @@ export function CreatureWorkbenchModal({
   const [targetIds, setTargetIds] = useState<string[]>([]);
   const [pinnedPlans, setPinnedPlans] = useState<FarmingPlan[]>([]);
   const { owned, toggle, mark, saveFailed } = useHandbookProgress(
-    'gamepetagent-creature-owned-v1',
+    'gameptagent-creature-owned-v1',
     IDS,
     open,
     (creatureId) => {

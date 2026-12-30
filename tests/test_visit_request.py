@@ -10,12 +10,12 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from gamepetagent.agent.action import inland_lake_fishing as ilf
-from gamepetagent.agent.action.inland import overlays as ov
-from gamepetagent.agent import fishing_shared as fs
-from gamepetagent.agent.stamina import StaminaReady
-from gamepetagent.agent.passive_poll import has_passive_frame_poll, poll_passive_frame
-from gamepetagent.agent.visit_request import (
+from gameptagent.agent.action import inland_lake_fishing as ilf
+from gameptagent.agent.action.inland import overlays as ov
+from gameptagent.agent import fishing_shared as fs
+from gameptagent.agent.stamina import StaminaReady
+from gameptagent.agent.passive_poll import has_passive_frame_poll, poll_passive_frame
+from gameptagent.agent.visit_request import (
     VisitRequest,
     detect_visit_request,
     has_visit_whitelist,
@@ -155,7 +155,7 @@ class VisitNicknameReadTests(unittest.TestCase):
         return frame
 
     def test_reads_nickname_from_crop_and_normalizes(self) -> None:
-        from gamepetagent.agent import local_ocr
+        from gameptagent.agent import local_ocr
 
         request = VisitRequest(
             capsule_box=(873, 147, 404, 106),
@@ -171,7 +171,7 @@ class VisitNicknameReadTests(unittest.TestCase):
         self.assertEqual(crop.shape[:2], (25, 120))
 
     def test_unreadable_nickname_returns_empty_string(self) -> None:
-        from gamepetagent.agent import local_ocr
+        from gameptagent.agent import local_ocr
 
         request = VisitRequest(
             capsule_box=(873, 147, 404, 106),
@@ -254,7 +254,7 @@ class _DialogueStub:
 
 class _NetworkStub:
     def check_and_recover(self, _runtime, frame, **_kwargs):
-        from gamepetagent.agent.network_recovery import NetworkOk
+        from gameptagent.agent.network_recovery import NetworkOk
 
         return NetworkOk(frame=frame)
 
@@ -393,7 +393,7 @@ class VisitRequestPhaseHookTests(unittest.TestCase):
         self.assertEqual(calls, [frame])
 
     def test_runtime_poll_passive_frame_defaults_to_false(self) -> None:
-        from gamepetagent.agent.daily.runtime import Runtime
+        from gameptagent.agent.daily.runtime import Runtime
 
         runtime = Runtime.__new__(Runtime)
         runtime.passive_frame_poll = None

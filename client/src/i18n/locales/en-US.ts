@@ -1930,7 +1930,7 @@ export default {
     versions: 'Versions',
     interfaceVersion: '{{name}} version',
     maafwVersion: 'maafw version',
-    gamepetagentVersion: 'gamepetagent version',
+    gameptagentVersion: 'gameptagent version',
     environment: 'Environment',
     envTauri: 'Tauri Desktop',
     envBrowser: 'Browser',
@@ -3019,7 +3019,7 @@ export default {
     skillTitle: 'Skill: Copy to ~/.claude/skills or ~/.codex/skills',
     promptTitle: 'Then try asking',
     promptSample:
-      'Use gamepetagent to help me set up GamePtAgent for Petit Planet dailies and enable Resident Auto-Dialogue.',
+      'Use gameptagent to help me set up GamePtAgent for Petit Planet dailies and enable Resident Auto-Dialogue.',
     copy: 'Copy',
     copied: 'Copied',
     copyAria: 'Copy {{title}}',

@@ -40,9 +40,9 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
-from gamepetagent.agent.img_types import Frame
-from gamepetagent.agent.next.l2.cooking_resources import ICON_NAMES
-from gamepetagent.agent.next.l2.item_pictures import CELL, COMPARED, DISC_COLOURS, icon_picture
+from gameptagent.agent.img_types import Frame
+from gameptagent.agent.next.l2.cooking_resources import ICON_NAMES
+from gameptagent.agent.next.l2.item_pictures import CELL, COMPARED, DISC_COLOURS, icon_picture
 
 type Icon = NDArray[np.integer[Any] | np.floating[Any]]
 

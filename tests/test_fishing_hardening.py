@@ -15,21 +15,21 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from gamepetagent.agent.action import bazaar_bridge_fishing as bf_mod
-from gamepetagent.agent.action import cast_aim_mapping
-from gamepetagent.agent.action import coastal_fishing as cf_mod
-from gamepetagent.agent.action.coastal_patrol import casting as casting_mod, pier as pier_mod
-from gamepetagent.agent.action import inland_lake_fishing as il_mod
-from gamepetagent.agent.bazaar_fishing_vision import BazaarOtherCastHit
-from gamepetagent.agent.cast_aim_prediction import MovingSpeedStore
-from gamepetagent.agent.coastal_ai import FishDetection
-from gamepetagent.agent import coastal_vision as cv_mod
-from gamepetagent.agent.coastal_vision import CastReticle, FishShadow, _has_nearby_bullseye_beacon, _split_reticle_move
-from gamepetagent.agent.daily.runtime import Runtime
-from gamepetagent.agent import fishing_shared as fsh_mod
-from gamepetagent.agent import fishing_stats as fs_mod
-from gamepetagent.agent import fishing_vision as fv_mod
-from gamepetagent.agent.fishing_vision import (
+from gameptagent.agent.action import bazaar_bridge_fishing as bf_mod
+from gameptagent.agent.action import cast_aim_mapping
+from gameptagent.agent.action import coastal_fishing as cf_mod
+from gameptagent.agent.action.coastal_patrol import casting as casting_mod, pier as pier_mod
+from gameptagent.agent.action import inland_lake_fishing as il_mod
+from gameptagent.agent.bazaar_fishing_vision import BazaarOtherCastHit
+from gameptagent.agent.cast_aim_prediction import MovingSpeedStore
+from gameptagent.agent.coastal_ai import FishDetection
+from gameptagent.agent import coastal_vision as cv_mod
+from gameptagent.agent.coastal_vision import CastReticle, FishShadow, _has_nearby_bullseye_beacon, _split_reticle_move
+from gameptagent.agent.daily.runtime import Runtime
+from gameptagent.agent import fishing_shared as fsh_mod
+from gameptagent.agent import fishing_stats as fs_mod
+from gameptagent.agent import fishing_vision as fv_mod
+from gameptagent.agent.fishing_vision import (
     BITE_SEARCH_ROI,
     FishingVision,
     _is_map_blocking,
@@ -37,13 +37,13 @@ from gamepetagent.agent.fishing_vision import (
     dismiss_fishing_blocking_popup,
     is_map_overlay_frame,
 )
-from gamepetagent.agent.stamina import engine as food_mod
-from gamepetagent.agent.stamina.vision import FoodStatus
-from gamepetagent.agent.game_keys import Binding, GameKeys
-from gamepetagent.agent.game_view import DisplayProfile
-from gamepetagent.agent.navigation.beacon_nav import MAP_CLOSE_PT, MAP_HEADER_ROI, MAP_TABS_ROI, VK_M, _is_map_open
-from gamepetagent.agent.navigation.controller import Win32ForegroundInput, swipe_controller
-from gamepetagent.agent.task_control import TaskStopped
+from gameptagent.agent.stamina import engine as food_mod
+from gameptagent.agent.stamina.vision import FoodStatus
+from gameptagent.agent.game_keys import Binding, GameKeys
+from gameptagent.agent.game_view import DisplayProfile
+from gameptagent.agent.navigation.beacon_nav import MAP_CLOSE_PT, MAP_HEADER_ROI, MAP_TABS_ROI, VK_M, _is_map_open
+from gameptagent.agent.navigation.controller import Win32ForegroundInput, swipe_controller
+from gameptagent.agent.task_control import TaskStopped
 
 
 def _draw_bullseye_beacon(bgr: np.ndarray, cx: int, cy: int, outer_r: int = 16) -> None:
@@ -247,9 +247,9 @@ class TestAimMicroProbeAndCancelPull(unittest.TestCase):
         clock = [0.0]
         coastal = SimpleNamespace(detect_cast_reticle=lambda _f, **_kw: next(rets, None))
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: moves.append((dx, dy)) or True),
+            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: moves.append((dx, dy)) or True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
-            patch("gamepetagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("gameptagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
         ):
             res = cv_mod.aim_and_cast_reticle(
                 _make_stub_runtime(clock=clock),
@@ -277,7 +277,7 @@ class TestAimMicroProbeAndCancelPull(unittest.TestCase):
             CastReticle("hit", 400, 360, 0.96, 0.96, 0, 120),
         ])
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: swim_moves.append((dx, dy)) or True),
+            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: swim_moves.append((dx, dy)) or True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
         ):
             res_swim = cv_mod.aim_and_cast_reticle(
@@ -306,9 +306,9 @@ class TestAimMicroProbeAndCancelPull(unittest.TestCase):
         clock = [0.0]
         coastal = SimpleNamespace(detect_cast_reticle=lambda _f, **_kw: next(rets, None))
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: moves.append((dx, dy)) or True),
+            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: moves.append((dx, dy)) or True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
-            patch("gamepetagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("gameptagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
         ):
             res = cv_mod.aim_and_cast_reticle(
                 _make_stub_runtime(clock=clock),
@@ -334,7 +334,7 @@ class TestAimMicroProbeAndCancelPull(unittest.TestCase):
             CastReticle("hit", 238, 593, 0.96, 0.96, 0, 120),
         ])
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", return_value=True) as move,
+            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True) as move,
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "segment_open_ocean", return_value=np.full((720, 1280), 255, np.uint8)),
             patch.object(cv_mod, "detect_fish_shadows", return_value=[other, shifted]) as detect,
@@ -377,7 +377,7 @@ class TestAimMicroProbeAndCancelPull(unittest.TestCase):
                 runtime.capture = Mock(side_effect=frames)
                 events = []
                 with (
-                    patch("gamepetagent.agent.navigation.controller.relative_camera",
+                    patch("gameptagent.agent.navigation.controller.relative_camera",
                           side_effect=lambda _ctrl, dx, dy, **_kw: events.append((dx, dy)) or True),
                     patch.object(fv_mod, "set_left_hold", side_effect=lambda _a, held, **_kw: events.append(held)),
                     patch.object(cv_mod, "segment_open_ocean", return_value=np.ones((2, 2), dtype=np.uint8)),
@@ -432,7 +432,7 @@ class TestAimMicroProbeAndCancelPull(unittest.TestCase):
                 runtime.log = lambda message, **kw: logs.append(str(message))
                 events = []
                 with (
-                    patch("gamepetagent.agent.navigation.controller.relative_camera",
+                    patch("gameptagent.agent.navigation.controller.relative_camera",
                           side_effect=lambda _ctrl, dx, dy, **_kw: events.append((dx, dy)) or True),
                     patch.object(fv_mod, "set_left_hold", side_effect=lambda _a, held, **_kw: events.append(held)),
                 ):
@@ -461,7 +461,7 @@ class TestAimMicroProbeAndCancelPull(unittest.TestCase):
             CastReticle("hit", 278, 590, 0.96, 0.96, 0, 120),
         ])
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", return_value=True) as move,
+            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True) as move,
             patch.object(fv_mod, "set_left_hold", return_value=True),
         ):
             result = cv_mod.aim_and_cast_reticle(
@@ -484,7 +484,7 @@ class TestAimMicroProbeAndCancelPull(unittest.TestCase):
         pre_aim = FishShadow(441, 198, 1543, 35.0, (418, 168, 46, 61), 298, source="ai_fish")
         solid_on_shifted = CastReticle("hit", 575, 286, 0.92, 0.75, 2, 181)
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", return_value=True) as move,
+            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True) as move,
             patch.object(fv_mod, "set_left_hold", return_value=True),
         ):
             result = cv_mod.aim_and_cast_reticle(
@@ -513,7 +513,7 @@ class TestAimMicroProbeAndCancelPull(unittest.TestCase):
             CastReticle("hit", 450, 205, 0.94, 0.92, 2, 160),
         ])
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", return_value=True) as move,
+            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True) as move,
             patch.object(fv_mod, "set_left_hold", return_value=True),
         ):
             result = cv_mod.aim_and_cast_reticle(
@@ -537,9 +537,9 @@ class TestAimMicroProbeAndCancelPull(unittest.TestCase):
         clock = [0.0]
         rets = iter([solid] * 4 + [CastReticle("red", 980, 580, 0.95, 0.72, 0, 110)])
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", return_value=True),
+            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
-            patch("gamepetagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("gameptagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
         ):
             result = cv_mod.aim_and_cast_reticle(
                 _make_stub_runtime(clock=clock),
@@ -570,9 +570,9 @@ class TestAimMicroProbeAndCancelPull(unittest.TestCase):
         clock = [0.0]
         seq_far = iter([*hex_misses, CastReticle("hit", 680, 420, 0.95, 0.95, 0, 120), CastReticle("red", 980, 620, 0.2, 0.7, 0, 400)])
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", return_value=True),
+            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
-            patch("gamepetagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("gameptagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
         ):
             res_far = cv_mod.aim_and_cast_reticle(
                 _make_stub_runtime(clock=clock),
@@ -589,9 +589,9 @@ class TestAimMicroProbeAndCancelPull(unittest.TestCase):
 
         seq_near = iter([*hex_misses, CastReticle("hit", 460, 320, 0.95, 0.95, 0, 120)])
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", return_value=True),
+            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
-            patch("gamepetagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("gameptagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
         ):
             res_near = cv_mod.aim_and_cast_reticle(
                 _make_stub_runtime(clock=clock),
@@ -610,9 +610,9 @@ class TestAimMicroProbeAndCancelPull(unittest.TestCase):
         gold_fish = FishShadow(400.0, 300.0, area_px=200, peak_contrast=35.0, box=(385, 290, 30, 20), dist_to_player=220.0, is_gold=True, source="ai_gold")
         seq_gold = iter([*hex_misses, CastReticle("hit", 440, 310, 0.95, 0.95, 0, 120), CastReticle("red", 980, 620, 0.2, 0.7, 0, 400)])
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", return_value=True),
+            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
-            patch("gamepetagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("gameptagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
         ):
             res_gold = cv_mod.aim_and_cast_reticle(
                 _make_stub_runtime(clock=clock),
@@ -1284,7 +1284,7 @@ class TestManualStopSummary(unittest.TestCase):
         with (
             patch.multiple(module, **stubs),
             casting_patch,
-            patch("gamepetagent.agent.navigation.controller.relative_camera", return_value=True),
+            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True),
         ):
             self.assertFalse(action.run(object(), argv))
         ledger = json.loads(fs_mod.stats_path().read_text(encoding="utf-8"))
@@ -1301,7 +1301,7 @@ class TestManualStopSummary(unittest.TestCase):
         runtime = Runtime.__new__(Runtime)
         runtime.context = SimpleNamespace(tasker=SimpleNamespace(stopping=True), run_task=run_task)
         out = io.StringIO()
-        with patch("gamepetagent.agent.daily.runtime.write_message", return_value=True), contextlib.redirect_stdout(out):
+        with patch("gameptagent.agent.daily.runtime.write_message", return_value=True), contextlib.redirect_stdout(out):
             runtime.log("普通日志")
             runtime.log("渔获汇总", after_stop=True)
         self.assertEqual(out.getvalue(), "渔获汇总\n")
@@ -1339,7 +1339,7 @@ class TestManualStopSummary(unittest.TestCase):
             return cv_mod.AimResult("hit_cast", self.frame, (640, 300))
 
         with tempfile.TemporaryDirectory() as cache_dir, patch.dict(
-            os.environ, {"GAMEPETAGENT_DATA_DIR": cache_dir}
+            os.environ, {"GAMEPTAGENT_DATA_DIR": cache_dir}
         ):
             root = Path(cache_dir) / "config" / "cast_aim_v2"
             root.mkdir(parents=True)
@@ -1359,7 +1359,7 @@ class TestManualStopSummary(unittest.TestCase):
                 encoding="utf-8",
             )
             with patch(
-                "gamepetagent.agent.cast_aim_entry.aim_and_cast_reticle_v2",
+                "gameptagent.agent.cast_aim_entry.aim_and_cast_reticle_v2",
                 side_effect=fake_v2,
             ):
                 self._run_until_stopped(
@@ -1412,17 +1412,17 @@ class TestManualStopSummary(unittest.TestCase):
         )
         with (
             tempfile.TemporaryDirectory() as cache_dir,
-            patch.dict(os.environ, {"GAMEPETAGENT_DATA_DIR": cache_dir}),
+            patch.dict(os.environ, {"GAMEPTAGENT_DATA_DIR": cache_dir}),
             patch.multiple(cf_mod, **stubs),
             patch.object(casting_mod, "detect_fish_shadows", stubs["detect_fish_shadows"]),
-            patch("gamepetagent.agent.navigation.controller.relative_camera", return_value=True),
+            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(
                 cast_aim_mapping,
                 "ensure_cast_aim_ready",
                 wraps=cast_aim_mapping.ensure_cast_aim_ready,
             ) as ensure_spy,
             patch(
-                "gamepetagent.agent.cast_aim_entry.aim_and_cast_reticle_v2",
+                "gameptagent.agent.cast_aim_entry.aim_and_cast_reticle_v2",
                 return_value=cv_mod.AimResult("stopped", None),
             ) as independent_aim,
         ):
@@ -1476,9 +1476,9 @@ class TestManualStopSummary(unittest.TestCase):
             return cv_mod.AimResult("hit_cast", self.frame, (640, 300))
 
         with tempfile.TemporaryDirectory() as cache_dir, patch.dict(
-            os.environ, {"GAMEPETAGENT_DATA_DIR": cache_dir}
+            os.environ, {"GAMEPTAGENT_DATA_DIR": cache_dir}
         ), patch(
-            "gamepetagent.agent.cast_aim_entry.aim_and_cast_reticle_v2",
+            "gameptagent.agent.cast_aim_entry.aim_and_cast_reticle_v2",
             side_effect=fake_v2,
         ):
             self._run_until_stopped(
@@ -1526,9 +1526,9 @@ class TestManualStopSummary(unittest.TestCase):
             return cv_mod.AimResult("hit_cast", self.frame, (640, 300))
 
         with tempfile.TemporaryDirectory() as cache_dir, patch.dict(
-            os.environ, {"GAMEPETAGENT_DATA_DIR": cache_dir}
+            os.environ, {"GAMEPTAGENT_DATA_DIR": cache_dir}
         ), patch(
-            "gamepetagent.agent.cast_aim_entry.aim_and_cast_reticle_v2",
+            "gameptagent.agent.cast_aim_entry.aim_and_cast_reticle_v2",
             side_effect=fake_v2,
         ):
             self._run_until_stopped(
@@ -1573,9 +1573,9 @@ class TestManualStopSummary(unittest.TestCase):
             return cv_mod.AimResult("hit_cast", self.frame, (640, 300))
 
         with tempfile.TemporaryDirectory() as cache_dir, patch.dict(
-            os.environ, {"GAMEPETAGENT_DATA_DIR": cache_dir}
+            os.environ, {"GAMEPTAGENT_DATA_DIR": cache_dir}
         ), patch(
-            "gamepetagent.agent.cast_aim_entry.aim_and_cast_reticle_v2",
+            "gameptagent.agent.cast_aim_entry.aim_and_cast_reticle_v2",
             side_effect=fake_v2,
         ):
             self._run_until_stopped(

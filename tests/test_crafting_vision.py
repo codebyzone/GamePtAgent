@@ -1,4 +1,4 @@
-"""Offline unit tests for resident crafting assist vision (`src/gamepetagent/agent/crafting_vision.py`)."""
+"""Offline unit tests for resident crafting assist vision (`src/gameptagent/agent/crafting_vision.py`)."""
 from __future__ import annotations
 
 import json
@@ -8,7 +8,7 @@ import unittest
 import cv2
 import numpy as np
 
-from gamepetagent.agent.crafting_vision import CraftingSkipController, CraftingVision
+from gameptagent.agent.crafting_vision import CraftingSkipController, CraftingVision
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -253,8 +253,8 @@ class TestCraftingUltrawideAnchors(unittest.TestCase):
     SCALE = 0.75  # 5120x2160
 
     def test_right_edge_confirm_arms_skip(self) -> None:
-        from gamepetagent.agent.game_view import hud_x
-        from gamepetagent.agent.vision import anisotropic_scale
+        from gameptagent.agent.game_view import hud_x
+        from gameptagent.agent.vision import anisotropic_scale
 
         vision = CraftingVision(horizontal_scale_fn=lambda: self.SCALE)
         confirm = cv2.imdecode(

@@ -26,8 +26,8 @@
       "traces_sample_rate": 0.25,
       "node_trace_sample_rate": 0.1,
       "failure_attachments_sample_rate": 0.5,
-      "failure_upload_endpoint": "https://diagnostics.maanikki.cn/gamepetagent-diagnostics/upload",
-      "coastal_sample_endpoint": "https://diagnostics.maanikki.cn/gamepetagent-diagnostics/coastal-samples/upload"
+      "failure_upload_endpoint": "https://diagnostics.maanikki.cn/gameptagent-diagnostics/upload",
+      "coastal_sample_endpoint": "https://diagnostics.maanikki.cn/gameptagent-diagnostics/coastal-samples/upload"
     }
   },
   "auto_update_ui": true,
@@ -122,7 +122,7 @@
     "child_args": [
       "-u",
       "-m",
-      "gamepetagent.agent"
+      "gameptagent.agent"
     ]
   },
   "group": [

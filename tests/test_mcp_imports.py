@@ -8,8 +8,8 @@ import sys
 
 import pytest
 
-from gamepetagent import mcp
-from gamepetagent.mcp import config_store, mutations, queries, server, shared
+from gameptagent import mcp
+from gameptagent.mcp import config_store, mutations, queries, server, shared
 
 
 SUBMODULES = ("shared", "config_store", "manual", "mutations", "queries", "server", "task_schema")
@@ -21,12 +21,12 @@ def test_submodule_does_not_import_package(module):
     # Walk function bodies too, since a cold import won't execute deferred imports.
     for node in ast.walk(ast.parse(path.read_bytes(), filename=str(path))):
         if isinstance(node, ast.Import):
-            reverse = any(alias.name == "gamepetagent.mcp" for alias in node.names)
+            reverse = any(alias.name == "gameptagent.mcp" for alias in node.names)
         elif isinstance(node, ast.ImportFrom):
             reverse = (
                 (node.level == 1 and node.module is None)
-                or node.module == "gamepetagent.mcp"
-                or (node.module == "gamepetagent" and any(alias.name == "mcp" for alias in node.names))
+                or node.module == "gameptagent.mcp"
+                or (node.module == "gameptagent" and any(alias.name == "mcp" for alias in node.names))
             )
         else:
             continue
@@ -43,10 +43,10 @@ def test_submodule_imports_without_package_exports(module, tmp_path):
         "import sys\n__path__.append(sys.argv[2])\n", encoding="utf-8",
     )
     script = (
-        "import sys, gamepetagent\n"
-        "gamepetagent.__path__.insert(0, sys.argv[1])\n"
-        f"import gamepetagent.mcp.{module}\n"
-        "assert not hasattr(gamepetagent.mcp, 'ToolError')\n"
+        "import sys, gameptagent\n"
+        "gameptagent.__path__.insert(0, sys.argv[1])\n"
+        f"import gameptagent.mcp.{module}\n"
+        "assert not hasattr(gameptagent.mcp, 'ToolError')\n"
     )
     subprocess.run(
         [sys.executable, "-I", "-c", script, str(tmp_path), mcp.__path__[0]],

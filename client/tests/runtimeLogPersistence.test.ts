@@ -20,7 +20,7 @@ vi.mock('dompurify', async (importOriginal) => {
   };
 });
 
-const storageKey = 'gamepetagent.runtime-logs.v1';
+const storageKey = 'gameptagent.runtime-logs.v1';
 const contents = new Map<string, string>();
 const localStorage = {
   getItem: (key: string) => contents.get(key) ?? null,

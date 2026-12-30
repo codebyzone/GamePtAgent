@@ -228,28 +228,28 @@ mod tests {
             "config-v2:default",
             "clawbot:v1:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
             "test-12345-1700000000000000000",
-            "gamepetagent/sub-key_1.0:prod",
+            "gameptagent/sub-key_1.0:prod",
             "mirrorchyan-cdk:My Project 2.0",
             "mirrorchyan-cdk:星布谷地",
         ];
 
         for account in valid_accounts {
-            let target = build_target_name("com.gamepetagent.gamepetagent", account)
+            let target = build_target_name("com.gameptagent.gameptagent", account)
                 .unwrap_or_else(|err| panic!("expected '{account}' to be valid, got: {err}"));
-            assert_eq!(target, format!("com.gamepetagent.gamepetagent/{account}"));
+            assert_eq!(target, format!("com.gameptagent.gameptagent/{account}"));
         }
 
         assert_eq!(
-            build_enumerate_filter("com.gamepetagent.gamepetagent").as_deref(),
-            Ok("com.gamepetagent.gamepetagent/*")
+            build_enumerate_filter("com.gameptagent.gameptagent").as_deref(),
+            Ok("com.gameptagent.gameptagent/*")
         );
         assert_eq!(
-            build_enumerate_filter("com.gamepetagent.gamepetagent.test").as_deref(),
-            Ok("com.gamepetagent.gamepetagent.test/*")
+            build_enumerate_filter("com.gameptagent.gameptagent.test").as_deref(),
+            Ok("com.gameptagent.gameptagent.test/*")
         );
 
         // 恰好达到上限的组合目标名应放行
-        let service = "com.gamepetagent.gamepetagent";
+        let service = "com.gameptagent.gameptagent";
         let max_account = "a".repeat(MAX_TARGET_NAME_UTF16_LEN - service.len() - 1);
         assert!(build_target_name(service, &max_account).is_ok());
     }
@@ -275,7 +275,7 @@ mod tests {
                 "account {account:?} must be rejected"
             );
             assert!(
-                build_target_name("com.gamepetagent.gamepetagent", account).is_err(),
+                build_target_name("com.gameptagent.gameptagent", account).is_err(),
                 "target with account {account:?} must be rejected"
             );
         }
@@ -283,14 +283,14 @@ mod tests {
         let invalid_services = [
             "",
             "   ",
-            " com.gamepetagent.gamepetagent",
-            "com.gamepetagent.gamepetagent ",
-            "com.gamepetagent.*",
-            "com.gamepetagent.?",
-            "com.gamepetagent/sub",
-            r"com.gamepetagent\sub",
-            "com.gamepetagent\0gamepetagent",
-            "com.gamepetagent\ngamepetagent",
+            " com.gameptagent.gameptagent",
+            "com.gameptagent.gameptagent ",
+            "com.gameptagent.*",
+            "com.gameptagent.?",
+            "com.gameptagent/sub",
+            r"com.gameptagent\sub",
+            "com.gameptagent\0gameptagent",
+            "com.gameptagent\ngameptagent",
         ];
         for service in invalid_services {
             assert!(
@@ -314,7 +314,7 @@ mod tests {
         assert!(validate_account(&overlong_account).is_err());
 
         // 单项未超限但拼装后超过目标名总上限时应拒绝
-        let service = "com.gamepetagent.gamepetagent";
+        let service = "com.gameptagent.gameptagent";
         let combined_overflow = "a".repeat(MAX_TARGET_NAME_UTF16_LEN - service.len());
         assert!(validate_account(&combined_overflow).is_ok());
         assert!(build_target_name(service, &combined_overflow).is_err());

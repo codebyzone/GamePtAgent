@@ -16,9 +16,9 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from gamepetagent.agent.game_view import GameViewport
-from gamepetagent.agent.next.l1.native_input import native_input
-from gamepetagent.agent.next.l2.cooking_cards import (
+from gameptagent.agent.game_view import GameViewport
+from gameptagent.agent.next.l1.native_input import native_input
+from gameptagent.agent.next.l2.cooking_cards import (
     card_selected,
     catalog_cards,
     catalog_moved,
@@ -28,7 +28,7 @@ from gamepetagent.agent.next.l2.cooking_cards import (
     locked_rows,
     recipe_key,
 )
-from gamepetagent.agent.next.l2.cooking_ingredients import (
+from gameptagent.agent.next.l2.cooking_ingredients import (
     INVENTORY_TABS,
     SWATCHES,
     IngredientAtlas,
@@ -38,7 +38,7 @@ from gamepetagent.agent.next.l2.cooking_ingredients import (
     stack_count,
     stack_stars,
 )
-from gamepetagent.agent.next.l2.cooking_resources import ingredient_pictures
+from gameptagent.agent.next.l2.cooking_resources import ingredient_pictures
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "resource" / "data"
@@ -340,9 +340,9 @@ class NativeInputTest(unittest.TestCase):
             runtime.sent.append(("wheel", data))
             return True
 
-        with patch("gamepetagent.agent.daily.runtime.Runtime", FakeRuntime), \
-                patch("gamepetagent.agent.next.l1.native_input.sys.platform", platform), \
-                patch("gamepetagent.agent.navigation.controller.send_mouse", wheel, create=True):
+        with patch("gameptagent.agent.daily.runtime.Runtime", FakeRuntime), \
+                patch("gameptagent.agent.next.l1.native_input.sys.platform", platform), \
+                patch("gameptagent.agent.navigation.controller.send_mouse", wheel, create=True):
             return native_input(runtime, *args, **kwargs)
 
     def test_click_and_wheel_are_sent_where_the_cursor_was_put(self):

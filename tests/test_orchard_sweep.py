@@ -7,12 +7,12 @@ from unittest.mock import MagicMock
 import numpy as np
 import pytest
 
-import gamepetagent.agent.account_state as acct
-from gamepetagent.agent.action import tree_chopping_orchard as action
-from gamepetagent.agent.orchard import OrchardError, Point, Tree
-from gamepetagent.agent.orchard.map import OX, OY, RouteBlocked, Selection, cell, terrain
-from gamepetagent.agent.orchard.navigation import Route
-from gamepetagent.agent.task_control import FocusLost, TaskStopped
+import gameptagent.agent.account_state as acct
+from gameptagent.agent.action import tree_chopping_orchard as action
+from gameptagent.agent.orchard import OrchardError, Point, Tree
+from gameptagent.agent.orchard.map import OX, OY, RouteBlocked, Selection, cell, terrain
+from gameptagent.agent.orchard.navigation import Route
+from gameptagent.agent.task_control import FocusLost, TaskStopped
 from tests.test_orchard import config, fake_controller
 from tests.test_orchard_map import scene
 

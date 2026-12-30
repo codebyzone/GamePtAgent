@@ -14,7 +14,7 @@ Follow these steps to extract the portable package, verify display and permissio
 
 ## Download & Extraction
 
-1. Open [GitHub Releases](https://github.com/architect9331/GamePtAgent/releases) (or [MirrorChyan](https://mirrorchyan.com/zh/projects?rid=GamePtAgent&source=gamepetagent_readme) if you use a MirrorChyan CDK) and download the **Windows x64 full package**: `GamePtAgent-v*-win-x86_64.zip`.
+1. Open [GitHub Releases](https://github.com/architect9331/GamePtAgent/releases) (or [MirrorChyan](https://mirrorchyan.com/zh/projects?rid=GamePtAgent&source=gameptagent_readme) if you use a MirrorChyan CDK) and download the **Windows x64 full package**: `GamePtAgent-v*-win-x86_64.zip`.
 2. Extract the entire archive into a dedicated folder with normal user write permissions, such as `D:\Apps\GamePtAgent\`.
 
 > [!WARNING]

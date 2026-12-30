@@ -10,7 +10,7 @@ vi.mock('@/components/handbook/HandbookItemIcon', () => ({ HandbookItemIcon: () 
 import { NeighborWorkbenchModal } from '@/components/NeighborWorkbenchModal';
 import { LivingPeekCard } from '@/components/living/LivingPeekCard';
 
-const OWNED = 'gamepetagent-furniture-owned-v1';
+const OWNED = 'gameptagent-furniture-owned-v1';
 let dom: ReturnType<typeof makeWorkbenchDom>;
 let root: Root;
 let store: Map<string, string>;

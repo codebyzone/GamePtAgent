@@ -36,7 +36,7 @@ const testInterface: ProjectInterface = {
   resource: [{ name: 'default', path: ['./resource'] }],
   agent: {
     child_exec: './python/python.exe',
-    child_args: ['-u', '-m', 'gamepetagent.agent'],
+    child_args: ['-u', '-m', 'gameptagent.agent'],
   },
   task: [
     {
@@ -125,7 +125,7 @@ describe('startGameTask helpers & legacy migration', () => {
     );
     expect(cmd.program).toBe('./python/python.exe');
     expect(cmd.timeout).toBe(240);
-    expect(cmd.args.slice(0, 2)).toEqual(['-m', 'gamepetagent.agent.start_game']);
+    expect(cmd.args.slice(0, 2)).toEqual(['-m', 'gameptagent.agent.start_game']);
     expect(JSON.parse(cmd.args[2])).toEqual({
       StartGameProgram: { path: 'D:/Game/launcher.exe' },
       StartGameTimeout: { seconds: '240' },

@@ -9,11 +9,11 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from gamepetagent.agent import rhythm_charts as rc
-from gamepetagent.agent import rhythm_report as rr
-from gamepetagent.agent import telemetry
-from gamepetagent.agent.daily import exploration as exp_mod
-from gamepetagent.agent.rhythm_chart_tracker import PlanNote, Rejection, RoundPlan
+from gameptagent.agent import rhythm_charts as rc
+from gameptagent.agent import rhythm_report as rr
+from gameptagent.agent import telemetry
+from gameptagent.agent.daily import exploration as exp_mod
+from gameptagent.agent.rhythm_chart_tracker import PlanNote, Rejection, RoundPlan
 from tests.test_resident_auto_jump import START, _flat_frame, _make_exp, _run_case
 
 _LIBRARY = rc.load_library()
@@ -306,8 +306,8 @@ class TestResidentRhythmEvents(unittest.TestCase):
             return emit_ok
 
         with (
-            patch("gamepetagent.agent.rhythm_vision.RhythmVision", _BannerVision),
-            patch("gamepetagent.agent.rhythm_vision.run_rhythm_session", side_effect=fake_session),
+            patch("gameptagent.agent.rhythm_vision.RhythmVision", _BannerVision),
+            patch("gameptagent.agent.rhythm_vision.run_rhythm_session", side_effect=fake_session),
             patch.object(telemetry, "emit_event", side_effect=fake_emit),
             patch.object(telemetry, "get_perf_summary", return_value={"capture_ms_p50": 9.0, "capture_ms_p95": 15.0}),
             # A session every ~0.3 s instead of every 2 s.

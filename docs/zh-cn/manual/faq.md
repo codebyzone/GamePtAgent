@@ -66,7 +66,7 @@ GamePtAgent 已原生支持 Windows HDR 实时色调映射，**大多数情况�
 
 ## 解压或运行时被杀毒软件、Windows Defender 报毒拦截
 
-GamePtAgent 是完全公开源码与 GitHub Actions 构建流程的开源软件。由于独立开源项目未购买高价商业 EV 代码签名证书，且运行包内包含自动化所需的窗口截图与键鼠模拟调用，容易触发部分安全软件的启发式误报。请务必从官方 [GitHub Releases](https://github.com/architect9331/GamePtAgent/releases) 或 [Mirror酱](https://mirrorchyan.com/zh/projects?rid=GamePtAgent&source=gamepetagent_readme) 下载，确认压缩包完整后将 GamePtAgent 解压文件夹添加进安全软件的信任/排除白名单。
+GamePtAgent 是完全公开源码与 GitHub Actions 构建流程的开源软件。由于独立开源项目未购买高价商业 EV 代码签名证书，且运行包内包含自动化所需的窗口截图与键鼠模拟调用，容易触发部分安全软件的启发式误报。请务必从官方 [GitHub Releases](https://github.com/architect9331/GamePtAgent/releases) 或 [Mirror酱](https://mirrorchyan.com/zh/projects?rid=GamePtAgent&source=gameptagent_readme) 下载，确认压缩包完整后将 GamePtAgent 解压文件夹添加进安全软件的信任/排除白名单。
 
 ## Linux（GNOME Wayland）常见问题
 
@@ -79,7 +79,7 @@ GamePtAgent 是完全公开源码与 GitHub Actions 构建流程的开源软件�
   ls -la /run/user/$(id -u)/gamescope*
   pw-cli list-objects Node | grep -i gamescope
   ```
-- **开始任务报 Python 解释器或依赖错误**：确认仓库根目录已执行 `uv sync`（或将 `GAMEPETAGENT_PYTHON` 指向包含 `maafw` / `numpy` / `opencv-python` / `scipy` 的 Python 3.12 解释器），并在 `client/` 下通过 `pnpm run dev:app` 启动开发模式。构建与依赖说明见[本地构建与打包](../develop/build.md#linux-开发与运行实验性)。
+- **开始任务报 Python 解释器或依赖错误**：确认仓库根目录已执行 `uv sync`（或将 `GAMEPTAGENT_PYTHON` 指向包含 `maafw` / `numpy` / `opencv-python` / `scipy` 的 Python 3.12 解释器），并在 `client/` 下通过 `pnpm run dev:app` 启动开发模式。构建与依赖说明见[本地构建与打包](../develop/build.md#linux-开发与运行实验性)。
 - **任务列表里看不到「启动游戏」或「关闭游戏」**：这两个任务依赖 Windows 启动器与 Win32 进程接口，Linux 下按设计隐藏，请通过社区启动器手动启动与退出游戏。
 
 ## 遇到新 Bug 或识别异常如何反馈最有效
@@ -112,9 +112,9 @@ GamePtAgent 是完全公开源码与 GitHub Actions 构建流程的开源软件�
 - **Windows 安装版卸载**：通过「应用和功能」或安装目录下的 `Uninstall.exe` 卸载时，默认保留 `config/`、`cache/`、`logs/`、`debug/`、`debug_exports/` 与系统凭据；但所有交互式卸载（无论选择保留还是删除数据）都会自动清理指向当前安装目录的开机自启计划任务（`MXU` / `MXU-<project>`，必要时弹出 UAC 确认）以及旧版 `HKCU\...\Run` 启动项。静默参数 `/S` 同样保留用户数据与系统凭据且绝不触发 UAC，仍会清理归属当前目录的旧版 `HKCU\...\Run` 启动项，但在非管理员权限下会跳过自启动计划任务清理（如需一并清理，请改用交互式卸载、在管理员终端中运行 `/S` 或按下方手动步骤执行）。
 - **选择「删除数据」的影响**：在交互卸载中选择「是」删除数据时，除移除上述运行期目录外，若当前卸载的是系统已注册的主安装目录，还会自动清理当前 Windows 账户下该项目对应的系统凭据（`mirrorchyan-cdk`、`github-pat` 以及配置加密主密钥 `config-v2`）。
 - **多个 Windows 账户共用同一安装目录**：配置文件可以共用，但外部通知、启动参数与密码类选项等敏感字段由各 Windows 账户的系统凭据分别加密，其他账户无法解密。此时客户端会以兼容模式正常启动：普通任务和设置仍可修改并保存，锁定密文会按原样保留；如需在当前账户重新配置这些敏感项，请先删除锁定项，或在「设置 → 消息通知」中点击「重置已锁定的加密配置」（重置前会自动备份原配置）。
-- **与便携版共存时的保护**：系统凭据库（服务名 `com.gamepetagent.gamepetagent`）在同一 Windows 账户下按项目名共享。如果你同时保留了便携版，卸载安装版时请选择「否」保留数据，避免清除共享配置加密主密钥导致便携版无法解密已有配置；反之，直接卸载未注册为主安装的次目录/便携目录时，卸载器会自动跳过凭据清理。
-- **取消 UAC 弹窗或主程序已缺失时的手动清理**：如果卸载时取消了清理高权限开机自启计划任务的 UAC 确认，可在管理员终端执行 `schtasks /delete /tn "MXU-GamePtAgent" /f`（及旧版 `schtasks /delete /tn "MXU" /f`）；如需清理遗留凭据，可打开 Windows「凭据管理器 → Windows 凭据」删除 `com.gamepetagent.gamepetagent/*` 条目，或运行 `GamePtAgent.exe --clear-credentials --project <项目名>`（不带 `--project` 时会删除 `com.gamepetagent.gamepetagent` 下**所有项目**的凭据，请仅在确认不再使用其他项目时使用）。
-- **macOS / Linux 手动清理**：请先在应用设置中关闭开机自启（或移除对应 LaunchAgent / autostart `.desktop` 文件），再从系统钥匙串（macOS 钥匙串访问 / Linux Secret Service）中删除服务名为 `com.gamepetagent.gamepetagent` 的条目，或执行 `./GamePtAgent --clear-credentials --project <项目名>` 一键清理（不带 `--project` 同样会清理该服务下的所有项目凭据，请仅在确认不再使用其他项目时使用）。
+- **与便携版共存时的保护**：系统凭据库（服务名 `com.gameptagent.gameptagent`）在同一 Windows 账户下按项目名共享。如果你同时保留了便携版，卸载安装版时请选择「否」保留数据，避免清除共享配置加密主密钥导致便携版无法解密已有配置；反之，直接卸载未注册为主安装的次目录/便携目录时，卸载器会自动跳过凭据清理。
+- **取消 UAC 弹窗或主程序已缺失时的手动清理**：如果卸载时取消了清理高权限开机自启计划任务的 UAC 确认，可在管理员终端执行 `schtasks /delete /tn "MXU-GamePtAgent" /f`（及旧版 `schtasks /delete /tn "MXU" /f`）；如需清理遗留凭据，可打开 Windows「凭据管理器 → Windows 凭据」删除 `com.gameptagent.gameptagent/*` 条目，或运行 `GamePtAgent.exe --clear-credentials --project <项目名>`（不带 `--project` 时会删除 `com.gameptagent.gameptagent` 下**所有项目**的凭据，请仅在确认不再使用其他项目时使用）。
+- **macOS / Linux 手动清理**：请先在应用设置中关闭开机自启（或移除对应 LaunchAgent / autostart `.desktop` 文件），再从系统钥匙串（macOS 钥匙串访问 / Linux Secret Service）中删除服务名为 `com.gameptagent.gameptagent` 的条目，或执行 `./GamePtAgent --clear-credentials --project <项目名>` 一键清理（不带 `--project` 同样会清理该服务下的所有项目凭据，请仅在确认不再使用其他项目时使用）。
 
 ## 为什么测试成功却没收到任务报告
 

@@ -33,8 +33,8 @@ struct GamePtAgentSCStream {
 }
 
 extern "C" {
-    fn gamepetagent_scstream_create(window_id: u32, target_short_side: i32) -> *mut GamePtAgentSCStream;
-    fn gamepetagent_scstream_copy_latest(
+    fn gameptagent_scstream_create(window_id: u32, target_short_side: i32) -> *mut GamePtAgentSCStream;
+    fn gameptagent_scstream_copy_latest(
         stream: *mut GamePtAgentSCStream,
         dst: *mut u8,
         dst_cap: usize,
@@ -43,7 +43,7 @@ extern "C" {
         out_needed: *mut usize,
         timeout_ms: i32,
     ) -> i32;
-    fn gamepetagent_scstream_destroy(stream: *mut GamePtAgentSCStream);
+    fn gameptagent_scstream_destroy(stream: *mut GamePtAgentSCStream);
 }
 
 struct ScStreamCapturer {
@@ -55,7 +55,7 @@ unsafe impl Send for ScStreamCapturer {}
 
 impl ScStreamCapturer {
     fn new(window_id: u32, short_side: i32) -> Option<Self> {
-        let ptr = unsafe { gamepetagent_scstream_create(window_id, short_side) };
+        let ptr = unsafe { gameptagent_scstream_create(window_id, short_side) };
         NonNull::new(ptr).map(|raw| Self { raw, short_side })
     }
 
@@ -64,7 +64,7 @@ impl ScStreamCapturer {
         let mut h: i32 = 0;
         let mut needed: usize = 0;
         let rc = unsafe {
-            gamepetagent_scstream_copy_latest(
+            gameptagent_scstream_copy_latest(
                 self.raw.as_ptr(),
                 if bgr_buf.is_empty() {
                     std::ptr::null_mut()
@@ -85,7 +85,7 @@ impl ScStreamCapturer {
         if rc == 2 && needed > 0 {
             bgr_buf.resize(needed, 0);
             let rc2 = unsafe {
-                gamepetagent_scstream_copy_latest(
+                gameptagent_scstream_copy_latest(
                     self.raw.as_ptr(),
                     bgr_buf.as_mut_ptr(),
                     bgr_buf.len(),
@@ -108,7 +108,7 @@ impl ScStreamCapturer {
 impl Drop for ScStreamCapturer {
     fn drop(&mut self) {
         unsafe {
-            gamepetagent_scstream_destroy(self.raw.as_ptr());
+            gameptagent_scstream_destroy(self.raw.as_ptr());
         }
     }
 }

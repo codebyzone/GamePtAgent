@@ -322,13 +322,13 @@ export function OnboardingOverlay() {
         stagePadding: 6,
         stageRadius: 10,
         allowClose: false,
-        popoverClass: 'gamepetagent-onboarding-popover',
+        popoverClass: 'gameptagent-onboarding-popover',
         onPopoverRender: (popover) => {
           const footer = popover.footerButtons;
-          if (!footer || footer.querySelector('.gamepetagent-onboarding-skip')) return;
+          if (!footer || footer.querySelector('.gameptagent-onboarding-skip')) return;
           const btn = document.createElement('button');
           // className 不能包含 "driver-popover"，否则会被 driver.js 的事件嗅探吞掉点击
-          btn.className = 'gamepetagent-onboarding-skip';
+          btn.className = 'gameptagent-onboarding-skip';
           btn.type = 'button';
           btn.textContent = t('onboarding.skip', '跳过引导');
           btn.addEventListener('click', () => {

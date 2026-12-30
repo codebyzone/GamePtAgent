@@ -1,4 +1,4 @@
-use gamepetagent_notification::desktop::{self, Capability, Desktop, Outcome};
+use gameptagent_notification::desktop::{self, Capability, Desktop, Outcome};
 use windows::{
     core::HSTRING,
     Data::Xml::Dom::XmlDocument,
@@ -7,8 +7,8 @@ use windows::{
 };
 use winreg::{enums::HKEY_CURRENT_USER, RegKey};
 
-const ID: &str = "org.gamepetagent.desktop";
-const APP: &str = r"Software\Classes\AppUserModelId\org.gamepetagent.desktop";
+const ID: &str = "org.gameptagent.desktop";
+const APP: &str = r"Software\Classes\AppUserModelId\org.gameptagent.desktop";
 // A portable copy must not carry consent to another Windows account or directory.
 const PREFERENCES: &str = r"Software\GamePtAgent\DesktopNotifications";
 struct Windows(String);
@@ -19,7 +19,7 @@ fn scope(root: &std::path::Path) -> String {
 }
 
 pub fn install() {
-    if let Ok(root) = gamepetagent_storage::get_app_data_dir() {
+    if let Ok(root) = gameptagent_storage::get_app_data_dir() {
         let key = scope(&root);
         let enabled = RegKey::predef(HKEY_CURRENT_USER)
             .open_subkey(PREFERENCES)

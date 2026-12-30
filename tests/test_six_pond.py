@@ -10,15 +10,15 @@ import cv2
 import numpy as np
 import pytest
 
-from gamepetagent.agent.action import pond_calibration as calibration
-from gamepetagent.agent.action import pond_six as six
-from gamepetagent.agent.action.pond_route import Lost
-from gamepetagent.agent.diagnostics import diagnostic_image
-from gamepetagent.agent.stamina import (
+from gameptagent.agent.action import pond_calibration as calibration
+from gameptagent.agent.action import pond_six as six
+from gameptagent.agent.action.pond_route import Lost
+from gameptagent.agent.diagnostics import diagnostic_image
+from gameptagent.agent.stamina import (
     FoodBagBackoff, FoodVision, StaminaReady, StaminaService, StaminaStopped, ToolIdlePolicy,
 )
-from gamepetagent.agent.stamina import portable
-from gamepetagent.agent.task_control import TaskStopped
+from gameptagent.agent.stamina import portable
+from gameptagent.agent.task_control import TaskStopped
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,7 +38,7 @@ def test_six_tasks_are_opt_in_and_translated():
         assert task["controller"] == ["petit_windows"]
         assert not task["default_check"]
         assert set(task["option"]) <= ui["option"].keys()
-        assert nodes[task["entry"]]["custom_action"] == "gamepetagent.pond_route"
+        assert nodes[task["entry"]]["custom_action"] == "gameptagent.pond_route"
     for lang in ("zh_cn", "en_us"):
         strings = json.loads((ROOT / f"resource/i18n/{lang}.json").read_bytes())
         assert all(strings[k] for k in re.findall(r'"\$([\w.]+)"', raw))
@@ -175,9 +175,9 @@ def portable_fixture(monkeypatch):
     status = NS(hud_visible=True, food_configured=True, hunger_zero=False)
     vision._inspect_with_key.return_value = (status, (200, 200))
     service = StaminaService(rt, vision)
-    monkeypatch.setattr("gamepetagent.agent.stamina.service.read_digit", lambda *args: 6)
+    monkeypatch.setattr("gameptagent.agent.stamina.service.read_digit", lambda *args: 6)
     monkeypatch.setattr(
-        "gamepetagent.agent.stamina.service.task_time",
+        "gameptagent.agent.stamina.service.task_time",
         NS(monotonic=iter(i / 10 for i in range(1, 100)).__next__),
     )
     return service, status
@@ -274,7 +274,7 @@ def test_travel_food_requires_distinct_frames_and_shared_recovery(monkeypatch):
         assert metrics is service.metrics and idle is policy and callable(pending)
         return True, 1, image, ""
 
-    monkeypatch.setattr("gamepetagent.agent.stamina.service.recover_stamina", recover)
+    monkeypatch.setattr("gameptagent.agent.stamina.service.recover_stamina", recover)
     assert service.try_portable_food(frame, policy=policy, allow_eat=False) is None
     assert service.try_portable_food(frame, policy=policy) is None
     release.assert_not_called()
@@ -545,8 +545,8 @@ def recovery_fixture(tmp_path):
     "status", ["stop", "network_failed", "network_disconnected", "overlay_blocked"]
 )
 def test_engine_stop_never_restarts_navigation(status, tmp_path, monkeypatch):
-    from gamepetagent.agent.action.pond_fishing import PondFishing
-    from gamepetagent.agent.action.pond_route import PondAborted
+    from gameptagent.agent.action.pond_fishing import PondFishing
+    from gameptagent.agent.action.pond_route import PondAborted
 
     s, recovery = recovery_fixture(tmp_path)
 
@@ -580,7 +580,7 @@ def test_unexpected_errors_release_controls_without_retry(error, tmp_path):
 
 
 def test_position_retries_bounded_until_progress(tmp_path):
-    from gamepetagent.agent.action.pond_route import PondAborted
+    from gameptagent.agent.action.pond_route import PondAborted
 
     s, recovery = recovery_fixture(tmp_path)
 
@@ -611,7 +611,7 @@ def test_position_retries_bounded_until_progress(tmp_path):
 def test_pond_session_outcome_preserves_cancellation_and_failure(
     tmp_path, error, expected
 ):
-    from gamepetagent.agent.action.pond_fishing import PondFishing
+    from gameptagent.agent.action.pond_fishing import PondFishing
 
     s, _ = recovery_fixture(tmp_path)
     if error is None:

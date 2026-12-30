@@ -1,4 +1,4 @@
-"""Unit tests for automatic Flying/Drifting Meteor opening (`gamepetagent.open_meteors`)."""
+"""Unit tests for automatic Flying/Drifting Meteor opening (`gameptagent.open_meteors`)."""
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -11,8 +11,8 @@ import cv2
 import numpy as np
 import pytest
 
-from gamepetagent.agent.action import open_meteors
-from gamepetagent.agent.action.open_meteors import (
+from gameptagent.agent.action import open_meteors
+from gameptagent.agent.action.open_meteors import (
     BAG_CLOSE_X_PT,
     BAG_CONSUMABLES_TAB_PT,
     BAG_FOOTER_ROI,
@@ -33,10 +33,10 @@ from gamepetagent.agent.action.open_meteors import (
     detect_meteors,
     run_open_meteors,
 )
-from gamepetagent.agent.claim_assist import load_resource_bgr
-from gamepetagent.agent.game_view import GameViewport, REFERENCE_VIEWPORT, hud_x, panel_x
-from gamepetagent.agent.vision import anisotropic_scale
-from gamepetagent.agent.zh_text import zh_text_matches
+from gameptagent.agent.claim_assist import load_resource_bgr
+from gameptagent.agent.game_view import GameViewport, REFERENCE_VIEWPORT, hud_x, panel_x
+from gameptagent.agent.vision import anisotropic_scale
+from gameptagent.agent.zh_text import zh_text_matches
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -571,7 +571,7 @@ def test_zh_tw_ocr_open_retry_and_backpack_full_graceful_stop() -> None:
 def test_routine_pipeline_and_agent_registration_consistency() -> None:
     routine = json.loads((ROOT / "tasks" / "Routine.json").read_text(encoding="utf-8"))
     common = json.loads((ROOT / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8"))
-    main_src = (ROOT / "src" / "gamepetagent" / "agent" / "main.py").read_text(encoding="utf-8")
+    main_src = (ROOT / "src" / "gameptagent" / "agent" / "main.py").read_text(encoding="utf-8")
 
     task = next(item for item in routine["task"] if item["name"] == "open_meteors")
     assert task["entry"] == "GamePtAgent_OpenMeteors"
@@ -581,7 +581,7 @@ def test_routine_pipeline_and_agent_registration_consistency() -> None:
 
     node = common["GamePtAgent_OpenMeteors"]
     assert node["action"] == "Custom"
-    assert node["custom_action"] == "gamepetagent.open_meteors"
+    assert node["custom_action"] == "gameptagent.open_meteors"
     assert node["custom_action_param"] == {"meteor_types": "all", "max_open": 0}
     assert node["timeout"] >= 300000
 
@@ -591,7 +591,7 @@ def test_routine_pipeline_and_agent_registration_consistency() -> None:
         for case in cases:
             assert "GamePtAgent_OpenMeteors" in case["pipeline_override"]
 
-    assert "import gamepetagent.agent.action.open_meteors" in main_src
+    assert "import gameptagent.agent.action.open_meteors" in main_src
     assert isinstance(OpenMeteorsAction(), OpenMeteorsAction)
 
 

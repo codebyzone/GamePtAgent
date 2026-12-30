@@ -10,11 +10,11 @@ from unittest.mock import patch
 
 import numpy as np
 
-from gamepetagent.agent import fishing_stats as fs
-from gamepetagent.agent.action import glenn_sell as gs_action
-from gamepetagent.agent.daily.clock import server_day_key
-from gamepetagent.agent.game_view import DisplayProfile, GameViewport
-from gamepetagent.agent.glenn_sell_plan import (
+from gameptagent.agent import fishing_stats as fs
+from gameptagent.agent.action import glenn_sell as gs_action
+from gameptagent.agent.daily.clock import server_day_key
+from gameptagent.agent.game_view import DisplayProfile, GameViewport
+from gameptagent.agent.glenn_sell_plan import (
     GlennSellConfig,
     GlennSellPlanner,
     QuotaMode,
@@ -22,7 +22,7 @@ from gamepetagent.agent.glenn_sell_plan import (
     SlotObservation,
     reconcile_stock_count,
 )
-from gamepetagent.agent.glenn_sell_vision import DetailBubbleInfo, FORBIDDEN_SELL_BUTTON_ROI, GridSlot
+from gameptagent.agent.glenn_sell_vision import DetailBubbleInfo, FORBIDDEN_SELL_BUTTON_ROI, GridSlot
 
 
 class TodayFishingRecordTests(unittest.TestCase):
@@ -547,7 +547,7 @@ class GlennSellActionSafetyTests(unittest.TestCase):
         self.assertEqual(rt4.calls, ["scroll_in_place", "sleep:0.45", "scroll", "swipe"])
 
     def test_post_row_signature_dedup_covers_selected_state_change(self) -> None:
-        from gamepetagent.agent.glenn_sell_vision import GridSlot
+        from gameptagent.agent.glenn_sell_vision import GridSlot
 
         def _make_slot(col: int, cx: int, cy: int) -> GridSlot:
             return GridSlot(
@@ -582,7 +582,7 @@ class GlennSellActionSafetyTests(unittest.TestCase):
 
     def test_adjust_quantity_jumps_slider_min_then_fine_tunes_or_falls_back(self) -> None:
         from unittest.mock import patch
-        from gamepetagent.agent.glenn_sell_vision import BUBBLE_SLIDER_MIN_XY, GridSlot, SLIDER_MINUS_XY, SLIDER_PLUS_XY
+        from gameptagent.agent.glenn_sell_vision import BUBBLE_SLIDER_MIN_XY, GridSlot, SLIDER_MINUS_XY, SLIDER_PLUS_XY
 
         slot = GridSlot(
             row=0,
@@ -656,7 +656,7 @@ class GlennSellActionSafetyTests(unittest.TestCase):
 
     def test_non_aquatic_tail_stop_ignores_top_insects_and_stops_after_12_tail_insects(self) -> None:
         from unittest.mock import patch
-        from gamepetagent.agent.glenn_sell_vision import GridSlot
+        from gameptagent.agent.glenn_sell_vision import GridSlot
 
         def _make_slots(count: int) -> list[GridSlot]:
             out: list[GridSlot] = []

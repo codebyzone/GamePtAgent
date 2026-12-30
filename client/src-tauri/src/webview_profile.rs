@@ -40,7 +40,7 @@ fn select_in(
         .filter(|path| path.is_absolute())
         .ok_or_else(|| format!("{}: LOCALAPPDATA is unavailable", portable.display()))?;
     // 并行运行的安装实例需要独立的数据目录，避免争用同一份浏览器配置。
-    let key = gamepetagent_core::single_instance::directory_key(&resolved);
+    let key = gameptagent_core::single_instance::directory_key(&resolved);
     let fallback = local_app_data
         .join("GamePtAgent")
         .join("WebView2")
@@ -87,7 +87,7 @@ fn probe(path: &Path) -> std::io::Result<()> {
 pub(super) fn report_startup_error(detail: &str) {
     log::error!("WebView2 startup failed: {detail}");
     eprintln!("WebView2 startup failed: {detail}");
-    if !gamepetagent_core::is_autostart() {
+    if !gameptagent_core::is_autostart() {
         let message = format!(
             "无法启动 WebView2。请确认数据目录可写，关闭 GamePtAgent 后重试。\n\nWebView2 could not start. Check that its data directory is writable, then restart GamePtAgent.\n\n{detail}"
         );

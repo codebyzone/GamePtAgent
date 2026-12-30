@@ -12,8 +12,8 @@ from unittest.mock import Mock, call, patch
 import cv2
 import numpy as np
 
-from gamepetagent.agent.action.cooking import _slot_block_message, run_auto_cook_loop
-from gamepetagent.agent.cooking_vision import (
+from gameptagent.agent.action.cooking import _slot_block_message, run_auto_cook_loop
+from gameptagent.agent.cooking_vision import (
     SLOT_SWATCH_BLUE_BGR,
     SLOT_SWATCH_GOLD_BGR,
     SLOT_SWATCH_NORMAL_BGR,
@@ -174,7 +174,7 @@ class TestCookingVision(unittest.TestCase):
         self.assertIsNotNone(self.vision.detect_reward(reward))
         rt = _FakeAutoCookRuntime([menu, menu, menu, self._make_skip_screen(), reward, blocked, blocked])
         tick = iter(i / 2 for i in range(100))
-        with patch("gamepetagent.agent.action.cooking.task_time.monotonic", side_effect=lambda: next(tick)):
+        with patch("gameptagent.agent.action.cooking.task_time.monotonic", side_effect=lambda: next(tick)):
             result = run_auto_cook_loop(rt, self.vision, max_rounds=2)
         self.assertEqual((result.rounds, result.stop_reason), (1, "purple_slot"))
         self.assertEqual(rt.clicks, [(1154, 668), (590, 660)])
@@ -192,8 +192,8 @@ class TestCookingVision(unittest.TestCase):
         self.assertIsNone(self.vision.detect_cook_button(frame))
 
     def test_ultrawide_english_reward_with_obscured_title(self) -> None:
-        from gamepetagent.agent.game_view import panel_x
-        from gamepetagent.agent.vision import anisotropic_scale
+        from gameptagent.agent.game_view import panel_x
+        from gameptagent.agent.vision import anisotropic_scale
 
         scale = 0.75
         vision = CookingVision(horizontal_scale_fn=lambda: scale)
@@ -534,8 +534,8 @@ class TestCookingVision(unittest.TestCase):
 
         # 21:9: the modal stays inside the centred 16:9 band, so both buttons and the
         # inferred confirm offset must follow the same horizontal squeeze.
-        from gamepetagent.agent.game_view import panel_x
-        from gamepetagent.agent.vision import anisotropic_scale
+        from gameptagent.agent.game_view import panel_x
+        from gameptagent.agent.vision import anisotropic_scale
 
         scale = 0.75
         ultrawide = CookingVision(horizontal_scale_fn=lambda: scale)
@@ -580,7 +580,7 @@ class TestCookingVision(unittest.TestCase):
         self.assertFalse(button.enabled)
 
     def test_english_result_titles_bypass_ocr(self) -> None:
-        from gamepetagent.agent.action.cooking import _MiracleFeastScreenshot
+        from gameptagent.agent.action.cooking import _MiracleFeastScreenshot
 
         for name, x in (("perfect", 42), ("miracle_feast", 88)):
             with self.subTest(name=name), TemporaryDirectory() as tmp:
@@ -615,13 +615,13 @@ class TestCookingVision(unittest.TestCase):
                 self.assertEqual(vision.detect_result_title(canvas), "miracle_feast")
 
     def test_result_wait_is_bounded_and_fork_needs_no_text(self) -> None:
-        from gamepetagent.agent.action.cooking import _MiracleFeastScreenshot
+        from gameptagent.agent.action.cooking import _MiracleFeastScreenshot
 
         frame = np.zeros((720, 1280, 3), np.uint8)
         rt = _FakeAutoCookRuntime([frame])
         rt.sleep = Mock()
         with TemporaryDirectory() as tmp, patch(
-            "gamepetagent.agent.action.cooking.task_time.monotonic", side_effect=[0.0, 1.2, 2.0]
+            "gameptagent.agent.action.cooking.task_time.monotonic", side_effect=[0.0, 1.2, 2.0]
         ):
             state = _MiracleFeastScreenshot(Path(tmp))
             self.assertTrue(state.try_capture(rt, frame, self.vision))
@@ -634,7 +634,7 @@ class TestCookingVision(unittest.TestCase):
             self.assertEqual(len(list(Path(tmp).glob("*.png"))), 1)
 
     def test_miracle_feast_screenshot_holds_stage2_and_saves_once(self) -> None:
-        from gamepetagent.agent.action.cooking import SAFE_CONTINUE_CLICK
+        from gameptagent.agent.action.cooking import SAFE_CONTINUE_CLICK
 
         normal = tuple(int(c) for c in SLOT_SWATCH_NORMAL_BGR)
         menu = self._make_main_screen([normal, normal])
@@ -654,7 +654,7 @@ class TestCookingVision(unittest.TestCase):
                 directory = Path(tmp) / "nested"
                 tick = iter(i / 5 for i in range(100))
                 mask_override = {} if mask_uid is None else {"miracle_feast_screenshot_mask_uid": mask_uid}
-                with patch("gamepetagent.agent.action.cooking.task_time.monotonic", side_effect=tick):
+                with patch("gameptagent.agent.action.cooking.task_time.monotonic", side_effect=tick):
                     result = run_auto_cook_loop(rt, self.vision, max_rounds=1,
                         miracle_feast_screenshot_dir=directory if enabled else None,
                         settle_sec=0.0, double_check_sec=0.0, poll_sec=0.0, **mask_override)
@@ -674,7 +674,7 @@ class TestCookingVision(unittest.TestCase):
                         self.assertFalse(saved[-1, -1].any())
 
     def test_miracle_feast_captures_after_pause_at_original_size_or_falls_back(self) -> None:
-        from gamepetagent.agent.action.cooking import _MiracleFeastScreenshot
+        from gameptagent.agent.action.cooking import _MiracleFeastScreenshot
 
         before = self._make_feast()
         after = np.full_like(before, 82)
@@ -706,12 +706,12 @@ class TestCookingVision(unittest.TestCase):
                 np.testing.assert_array_equal(saved, expected)
 
     def test_miracle_feast_screenshot_failure_is_nonfatal(self) -> None:
-        from gamepetagent.agent.action.cooking import _MiracleFeastScreenshot
+        from gameptagent.agent.action.cooking import _MiracleFeastScreenshot
 
         picture = self._make_feast()
         rt = _FakeAutoCookRuntime([picture])
         state = _MiracleFeastScreenshot(Path("unused"))
-        with patch("gamepetagent.agent.action.cooking.save_image", side_effect=OSError("disk full")) as save:
+        with patch("gameptagent.agent.action.cooking.save_image", side_effect=OSError("disk full")) as save:
             self.assertTrue(state.try_capture(rt, picture, self.vision))
             self.assertFalse(state.try_capture(rt, picture, self.vision))
             save.assert_called_once()
@@ -1025,7 +1025,7 @@ class TestCookingVision(unittest.TestCase):
         quality_cases = [c["name"] for c in cooking_cfg["option"]["AutoCook_MaxQuality"]["cases"]]
         self.assertEqual(quality_cases, ["white", "blue", "purple", "gold"])
         self.assertIn("GamePtAgent_AutoCook", common)
-        self.assertEqual(common["GamePtAgent_AutoCook"]["custom_action"], "gamepetagent.next.auto_cook")
+        self.assertEqual(common["GamePtAgent_AutoCook"]["custom_action"], "gameptagent.next.auto_cook")
         self.assertEqual(common["GamePtAgent_AutoCook"]["custom_action_param"]["max_quality"], "blue")
         self.assertTrue(common["GamePtAgent_AutoCook"]["custom_action_param"]["auto_max_batch"])
         self.assertIn("option.AutoCook_MaxBatch.label", zh_i18n)
@@ -1062,7 +1062,7 @@ class TestCookingVision(unittest.TestCase):
         from types import SimpleNamespace
         from unittest.mock import patch
 
-        from gamepetagent.agent.action.cooking import AutoCookAction, AutoCookResult
+        from gameptagent.agent.action.cooking import AutoCookAction, AutoCookResult
 
         captured: dict[str, object] = {}
 
@@ -1079,10 +1079,10 @@ class TestCookingVision(unittest.TestCase):
         )
         action = AutoCookAction()
         with (
-            patch("gamepetagent.agent.action.cooking.Runtime", return_value=SimpleNamespace()),
-            patch("gamepetagent.agent.action.cooking.CookingVision", return_value=self.vision),
-            patch("gamepetagent.agent.action.cooking.run_auto_cook_loop", side_effect=_fake_loop),
-            patch("gamepetagent.agent.telemetry.record_task_metrics"),
+            patch("gameptagent.agent.action.cooking.Runtime", return_value=SimpleNamespace()),
+            patch("gameptagent.agent.action.cooking.CookingVision", return_value=self.vision),
+            patch("gameptagent.agent.action.cooking.run_auto_cook_loop", side_effect=_fake_loop),
+            patch("gameptagent.agent.telemetry.record_task_metrics"),
         ):
             ok = AutoCookAction.run.__wrapped__(action, SimpleNamespace(), argv)
         self.assertTrue(ok)
@@ -1275,7 +1275,7 @@ class TestCookingVision(unittest.TestCase):
             rt.clock += 0.25
             return rt.clock
 
-        with patch("gamepetagent.agent.action.cooking.task_time.monotonic", side_effect=_fake_monotonic):
+        with patch("gameptagent.agent.action.cooking.task_time.monotonic", side_effect=_fake_monotonic):
             res = run_auto_cook_loop(
                 rt,
                 self.vision,
@@ -1297,9 +1297,9 @@ class TestCookingVision(unittest.TestCase):
     def test_resident_click_point_restore_cursor_foreground_and_background(self) -> None:
         from types import SimpleNamespace
 
-        from gamepetagent.agent.cooking_vision import SAFE_CONTINUE_CLICK
-        from gamepetagent.agent.daily.exploration import Exploration
-        from gamepetagent.agent.game_view import REFERENCE_VIEWPORT
+        from gameptagent.agent.cooking_vision import SAFE_CONTINUE_CLICK
+        from gameptagent.agent.daily.exploration import Exploration
+        from gameptagent.agent.game_view import REFERENCE_VIEWPORT
 
         exp = Exploration.__new__(Exploration)
         exp._input_viewport = lambda: REFERENCE_VIEWPORT  # type: ignore[method-assign]
@@ -1324,7 +1324,7 @@ class TestCookingVision(unittest.TestCase):
                 restored.append((x, y))
                 return 1
 
-        from gamepetagent.agent.navigation.controller import Win32ForegroundInput
+        from gameptagent.agent.navigation.controller import Win32ForegroundInput
 
         bg_calls: list[tuple[int, int]] = []
         adapter = Win32ForegroundInput.__new__(Win32ForegroundInput)
@@ -1596,7 +1596,7 @@ class TestCookingVision(unittest.TestCase):
             return clock["t"]
 
         rt_dim = _FakeAutoCookRuntime([f_purple, f_purple, f_purple, f_scrim])
-        with patch("gamepetagent.agent.action.cooking.task_time.monotonic", side_effect=_tick):
+        with patch("gameptagent.agent.action.cooking.task_time.monotonic", side_effect=_tick):
             res_dim = run_auto_cook_loop(
                 rt_dim,
                 self.vision,
@@ -2068,8 +2068,8 @@ class TestCookingSkipMasksOnUltrawide(unittest.TestCase):
 
     def test_skip_is_detected_on_a_squeezed_hud(self):
         """The ESC prompt is HUD-anchored: position and template both scale horizontally."""
-        from gamepetagent.agent.game_view import hud_x
-        from gamepetagent.agent.vision import anisotropic_scale
+        from gameptagent.agent.game_view import hud_x
+        from gameptagent.agent.vision import anisotropic_scale
 
         vision = CookingVision(horizontal_scale_fn=lambda: self.SCALE)
         tpl_dir = ROOT / "resource" / "image" / "cooking"
@@ -2091,8 +2091,8 @@ class TestCookingSkipMasksOnUltrawide(unittest.TestCase):
 
     def test_menu_gate_arms_from_right_edge_button_then_allows_esc(self):
         """Assist cooking never reached ESC because the bottom-right button was mapped as centred."""
-        from gamepetagent.agent.game_view import hud_x
-        from gamepetagent.agent.vision import anisotropic_scale
+        from gameptagent.agent.game_view import hud_x
+        from gameptagent.agent.vision import anisotropic_scale
 
         vision = CookingVision(horizontal_scale_fn=lambda: self.SCALE)
         template = cv2.imdecode(
@@ -2127,7 +2127,7 @@ class TestIngredientSlotsOnUltrawide(unittest.TestCase):
     SCALE = 0.75  # 5120x2160 normalized into 1280x720
 
     def _make_frame(self, colors: list[tuple[int, int, int]]) -> np.ndarray:
-        from gamepetagent.agent.game_view import hud_x
+        from gameptagent.agent.game_view import hud_x
 
         frame = np.full((720, 1280, 3), (120, 130, 140), dtype=np.uint8)
         cx = hud_x(1206, self.SCALE)
@@ -2174,7 +2174,7 @@ class TestQuantityPlusOnUltrawide(unittest.TestCase):
         plus_enabled: bool = True,
         blank_white_disc: bool = False,
     ) -> tuple[np.ndarray, tuple[int, int]]:
-        from gamepetagent.agent.game_view import hud_x
+        from gameptagent.agent.game_view import hud_x
 
         base = np.full((720, 1280, 3), (120, 130, 140), dtype=np.uint8)
         bh, bw = self.start_btn_bgr.shape[:2]
@@ -2308,7 +2308,7 @@ class TestAutoCookStallAnd16x10(unittest.TestCase):
             rt.clock += 1.0
             return rt.clock
 
-        with patch("gamepetagent.agent.action.cooking.task_time.monotonic", side_effect=_fake_monotonic):
+        with patch("gameptagent.agent.action.cooking.task_time.monotonic", side_effect=_fake_monotonic):
             res = run_auto_cook_loop(
                 rt,
                 self.vision_16x9,
@@ -2352,7 +2352,7 @@ class TestAutoCookStallAnd16x10(unittest.TestCase):
             rt.clock += 1.0
             return rt.clock
 
-        with patch("gamepetagent.agent.action.cooking.task_time.monotonic", side_effect=_fake_monotonic):
+        with patch("gameptagent.agent.action.cooking.task_time.monotonic", side_effect=_fake_monotonic):
             res = run_auto_cook_loop(
                 rt,
                 self.vision_16x9,
@@ -2384,7 +2384,7 @@ class TestAutoCookStallAnd16x10(unittest.TestCase):
             rt.clock += 1.0
             return rt.clock
 
-        with patch("gamepetagent.agent.action.cooking.task_time.monotonic", side_effect=_fake_monotonic):
+        with patch("gameptagent.agent.action.cooking.task_time.monotonic", side_effect=_fake_monotonic):
             res = run_auto_cook_loop(
                 rt,
                 self.vision_16x9,
@@ -2419,7 +2419,7 @@ class TestAutoCookStallAnd16x10(unittest.TestCase):
             rt_round.clock += 1.0
             return rt_round.clock
 
-        with patch("gamepetagent.agent.action.cooking.task_time.monotonic", side_effect=_tick_round):
+        with patch("gameptagent.agent.action.cooking.task_time.monotonic", side_effect=_tick_round):
             res_round = run_auto_cook_loop(
                 rt_round,
                 self.vision_16x9,
@@ -2443,7 +2443,7 @@ class TestAutoCookStallAnd16x10(unittest.TestCase):
             rt_preflight.clock += 1.0
             return rt_preflight.clock
 
-        with patch("gamepetagent.agent.action.cooking.task_time.monotonic", side_effect=_tick_preflight):
+        with patch("gameptagent.agent.action.cooking.task_time.monotonic", side_effect=_tick_preflight):
             res_preflight = run_auto_cook_loop(
                 rt_preflight,
                 self.vision_16x9,
@@ -2461,7 +2461,7 @@ class TestAutoCookStallAnd16x10(unittest.TestCase):
 
     def test_skip_detected_over_bright_snow_on_16x10(self) -> None:
         """16:10 vertical squeeze (0.9y) must scale `[Esc]` & `⏭` templates/masks so bright sky/snow still matches."""
-        from gamepetagent.agent.vision import anisotropic_scale
+        from gameptagent.agent.vision import anisotropic_scale
 
         vision_16x10 = CookingVision(vertical_scale_fn=lambda: self.SCALE_Y)
         skip = vision_16x10._scaled_skip()
@@ -2485,7 +2485,7 @@ class TestAutoCookStallAnd16x10(unittest.TestCase):
                 self.assertIsNone(self.vision_16x9.detect_skip(frame))
 
     def test_reward_and_start_button_detected_on_16x10(self) -> None:
-        from gamepetagent.agent.vision import anisotropic_scale
+        from gameptagent.agent.vision import anisotropic_scale
 
         vision_16x10 = CookingVision(vertical_scale_fn=lambda: self.SCALE_Y)
         t9 = anisotropic_scale(self.title_bgr, scale_y=self.SCALE_Y)
@@ -2510,7 +2510,7 @@ class TestAutoCookStallAnd16x10(unittest.TestCase):
         self.assertTrue(btn.enabled)
 
     def test_squeezed_vertical_slots_and_hq_modal_on_16x10(self) -> None:
-        from gamepetagent.agent.vision import anisotropic_scale
+        from gameptagent.agent.vision import anisotropic_scale
 
         vision_16x10 = CookingVision(vertical_scale_fn=lambda: self.SCALE_Y)
         normal = tuple(int(c) for c in SLOT_SWATCH_NORMAL_BGR)
@@ -2547,7 +2547,7 @@ class TestAutoCookStallAnd16x10(unittest.TestCase):
         self.assertTrue(hq_hit.structural_match)
 
     def test_auto_cook_action_wires_vertical_and_horizontal_scales(self) -> None:
-        from gamepetagent.agent.action.cooking import AutoCookAction, AutoCookResult
+        from gameptagent.agent.action.cooking import AutoCookAction, AutoCookResult
 
         fake_rt = SimpleNamespace(capture_horizontal_scale=1.0, capture_vertical_scale=0.9)
         seen_kwargs: dict[str, object] = {}
@@ -2559,13 +2559,13 @@ class TestAutoCookStallAnd16x10(unittest.TestCase):
         argv = SimpleNamespace(custom_action_param='{"max_rounds": 1}', node_name="GamePtAgent_AutoCook")
         action = AutoCookAction()
         with (
-            patch("gamepetagent.agent.action.cooking.Runtime", return_value=fake_rt),
-            patch("gamepetagent.agent.action.cooking.CookingVision", side_effect=_capture_vision),
+            patch("gameptagent.agent.action.cooking.Runtime", return_value=fake_rt),
+            patch("gameptagent.agent.action.cooking.CookingVision", side_effect=_capture_vision),
             patch(
-                "gamepetagent.agent.action.cooking.run_auto_cook_loop",
+                "gameptagent.agent.action.cooking.run_auto_cook_loop",
                 return_value=AutoCookResult(True, 1, "max_rounds_reached", 0, 0),
             ),
-            patch("gamepetagent.agent.telemetry.record_task_metrics"),
+            patch("gameptagent.agent.telemetry.record_task_metrics"),
         ):
             self.assertTrue(AutoCookAction.run.__wrapped__(action, SimpleNamespace(), argv))
 

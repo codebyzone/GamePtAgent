@@ -10,9 +10,9 @@ from unittest.mock import patch
 
 import cv2
 
-from gamepetagent.agent import glenn_sell_vision as gv
-from gamepetagent.agent.task_control import TaskStopped
-from gamepetagent.agent.vision import read_image
+from gameptagent.agent import glenn_sell_vision as gv
+from gameptagent.agent.task_control import TaskStopped
+from gameptagent.agent.vision import read_image
 
 FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures" / "glenn_sell"
 FIXTURE_MAIN = FIXTURE_DIR / "glenn_sell_0_main.png"

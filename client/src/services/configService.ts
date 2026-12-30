@@ -199,7 +199,7 @@ function isCorruptContent(content: string): boolean {
 
 /** 生成配置文件名 */
 function getConfigFileName(projectName?: string): string {
-  return projectName ? `gamepetagent-${projectName}.json` : 'gamepetagent.json';
+  return projectName ? `gameptagent-${projectName}.json` : 'gameptagent.json';
 }
 
 /** 获取配置文件完整路径（同步版本，用于已知 dataPath 的场景） */
@@ -316,7 +316,7 @@ async function saveConfigInternal(
         return { ok: false };
       }
       try {
-        localStorage.setItem(projectName ? `gamepetagent-config-${projectName}` : 'gamepetagent-config', JSON.stringify(config));
+        localStorage.setItem(projectName ? `gameptagent-config-${projectName}` : 'gameptagent-config', JSON.stringify(config));
         return { ok: true };
       } catch { return { ok: false }; }
     }
@@ -332,7 +332,7 @@ export function loadConfigFromStorage(projectName?: string): MxuConfig | null {
   if (isTauri()) return null;
 
   try {
-    const storageKey = projectName ? `gamepetagent-config-${projectName}` : 'gamepetagent-config';
+    const storageKey = projectName ? `gameptagent-config-${projectName}` : 'gameptagent-config';
     const stored = localStorage.getItem(storageKey);
     if (stored) {
       return JSON.parse(stored) as MxuConfig;
@@ -383,7 +383,7 @@ interface BackupEntry {
   time: Date;
 }
 
-/** 备份文件名前缀，例如 gamepetagent-MaaEnd- */
+/** 备份文件名前缀，例如 gameptagent-MaaEnd- */
 function getBackupPrefix(projectName?: string): string {
   return `${getConfigFileName(projectName).replace(/\.json$/, '')}-`;
 }

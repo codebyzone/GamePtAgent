@@ -214,7 +214,7 @@ describe('installUpdate concurrency', () => {
     };
     invokeMock.mockImplementation(async (cmd: string) => {
       if (cmd === 'check_changes_json') {
-        return { gamepetagent_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] };
+        return { gameptagent_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] };
       }
       if (cmd === 'apply_project_patch') {
         throw new Error('baseline hash mismatch');
@@ -260,7 +260,7 @@ describe('installUpdate concurrency', () => {
       }
       if (cmd === 'check_changes_json') {
         if (extractCount === 1) {
-          return { gamepetagent_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] };
+          return { gameptagent_patch: 1, added: [], deleted: [], modified: ['app.exe'], deleted_dir: [] };
         }
         return null;
       }
@@ -310,13 +310,13 @@ describe('installUpdate concurrency', () => {
 
 describe('release download section stripping', () => {
   const markedNote = [
-    '<!-- GAMEPETAGENT-DOWNLOAD-TABLE:START -->',
+    '<!-- GAMEPTAGENT-DOWNLOAD-TABLE:START -->',
     '### 下载指引',
     '',
     '| 系统 | 下载 | 说明 |',
     '| --- | --- | --- |',
     '| Windows | [![Setup x64](https://img.shields.io/badge/Setup-x64-1f6feb)](https://example.invalid/setup.exe) | 推荐安装包 |',
-    '<!-- GAMEPETAGENT-DOWNLOAD-TABLE:END -->',
+    '<!-- GAMEPTAGENT-DOWNLOAD-TABLE:END -->',
     '',
     '### ✨ 新功能',
     '- 新增自动更新日志过滤',
@@ -357,13 +357,13 @@ describe('release download section stripping', () => {
 
   it('falls back to fallbackReleaseNote when GitHub body only contains the download table', async () => {
     const onlyTable = [
-      '<!-- GAMEPETAGENT-DOWNLOAD-TABLE:START -->',
+      '<!-- GAMEPTAGENT-DOWNLOAD-TABLE:START -->',
       '### 下载指引',
       '| 系统 | 下载 | 说明 |',
       '| --- | --- | --- |',
       '| Windows | [![Portable x64](https://img.shields.io/badge/Portable-x64-56b4d3)](https://example.invalid/win.zip) | 便携包 |',
       '',
-      '<!-- GAMEPETAGENT-DOWNLOAD-TABLE:END -->',
+      '<!-- GAMEPTAGENT-DOWNLOAD-TABLE:END -->',
     ].join('\n');
     invokeMock.mockImplementation(async (cmd: string) => {
       if (cmd === 'check_mirrorchyan_update') {

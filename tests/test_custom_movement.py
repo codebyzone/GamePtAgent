@@ -3,9 +3,9 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock, call, patch
 
-from gamepetagent.agent.action import custom_movement
-from gamepetagent.agent.action.custom_movement import CustomMovementAction
-from gamepetagent.agent.action.movement_steps import parse_movement_steps, run_movement_steps
+from gameptagent.agent.action import custom_movement
+from gameptagent.agent.action.custom_movement import CustomMovementAction
+from gameptagent.agent.action.movement_steps import parse_movement_steps, run_movement_steps
 
 
 class MovementStepsTests(TestCase):

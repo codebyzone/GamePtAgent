@@ -21,12 +21,12 @@ _SPEC.loader.exec_module(mod)
 class FrontendFileMatcherTests(unittest.TestCase):
     def test_matches_frontend_source_and_index_html(self) -> None:
         self.assertTrue(mod.is_frontend_ui_file("client/src/App.tsx"))
-        self.assertTrue(mod.is_frontend_ui_file("client/src/gamepetagent.css"))
+        self.assertTrue(mod.is_frontend_ui_file("client/src/gameptagent.css"))
         self.assertTrue(mod.is_frontend_ui_file("client/index.html"))
         self.assertTrue(mod.is_frontend_ui_file("./client/src/components/Toolbar.tsx"))
 
     def test_excludes_non_frontend_and_test_files(self) -> None:
-        self.assertFalse(mod.is_frontend_ui_file("src/gamepetagent/agent/main.py"))
+        self.assertFalse(mod.is_frontend_ui_file("src/gameptagent/agent/main.py"))
         self.assertFalse(mod.is_frontend_ui_file("client/src-tauri/src/lib.rs"))
         self.assertFalse(mod.is_frontend_ui_file("client/tests/idleRelease.test.ts"))
         self.assertFalse(mod.is_frontend_ui_file("client/src/utils/foo.test.ts"))
@@ -48,7 +48,7 @@ class EvaluatePrTests(unittest.TestCase):
 
     def test_passes_when_no_frontend_ui_files_changed(self) -> None:
         result = mod.evaluate_pr(
-            changed_files=["src/gamepetagent/mcp.py", "client/tests/flowerHybrid.test.ts"],
+            changed_files=["src/gameptagent/mcp.py", "client/tests/flowerHybrid.test.ts"],
             body="No screenshots needed.",
             labels=[],
         )
@@ -109,7 +109,7 @@ class EvaluatePrTests(unittest.TestCase):
             "[dark-shot]: https://user-images.githubusercontent.com/123/shot.png\n"
         )
         result = mod.evaluate_pr(
-            changed_files=["client/src/gamepetagent.css"],
+            changed_files=["client/src/gameptagent.css"],
             body=body,
             labels=[],
         )

@@ -202,22 +202,22 @@
 
 | 本地存储键 | 内容 |
 | --- | --- |
-| `gamepetagent-cuisine-owned-v1` | 旧版本的料理图鉴勾选，只在迁移进账号记录时读取 |
-| `gamepetagent-cuisine-owned-migrated-v1` | 本机旧勾选已迁移进的账号 |
-| `gamepetagent-flower-owned-v1` | 已拥有花色 |
-| `gamepetagent-flower-max-count-v1` | 排阵株数上限偏好 |
-| `gamepetagent-flower-solver-seconds-v1` | 所有花系共用的最大求解时间（秒） |
-| `gamepetagent-flower-ledger-v1` | 亲本预留、已种数量和采摘提醒 |
-| `gamepetagent-flower-journal-v1` | 自愿填写的花田实测与阵型 |
-| `gamepetagent-flower-inventory-v1` | 花卡片与排阵计算器共用的花朵手头数量 |
-| `gamepetagent-flower-plan-v1` | 上次选择的花系、目标花色、优先级和地形 |
-| `gamepetagent-crop-owned-v1` | 作物果实收集进度 |
-| `gamepetagent-crop-meta-v1` | 种植等级与果王保底计数 |
-| `gamepetagent-neighbor-met-v1` | 已结识友邻 |
-| `gamepetagent-creature-owned-v1` | 已收集生物 |
-| `gamepetagent-furniture-owned-v1` | 已收集家具 |
-| `gamepetagent-clothing-owned-v1` | 已收集服饰 |
-| `gamepetagent-starsea-visited-v1` | 去过的星屿 |
-| `gamepetagent-starsea-chest-v1` | 开过丰饶宝箱的星屿 |
+| `gameptagent-cuisine-owned-v1` | 旧版本的料理图鉴勾选，只在迁移进账号记录时读取 |
+| `gameptagent-cuisine-owned-migrated-v1` | 本机旧勾选已迁移进的账号 |
+| `gameptagent-flower-owned-v1` | 已拥有花色 |
+| `gameptagent-flower-max-count-v1` | 排阵株数上限偏好 |
+| `gameptagent-flower-solver-seconds-v1` | 所有花系共用的最大求解时间（秒） |
+| `gameptagent-flower-ledger-v1` | 亲本预留、已种数量和采摘提醒 |
+| `gameptagent-flower-journal-v1` | 自愿填写的花田实测与阵型 |
+| `gameptagent-flower-inventory-v1` | 花卡片与排阵计算器共用的花朵手头数量 |
+| `gameptagent-flower-plan-v1` | 上次选择的花系、目标花色、优先级和地形 |
+| `gameptagent-crop-owned-v1` | 作物果实收集进度 |
+| `gameptagent-crop-meta-v1` | 种植等级与果王保底计数 |
+| `gameptagent-neighbor-met-v1` | 已结识友邻 |
+| `gameptagent-creature-owned-v1` | 已收集生物 |
+| `gameptagent-furniture-owned-v1` | 已收集家具 |
+| `gameptagent-clothing-owned-v1` | 已收集服饰 |
+| `gameptagent-starsea-visited-v1` | 去过的星屿 |
+| `gameptagent-starsea-chest-v1` | 开过丰饶宝箱的星屿 |
 
 保存失败时，工作台顶部会显示警告；本次窗口内的勾选仍可显示，但关闭或刷新后可能无法保留。请先检查浏览器或客户端是否允许本地存储，勿将仍显示在窗口中的勾选当作已成功落盘。

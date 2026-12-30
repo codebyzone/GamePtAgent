@@ -93,7 +93,7 @@ function browserStorage(): Storage | null {
 export const getStoredLanguagePreference = (): LanguagePreference | null => {
   let stored: string | null = null;
   try {
-    stored = browserStorage()?.getItem('gamepetagent-language') ?? null;
+    stored = browserStorage()?.getItem('gameptagent-language') ?? null;
   } catch {
     return null;
   }
@@ -134,7 +134,7 @@ export const setLanguage = (pref: LanguagePreference) => {
   const resolved = uiLanguage(pref);
   void i18n.changeLanguage(resolved);
   try {
-    browserStorage()?.setItem('gamepetagent-language', pref);
+    browserStorage()?.setItem('gameptagent-language', pref);
   } catch {
     // Restricted storage must not break the in-memory switch.
   }

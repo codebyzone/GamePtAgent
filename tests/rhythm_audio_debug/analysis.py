@@ -8,8 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
-from gamepetagent.agent import rhythm_audio as ra
-from gamepetagent.agent.rhythm_dsp import fir_filter, ncc, read_wav
+from gameptagent.agent import rhythm_audio as ra
+from gameptagent.agent.rhythm_dsp import fir_filter, ncc, read_wav
 
 from . import charts, media
 

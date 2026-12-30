@@ -237,7 +237,7 @@ export function NeighborWorkbenchModal({
   const [peekTag, setPeekTag] = useState<{ name: string; itemCount?: number } | null>(null);
   const [peekLiving, setPeekLiving] = useState<string | null>(null);
   const { owned, saveFailed, toggle, mark } = useHandbookProgress(
-    'gamepetagent-neighbor-met-v1',
+    'gameptagent-neighbor-met-v1',
     neighborIds,
     open,
     (neighborId) => {

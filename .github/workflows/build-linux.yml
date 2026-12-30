@@ -97,13 +97,13 @@ jobs:
         run: |
           pnpm --dir client install --frozen-lockfile
           pnpm --dir client run build:app
-          cargo build --manifest-path client/src-tauri/Cargo.toml --release --locked -p gamepetagent-daemon
-          ls -lh client/src-tauri/target/release/gamepetagent
+          cargo build --manifest-path client/src-tauri/Cargo.toml --release --locked -p gameptagent-daemon
+          ls -lh client/src-tauri/target/release/gameptagent
 
       - name: Package and verify portable Linux tar.gz
         env:
           INTEGRITY_SIGNING_KEY: ${{ secrets.INTEGRITY_SIGNING_KEY }}
-          GAMEPETAGENT_REQUIRE_INTEGRITY_SIGNATURE: ${{ (inputs.release_tag != '' && !github.event.repository.fork) && '1' || '0' }}
+          GAMEPTAGENT_REQUIRE_INTEGRITY_SIGNATURE: ${{ (inputs.release_tag != '' && !github.event.repository.fork) && '1' || '0' }}
         run: |
           uv run --no-project python scripts/package_linux.py package
           ls -lh artifacts/

@@ -1,4 +1,4 @@
-"""Typed lightweight fakes conforming to `gamepetagent.agent.protocols` for fishing tests."""
+"""Typed lightweight fakes conforming to `gameptagent.agent.protocols` for fishing tests."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Sequence
@@ -7,14 +7,14 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from gamepetagent.agent.coastal_vision import CastReticle
-from gamepetagent.agent.daily.exploration import DialogueHit
-from gamepetagent.agent.daily.runtime import OCRHit
-from gamepetagent.agent.fishing_vision import BiteHit
-from gamepetagent.agent.stamina.vision import FoodStatus
-from gamepetagent.agent.img_types import Frame
-from gamepetagent.agent.navigation.controller import ControllerProtocol
-from gamepetagent.agent.protocols import (
+from gameptagent.agent.coastal_vision import CastReticle
+from gameptagent.agent.daily.exploration import DialogueHit
+from gameptagent.agent.daily.runtime import OCRHit
+from gameptagent.agent.fishing_vision import BiteHit
+from gameptagent.agent.stamina.vision import FoodStatus
+from gameptagent.agent.img_types import Frame
+from gameptagent.agent.navigation.controller import ControllerProtocol
+from gameptagent.agent.protocols import (
     CoastalVisionProtocol,
     DialogueDetectorProtocol,
     FishingVisionProtocol,
@@ -372,12 +372,12 @@ _FOOD_VISION_CONFORMS: FoodVisionProtocol = FakeFoodVision()
 _DIALOGUE_CONFORMS: DialogueDetectorProtocol = FakeDialogueDetector()
 
 if TYPE_CHECKING:
-    from gamepetagent.agent.coastal_vision import CoastalVision
-    from gamepetagent.agent.daily.exploration import DialogueDetector
-    from gamepetagent.agent.daily.runtime import Runtime
-    from gamepetagent.agent.fishing_vision import FishingVision
-    from gamepetagent.agent.stamina.vision import FoodVision
-    from gamepetagent.agent.navigation.controller import ForegroundInput
+    from gameptagent.agent.coastal_vision import CoastalVision
+    from gameptagent.agent.daily.exploration import DialogueDetector
+    from gameptagent.agent.daily.runtime import Runtime
+    from gameptagent.agent.fishing_vision import FishingVision
+    from gameptagent.agent.stamina.vision import FoodVision
+    from gameptagent.agent.navigation.controller import ForegroundInput
 
     def _assert_concrete_conformance(
         runtime: Runtime,

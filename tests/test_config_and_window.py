@@ -6,10 +6,10 @@ from pathlib import Path
 import re
 import unittest
 
-from gamepetagent.agent import game_keys
+from gameptagent.agent import game_keys
 import incremental
 import publish_release
-from gamepetagent.agent import start_game
+from gameptagent.agent import start_game
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -119,12 +119,12 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         interface = json.loads((ROOT / "interface.json").read_text(encoding="utf-8"))
         iface_re = re.compile(interface["controller"][0]["win32"]["window_regex"])
 
-        close_src = (ROOT / "src" / "gamepetagent" / "agent" / "action" / "close_game.py").read_text(encoding="utf-8")
+        close_src = (ROOT / "src" / "gameptagent" / "agent" / "action" / "close_game.py").read_text(encoding="utf-8")
         close_match = re.search(r'TITLE_PATTERN\s*=\s*re\.compile\(r"([^"]+)"\)', close_src)
         self.assertIsNotNone(close_match)
         close_re = re.compile(close_match.group(1))
 
-        ctrl_src = (ROOT / "src" / "gamepetagent" / "agent" / "navigation" / "controller.py").read_text(encoding="utf-8")
+        ctrl_src = (ROOT / "src" / "gameptagent" / "agent" / "navigation" / "controller.py").read_text(encoding="utf-8")
         ctrl_match = re.search(r're\.fullmatch\(r"([^"]+)",\s*title\.value\)', ctrl_src)
         self.assertIsNotNone(ctrl_match)
         ctrl_re = re.compile(ctrl_match.group(1))

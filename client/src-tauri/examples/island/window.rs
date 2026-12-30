@@ -1,6 +1,6 @@
 //! Dedicated Win32 surface for the synthetic fixture. No WebviewWindowBuilder.
 use crate::ledger::Snapshot;
-use gamepetagent_island::{present_at, render, window::Popup, Capsule};
+use gameptagent_island::{present_at, render, window::Popup, Capsule};
 use windows::{
     core::Result,
     Win32::{

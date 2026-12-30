@@ -7,13 +7,13 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from gamepetagent.agent import network_recovery as nr_mod
-from gamepetagent.agent import ui_overlays as ov_mod
-from gamepetagent.agent.action import start_game as sg_mod
-from gamepetagent.agent.daily.runtime import OCRHit
-from gamepetagent.agent.network_recovery import NetworkOk
-from gamepetagent.agent.ui_overlays import REWARD_BLANK_POINT
-from gamepetagent.agent.zh_text import zh_text_matches
+from gameptagent.agent import network_recovery as nr_mod
+from gameptagent.agent import ui_overlays as ov_mod
+from gameptagent.agent.action import start_game as sg_mod
+from gameptagent.agent.daily.runtime import OCRHit
+from gameptagent.agent.network_recovery import NetworkOk
+from gameptagent.agent.ui_overlays import REWARD_BLANK_POINT
+from gameptagent.agent.zh_text import zh_text_matches
 
 
 def _box_inside(inner: tuple[int, int, int, int], outer: tuple[int, int, int, int]) -> bool:

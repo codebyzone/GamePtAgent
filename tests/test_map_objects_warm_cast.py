@@ -19,15 +19,15 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from gamepetagent.agent.navigation.map_objects import (
+from gameptagent.agent.navigation.map_objects import (
     BuildingObject,
     ClassicalVoxelObjectDetector,
     MapObjectResult,
 )
 
 import os
-USER_PANO = Path(os.environ.get("GAMEPETAGENT_BENCH_USER_PANO", "__nonexistent_user_pano__.png"))
-AUTHOR_PANO = Path(os.environ.get("GAMEPETAGENT_BENCH_AUTHOR_PANO", "__nonexistent_author_pano__.png"))
+USER_PANO = Path(os.environ.get("GAMEPTAGENT_BENCH_USER_PANO", "__nonexistent_user_pano__.png"))
+AUTHOR_PANO = Path(os.environ.get("GAMEPTAGENT_BENCH_AUTHOR_PANO", "__nonexistent_author_pano__.png"))
 USER_SIZE = (2135, 2172)
 
 

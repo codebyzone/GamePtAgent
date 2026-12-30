@@ -1,6 +1,6 @@
 {
   "GamePtAgent_FlowerPlacement": {
     "action": "Custom",
-    "custom_action": "gamepetagent.flower_placement"
+    "custom_action": "gameptagent.flower_placement"
   }
 }

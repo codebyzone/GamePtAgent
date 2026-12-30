@@ -97,7 +97,7 @@ def build_updates(runtime: Path, version: str, baselines: list[dict[str, Any]], 
             deleted = sorted(before.keys() - after.keys())
             modified = sorted(name for name in before.keys() & after.keys() if before[name] != after[name])
             changes = {
-                "gamepetagent_patch": 1, "from_version": baseline["version"], "to_version": version,
+                "gameptagent_patch": 1, "from_version": baseline["version"], "to_version": version,
                 "added": added, "modified": modified, "deleted": deleted,
                 "base_files": before, "target_files": after,
             }

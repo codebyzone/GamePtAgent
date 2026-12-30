@@ -30,7 +30,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from gamepetagent.agent import rhythm_audio as ra
+from gameptagent.agent import rhythm_audio as ra
 
 from . import charts
 

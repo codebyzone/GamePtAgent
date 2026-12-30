@@ -170,17 +170,17 @@ describe('configService.sanitizeCredentialBackup', () => {
 
 describe('backupLabel', () => {
   it('shows host wall time for current and legacy backup names', () => {
-    expect(backupLabel('gamepetagent-GamePtAgent-20261218-090510.345678.json')).toBe('2026-12-18 09:05:10');
-    expect(backupLabel('gamepetagent-GamePtAgent-20261218-090510-2.json')).toBe('2026-12-18 09:05:10');
+    expect(backupLabel('gameptagent-GamePtAgent-20261218-090510.345678.json')).toBe('2026-12-18 09:05:10');
+    expect(backupLabel('gameptagent-GamePtAgent-20261218-090510-2.json')).toBe('2026-12-18 09:05:10');
     expect(backupLabel('manual.json')).toBe('manual.json');
   });
 });
 
 describe('configService.parseBackupSuffix', () => {
   it('parses only the numeric suffix after the timestamp', () => {
-    expect(parseBackupSuffix('gamepetagent-GamePtAgent-20260501-120000.json')).toBe(0);
-    expect(parseBackupSuffix('gamepetagent-GamePtAgent-20260501-120000-1.json')).toBe(1);
-    expect(parseBackupSuffix('gamepetagent-GamePtAgent-20260501-120000-10.json')).toBe(10);
-    expect(parseBackupSuffix('gamepetagent-GamePtAgent-20260501-120000-abc.json')).toBe(0);
+    expect(parseBackupSuffix('gameptagent-GamePtAgent-20260501-120000.json')).toBe(0);
+    expect(parseBackupSuffix('gameptagent-GamePtAgent-20260501-120000-1.json')).toBe(1);
+    expect(parseBackupSuffix('gameptagent-GamePtAgent-20260501-120000-10.json')).toBe(10);
+    expect(parseBackupSuffix('gameptagent-GamePtAgent-20260501-120000-abc.json')).toBe(0);
   });
 });

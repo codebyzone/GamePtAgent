@@ -21,8 +21,8 @@ describe('devProjectFiles path whitelist & security boundaries', () => {
   let outsideRoot = '';
 
   beforeAll(() => {
-    tmpRoot = mkdtempSync(path.join(os.tmpdir(), 'gamepetagent-devfiles-'));
-    outsideRoot = mkdtempSync(path.join(os.tmpdir(), 'gamepetagent-outside-'));
+    tmpRoot = mkdtempSync(path.join(os.tmpdir(), 'gameptagent-devfiles-'));
+    outsideRoot = mkdtempSync(path.join(os.tmpdir(), 'gameptagent-outside-'));
     mkdirSync(path.join(tmpRoot, 'tasks'), { recursive: true });
     mkdirSync(path.join(tmpRoot, 'options'), { recursive: true });
     mkdirSync(path.join(tmpRoot, 'resource'), { recursive: true });
@@ -173,13 +173,13 @@ describe('Theme color-scheme, CSS contract & InstallConfirmModal', () => {
     }
   });
 
-  it('satisfies gamepetagent.css and index.css token & selector contracts', () => {
-    const gamepetagentCss = readFileSync(new URL('../src/gamepetagent.css', import.meta.url), 'utf8');
+  it('satisfies gameptagent.css and index.css token & selector contracts', () => {
+    const gameptagentCss = readFileSync(new URL('../src/gameptagent.css', import.meta.url), 'utf8');
     const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
-    expect(gamepetagentCss).not.toContain('--mp-control-accent');
-    expect(gamepetagentCss).toContain('--mp-card-shadow:');
-    expect(gamepetagentCss).toContain('.mp-dex-prog-fill.ok');
-    expect(gamepetagentCss.match(/^\.mp-pill\s*\{/gm)?.length).toBe(1);
+    expect(gameptagentCss).not.toContain('--mp-control-accent');
+    expect(gameptagentCss).toContain('--mp-card-shadow:');
+    expect(gameptagentCss).toContain('.mp-dex-prog-fill.ok');
+    expect(gameptagentCss.match(/^\.mp-pill\s*\{/gm)?.length).toBe(1);
     expect(indexCss).not.toContain('border-left: 3px solid var(--color-border)');
   });
 
@@ -229,7 +229,7 @@ describe('Cozy Tactile Islands regression contracts', () => {
 
   it('preserves quality segment and badge contrast', () => {
     expect(source('src/components/FishingProfitCard.tsx')).toContain('bg-text-muted/60');
-    expect(source('src/gamepetagent.css')).toContain('color: var(--mp-tint-text);');
+    expect(source('src/gameptagent.css')).toContain('color: var(--mp-tint-text);');
   });
 
   it('only marks the displayed album UID as private when its digits are actually masked', () => {

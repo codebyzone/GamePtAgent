@@ -12,17 +12,17 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from gamepetagent.agent.navigation.island_cache import IslandCacheStore
-from gamepetagent.agent.navigation.map_objects import TreeObject
-from gamepetagent.agent.navigation.minimap_bridge import (
+from gameptagent.agent.navigation.island_cache import IslandCacheStore
+from gameptagent.agent.navigation.map_objects import TreeObject
+from gameptagent.agent.navigation.minimap_bridge import (
     MINIMAP_SCHEMA_VERSION,
     MinimapStatePublisher,
     default_minimap_state_path,
     poll_overrides_if_changed,
 )
-from gamepetagent.agent.navigation.pose_fusion import PoseEstimate
-from gamepetagent.agent.navigation.minimap_bridge import _serialize_pose
-from gamepetagent.agent.navigation.weighted_grid import WeightedPath, WeightedWaypoint
+from gameptagent.agent.navigation.pose_fusion import PoseEstimate
+from gameptagent.agent.navigation.minimap_bridge import _serialize_pose
+from gameptagent.agent.navigation.weighted_grid import WeightedPath, WeightedWaypoint
 
 
 class MinimapBridgeTests(unittest.TestCase):

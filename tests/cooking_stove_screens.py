@@ -12,10 +12,10 @@ from typing import NamedTuple
 import cv2
 import numpy as np
 
-from gamepetagent.agent.cooking_vision import SLOT_SWATCH_NORMAL_BGR, CookingVision
-from gamepetagent.agent.next.l1.runtime_adapter import RuntimeOps
-from gamepetagent.agent.next.l2 import CookingStoveVision
-from gamepetagent.agent.next.l3 import StoveMacros, StoveTimings
+from gameptagent.agent.cooking_vision import SLOT_SWATCH_NORMAL_BGR, CookingVision
+from gameptagent.agent.next.l1.runtime_adapter import RuntimeOps
+from gameptagent.agent.next.l2 import CookingStoveVision
+from gameptagent.agent.next.l3 import StoveMacros, StoveTimings
 
 ROOT = Path(__file__).resolve().parents[1]
 

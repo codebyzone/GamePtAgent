@@ -1,7 +1,7 @@
 import { useAppStore } from '@/stores/appStore';
 import { withTimeout } from '@/utils/withTimeout';
 
-export const FLOWER_INSTANCE_ID = 'gamepetagent-flower';
+export const FLOWER_INSTANCE_ID = 'gameptagent-flower';
 const PREFIX = '【自动摆阵】';
 
 export function trackFlowerProgress(onMessage: (message: string) => void) {

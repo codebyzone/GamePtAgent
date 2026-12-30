@@ -33,7 +33,7 @@ Focus loss pauses input and releases held keys/buttons. Switching back resumes t
 
 Key configuration retains semantic actions and Windows VK values; the native boundary translates them to macOS codes. Scene mouse presses preserve cursor position. UI coordinates map capture pixels to window points once, including Retina scaling. Pipeline input uses the macOS resource overlay and the same foreground guard.
 
-Bundled resources live in `GamePtAgent.app/Contents/Resources/runtime`. Configuration, account state, fishing statistics and logs remain in `~/Library/Application Support/MXU`, preserving the older native client's data location. The client passes this directory to helpers through `GAMEPETAGENT_DATA_DIR`; standalone source checkouts remain portable.
+Bundled resources live in `GamePtAgent.app/Contents/Resources/runtime`. Configuration, account state, fishing statistics and logs remain in `~/Library/Application Support/MXU`, preserving the older native client's data location. The client passes this directory to helpers through `GAMEPTAGENT_DATA_DIR`; standalone source checkouts remain portable.
 
 Check for updates in Settings. When a release is available, stop tasks and click “Update now”. GamePtAgent downloads the official ARM64 DMG from GitHub, checks its SHA-256, verifies bundle signature integrity and version, then quits, replaces the entire app and restarts. You can cancel the download until installation begins. Run from a writable Applications directory. If replacement fails, check App Management under Privacy & Security. After restarting, you may need to grant Screen Recording and Accessibility again. If needed, replace the app manually using the DMG. Settings remain in `~/Library/Application Support/MXU`.
 
@@ -59,11 +59,11 @@ Default builds use ad-hoc signing (`-`), suitable for quick first runs and secre
 - **Local development**: Create a fixed local self-signed **Code Signing** certificate in Keychain Access (**Certificate Assistant → Create a Certificate**) and sign local packages with it:
 
 ```sh
-GAMEPETAGENT_SIGNING_IDENTITY="<cert-name-or-sha1>" GAMEPETAGENT_SIGNING_SELF_SIGNED=1 \
+GAMEPTAGENT_SIGNING_IDENTITY="<cert-name-or-sha1>" GAMEPTAGENT_SIGNING_SELF_SIGNED=1 \
   python3.12 scripts/release_macos.py package
 ```
 
-  (Or pass `--identity "<cert-name-or-sha1>" --self-signed` directly.) When switching from ad-hoc builds to a fixed self-signed certificate for the first time, remove stale GamePtAgent entries in System Settings (or run `tccutil reset ScreenCapture org.gamepetagent.desktop && tccutil reset Accessibility org.gamepetagent.desktop`) and re-grant access.
+  (Or pass `--identity "<cert-name-or-sha1>" --self-signed` directly.) When switching from ad-hoc builds to a fixed self-signed certificate for the first time, remove stale GamePtAgent entries in System Settings (or run `tccutil reset ScreenCapture org.gameptagent.desktop && tccutil reset Accessibility org.gameptagent.desktop`) and re-grant access.
 - **Official CI releases**: Maintainers are encouraged to generate a **fixed project self-signed code-signing certificate** (`.p12`), store it securely in GitHub Secrets, and pass `--identity` with `--self-signed` (or the matching environment variables) during CI packaging so the signing identity stays consistent across upgrades.
 
 Dependencies and embedded Python are signed before the outer app; signatures are verified before creating the DMG.

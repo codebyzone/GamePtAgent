@@ -6,9 +6,9 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, GetCapture, ReleaseCapture, SetCapture, VK_LBUTTON,
 };
 
-pub(super) use gamepetagent_island::input::{hit, Action};
+pub(super) use gameptagent_island::input::{hit, Action};
 
-use gamepetagent_island::data::Selection as Analysis;
+use gameptagent_island::data::Selection as Analysis;
 
 type TraceSnapshot = (Vec<std::sync::Arc<serde_json::Value>>, u64);
 

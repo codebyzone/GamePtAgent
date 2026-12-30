@@ -2,7 +2,7 @@
   "GamePtAgent_IslandMapInit": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.island_map_init",
+    "custom_action": "gameptagent.island_map_init",
     "custom_action_param": {
       "grid_rows": 4,
       "grid_cols": 4,
@@ -15,7 +15,7 @@
   "GamePtAgent_IslandMapUpdate": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.island_map_update",
+    "custom_action": "gameptagent.island_map_update",
     "custom_action_param": {
       "grid_rows": 4,
       "grid_cols": 4,
@@ -26,7 +26,7 @@
   "GamePtAgent_CalibrateMotion": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.calibrate_motion",
+    "custom_action": "gameptagent.calibrate_motion",
     "custom_action_param": {
       "allow_relocate": true,
       "walk_sec": 1.4,

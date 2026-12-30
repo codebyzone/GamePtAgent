@@ -11,11 +11,11 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from gamepetagent.agent.action import bazaar_bridge_fishing as bazaar
-from gamepetagent.agent.daily.runtime import OCRHit, Runtime
-from gamepetagent.agent import fish_rarity as catalog
-from gamepetagent.agent import fishing_stats as stats
-from gamepetagent.agent import fishing_vision as vision
+from gameptagent.agent.action import bazaar_bridge_fishing as bazaar
+from gameptagent.agent.daily.runtime import OCRHit, Runtime
+from gameptagent.agent import fish_rarity as catalog
+from gameptagent.agent import fishing_stats as stats
+from gameptagent.agent import fishing_vision as vision
 
 
 class EnglishCatchTests(unittest.TestCase):

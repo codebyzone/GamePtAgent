@@ -10,12 +10,12 @@ from unittest.mock import patch
 
 import numpy as np
 
-from gamepetagent.agent.tree_chopping import side as sv
-from gamepetagent.agent.action import tree_chopping_side as side
-from gamepetagent.agent.action.tree_chopping import TreeChoppingAction, TreeChoppingResult, run_tree_chopping_loop
-from gamepetagent.agent.daily.exploration import Exploration, PickupDetector, PickupHit
-from gamepetagent.agent.game_keys import GameKeys
-from gamepetagent.agent.tree_chopping.vision import TreeChoppingVision
+from gameptagent.agent.tree_chopping import side as sv
+from gameptagent.agent.action import tree_chopping_side as side
+from gameptagent.agent.action.tree_chopping import TreeChoppingAction, TreeChoppingResult, run_tree_chopping_loop
+from gameptagent.agent.daily.exploration import Exploration, PickupDetector, PickupHit
+from gameptagent.agent.game_keys import GameKeys
+from gameptagent.agent.tree_chopping.vision import TreeChoppingVision
 
 from .test_tree_chopping import _VirtualTileWorld, _install_swing_recorder
 from .test_tree_chopping_line import _line_world, _patched_camera
@@ -717,8 +717,8 @@ class SunHoursWarningTests(unittest.TestCase):
             return SimpleNamespace(succeeded=True)
 
         with (
-            patch("gamepetagent.agent.action.tree_chopping.Runtime", return_value=runtime),
-            patch("gamepetagent.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=loop),
+            patch("gameptagent.agent.action.tree_chopping.Runtime", return_value=runtime),
+            patch("gameptagent.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=loop),
         ):
             TreeChoppingAction.run.__wrapped__(TreeChoppingAction(), ctx, argv)
         return logs, captured
@@ -1050,7 +1050,7 @@ def _side_sim_with_ppd(world: _VirtualTileWorld, ppd: float):
         return float(seconds), False
 
     with (
-        patch("gamepetagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+        patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
         patch.object(world, "capture", side_effect=_capture),
         patch.object(side, "_hold_watch", side_effect=_hold_watch),
         patch.object(side, "ensure_axe_equipped", return_value=True),

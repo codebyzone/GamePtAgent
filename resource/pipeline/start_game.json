@@ -2,7 +2,7 @@
   "GamePtAgent_StartGame": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.start_game",
+    "custom_action": "gameptagent.start_game",
     "custom_action_param": {"timeout": 900}
   },
   "GamePtAgent_StartGame_Enter": {

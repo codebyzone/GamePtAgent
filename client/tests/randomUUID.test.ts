@@ -132,18 +132,18 @@ describe('randomUUID non-secure context compatibility', () => {
     const taskIds = await maaService.startTasks(
       'inst-lan',
       [{ entry: 'GamePtAgent_CoastalFishing', pipeline_override: '{}' }],
-      [{ child_exec: './python/python.exe', child_args: ['-u', '-m', 'gamepetagent.agent'] }],
+      [{ child_exec: './python/python.exe', child_args: ['-u', '-m', 'gameptagent.agent'] }],
       'D:\\GamePtAgent',
     );
 
     expect(taskIds).toEqual([42]);
-    expect(dataset.gamepetagentStarting).toBeUndefined();
+    expect(dataset.gameptagentStarting).toBeUndefined();
     expect(apiPostMock).toHaveBeenCalledTimes(1);
     const [endpoint, body] = apiPostMock.mock.calls[0] as [
       string,
       { pi_envs: Record<string, string> },
     ];
     expect(endpoint).toBe('/maa/instances/inst-lan/tasks/start');
-    expect(body.pi_envs?.PI_GAMEPETAGENT_RUN_PLAN).toBeUndefined();
+    expect(body.pi_envs?.PI_GAMEPTAGENT_RUN_PLAN).toBeUndefined();
   });
 });

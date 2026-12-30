@@ -6,7 +6,7 @@ import socket
 import tempfile
 import unittest
 
-from gamepetagent.agent import debug_hud
+from gameptagent.agent import debug_hud
 
 
 class DebugHudTelemetryTests(unittest.TestCase):

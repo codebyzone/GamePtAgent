@@ -63,7 +63,7 @@ describe('aggregator multi-identity storage', () => {
       authorName: '旅人乙',
       authorUid: '987654321',
     });
-    expect(JSON.parse(storage.get('gamepetagent.aggregator.identity') ?? '{}')).toEqual({
+    expect(JSON.parse(storage.get('gameptagent.aggregator.identity') ?? '{}')).toEqual({
       starCode: 'CD34EF56',
       authorName: '旅人乙',
       authorUid: '987654321',
@@ -124,7 +124,7 @@ describe('aggregator multi-identity storage', () => {
       }),
     ).toThrow();
 
-    storage.set('gamepetagent.aggregator.identities', '{corrupt');
+    storage.set('gameptagent.aggregator.identities', '{corrupt');
     expect(getAggregatorIdentityStore()).toEqual({ profiles: [], defaultId: null });
   });
 

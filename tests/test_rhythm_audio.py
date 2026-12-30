@@ -1,12 +1,12 @@
-"""Offline tests for the audio-side rhythm detector (``gamepetagent.agent.rhythm_audio``)."""
+"""Offline tests for the audio-side rhythm detector (``gameptagent.agent.rhythm_audio``)."""
 from __future__ import annotations
 
 import unittest
 
 import numpy as np
 
-from gamepetagent.agent import rhythm_audio as ra
-from gamepetagent.agent.rhythm_dsp import fir_filter, ncc
+from gameptagent.agent import rhythm_audio as ra
+from gameptagent.agent.rhythm_dsp import fir_filter, ncc
 
 TEMPLATE_DIR = ra.DEFAULT_TEMPLATE_DIR
 

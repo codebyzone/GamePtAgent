@@ -33,7 +33,7 @@ class InstallerPackagingTests(unittest.TestCase):
         return stage
 
     def test_nsis_is_unicode_user_writable_and_preserves_data(self):
-        raw = (ROOT / "build/installer/gamepetagent.nsi").read_bytes()
+        raw = (ROOT / "build/installer/gameptagent.nsi").read_bytes()
         self.assertTrue(raw.startswith(b"\xef\xbb\xbfUnicode true"))
         text = raw.decode("utf-8-sig")
         for expected in ('!include "MUI2.nsh"', 'MUI_LANGUAGE "SimpChinese"', 'MUI_LANGUAGE "English"',
@@ -81,7 +81,7 @@ class InstallerPackagingTests(unittest.TestCase):
         self.assertIn('!define APP_PROJECT "GamePtAgent"', text)
         self.assertIn('!define RUN_REG_KEY "Software\\Microsoft\\Windows\\CurrentVersion\\Run"', text)
         self.assertIn('Function un.CleanLegacyRunKeys', text)
-        self.assertIn('${If} $1 S== "gamepetagent"', text)
+        self.assertIn('${If} $1 S== "gameptagent"', text)
         self.assertIn('RMDir /r "$INSTDIR\\debug_exports"', text)
         self.assertIn('--no-elevation', text)
         self.assertIn('--clear-credentials', text)
@@ -101,8 +101,8 @@ class InstallerPackagingTests(unittest.TestCase):
             stage = self.stage(root)
             (stage / "ai").mkdir()
             (stage / "ai" / "mcp.py").write_bytes(b"pass")
-            (stage / ".gamepetagent-upgrade-old").mkdir()
-            (stage / ".gamepetagent-upgrade-old" / "stale.py").write_bytes(b"bad")
+            (stage / ".gameptagent-upgrade-old").mkdir()
+            (stage / ".gameptagent-upgrade-old" / "stale.py").write_bytes(b"bad")
             output = root / "artifacts/setup.exe"
 
             def compile_fixture(command, **kwargs):
@@ -135,7 +135,7 @@ class InstallerPackagingTests(unittest.TestCase):
                     restore.strip(),
                     "\n".join(f'Push "{name}"\nCall RestoreManagedEntry' for name in expected_entries),
                 )
-                forbidden_tokens = ('__pycache__', '.pdb', '.gamepetagent-upgrade-old\\') + tuple(
+                forbidden_tokens = ('__pycache__', '.pdb', '.gameptagent-upgrade-old\\') + tuple(
                     f'{d}\\' for d in sorted(release.USER_DATA_DIRS)
                 )
                 for forbidden in forbidden_tokens:
@@ -185,9 +185,9 @@ class InstallerPackagingTests(unittest.TestCase):
                         release.build_installer(stage, "0.2.2", output, makensis_path=Path("fake-makensis.exe"))
 
     def test_nsis_stashes_and_rolls_back_managed_entries_on_upgrade(self):
-        text = (ROOT / "build/installer/gamepetagent.nsi").read_text(encoding="utf-8-sig")
+        text = (ROOT / "build/installer/gameptagent.nsi").read_text(encoding="utf-8-sig")
         for expected in (
-            '!define UPGRADE_STASH_PREFIX ".gamepetagent-upgrade-old"',
+            '!define UPGRADE_STASH_PREFIX ".gameptagent-upgrade-old"',
             'Var /GLOBAL UpgradeStashDir',
             'Var /GLOBAL UpgradeStashError',
             'Var /GLOBAL UpgradeInstallPhase',
@@ -234,7 +234,7 @@ class InstallerPackagingTests(unittest.TestCase):
                 (root / "client/package.json").write_text('{"version":"2.7.1"}', encoding="utf-8")
                 stage = self.stage(root)
                 for rel, data in {
-                    "python/Lib/site-packages/gamepetagent/__init__.py": b"",
+                    "python/Lib/site-packages/gameptagent/__init__.py": b"",
                     "tasks/main.json": b"{}",
                     "options/Runtime.json": b"{}",
                     "resource/pipeline/core.json": b"{}",
@@ -242,9 +242,9 @@ class InstallerPackagingTests(unittest.TestCase):
                     p = stage / rel
                     p.parent.mkdir(parents=True, exist_ok=True)
                     p.write_bytes(data)
-                executable = root / 'gamepetagent.exe'
+                executable = root / 'gameptagent.exe'
                 executable.write_bytes(b'MZ-fixture-client')
-                (root / 'gamepetagentd.exe').write_bytes(b'MZ-fixture-daemon')
+                (root / 'gameptagentd.exe').write_bytes(b'MZ-fixture-daemon')
                 (root / "interface.json").write_text('{"version":"0.2.2"}')
                 source = root / "source.py"
                 source.write_text('pass')
@@ -285,7 +285,7 @@ class InstallerPackagingTests(unittest.TestCase):
     def test_real_makensis_command_line_preserves_install_directory(self):
         # No fixture normalization: run the real .onInit with a real /D= argument.
         # Removing the production input handling must change the observed target.
-        text = (ROOT / "build/installer/gamepetagent.nsi").read_text(encoding="utf-8-sig")
+        text = (ROOT / "build/installer/gameptagent.nsi").read_text(encoding="utf-8-sig")
         definitions = "\n".join(
             match.group(0) for match in
             re.finditer(r"(?ms)^!macro (\w+)[^\n]*\n.*?^!macroend[^\S\n]*$", text)
@@ -295,7 +295,7 @@ class InstallerPackagingTests(unittest.TestCase):
         input_instance = ('!insertmacro DefineInstallDirectoryInput'
                           if '!macro DefineInstallDirectoryInput' in text else '')
         suffix = "GamePtAgent-cli-test-" + uuid.uuid4().hex
-        with tempfile.TemporaryDirectory(prefix="gamepetagent-nsis-input-") as temp:
+        with tempfile.TemporaryDirectory(prefix="gameptagent-nsis-input-") as temp:
             root = Path(temp)
             executable = root / "input.exe"
             source = root / "input.nsi"
@@ -366,7 +366,7 @@ class InstallerPackagingTests(unittest.TestCase):
         # Run an isolated real MUI directory page, never the product installer.
         # The fixture only types raw text and clicks Next; the product leave callback
         # must preserve its hierarchy before NSIS sanitizes the special variable.
-        text = (ROOT / 'build/installer/gamepetagent.nsi').read_text(encoding='utf-8-sig')
+        text = (ROOT / 'build/installer/gameptagent.nsi').read_text(encoding='utf-8-sig')
         definitions = '\n'.join(
             match.group(0) for match in
             re.finditer(r'(?ms)^!macro (\w+)[^\n]*\n.*?^!macroend[^\S\n]*$', text)
@@ -378,7 +378,7 @@ class InstallerPackagingTests(unittest.TestCase):
         directory_leave = re.search(r'(?ms)^Function DirectoryLeave\n.*?^FunctionEnd', text).group(0)
         on_verify = re.search(r'(?ms)^Function \.onVerifyInstDir\n.*?^FunctionEnd', text).group(0)
         suffix = 'GamePtAgent-page-test-' + uuid.uuid4().hex
-        with tempfile.TemporaryDirectory(prefix='gamepetagent-nsis-page-') as temp:
+        with tempfile.TemporaryDirectory(prefix='gameptagent-nsis-page-') as temp:
             root = Path(temp)
             executable = root / 'page.exe'
             source = root / 'page.nsi'
@@ -426,7 +426,7 @@ class InstallerPackagingTests(unittest.TestCase):
     @unittest.skipUnless(release.find_makensis() is not None, "NSIS makensis not installed")
     def test_real_makensis_verify_directory_accepts_nonexistent_and_rejects_unsafe(self):
         # Compile the production macros, not a Python reimplementation of their policy.
-        text = (ROOT / "build/installer/gamepetagent.nsi").read_text(encoding="utf-8-sig")
+        text = (ROOT / "build/installer/gameptagent.nsi").read_text(encoding="utf-8-sig")
         macros = {
             match.group(1): match.group(0)
             for match in re.finditer(r"(?ms)^!macro (\w+)[^\n]*\n.*?^!macroend[^\S\n]*$", text)
@@ -538,7 +538,7 @@ class InstallerPackagingTests(unittest.TestCase):
                 '  FileWrite $R9 "reject_registers:$0|$1|$2|$3|$4|$5$\\r$\\n"',
             ])
 
-        with tempfile.TemporaryDirectory(prefix="gamepetagent-nsis-path-") as temp:
+        with tempfile.TemporaryDirectory(prefix="gameptagent-nsis-path-") as temp:
             root = Path(temp)
             executable = root / "verify-path.exe"
             source = root / "verify-path.nsi"
@@ -624,7 +624,7 @@ class InstallerPackagingTests(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt" and release.find_makensis() is not None, "Windows NSIS makensis not available")
     def test_real_makensis_clean_legacy_run_keys_isolated_registry(self):
-        text = (ROOT / "build/installer/gamepetagent.nsi").read_text(encoding="utf-8-sig")
+        text = (ROOT / "build/installer/gameptagent.nsi").read_text(encoding="utf-8-sig")
         normalize_macro = re.search(
             r"(?ms)^!macro DefineNormalizePath PREFIX\n.*?^!macroend[^\S\n]*$", text
         ).group(0)
@@ -642,7 +642,7 @@ class InstallerPackagingTests(unittest.TestCase):
                 check=False,
             )
         )
-        with tempfile.TemporaryDirectory(prefix="gamepetagent-nsis-runkeys-") as temp:
+        with tempfile.TemporaryDirectory(prefix="gameptagent-nsis-runkeys-") as temp:
             root = Path(temp)
             executable = root / "runkeys.exe"
             source = root / "runkeys.nsi"
@@ -667,10 +667,10 @@ class InstallerPackagingTests(unittest.TestCase):
                     '  FileOpen $R9 "$EXEDIR\\runkeys.txt" w',
                     '  ; Case 1a: quoted path with spaces & --autostart (tested sequentially; Registry names are case-insensitive)',
                     '  StrCpy $R6 "C:\\Program Files\\GamePtAgent Test"',
-                    f'  WriteRegStr HKCU "{test_key}" "gamepetagent" \'$\\"c:\\program files\\gamepetagent test\\GamePtAgent.exe$\\" --autostart\'',
+                    f'  WriteRegStr HKCU "{test_key}" "gameptagent" \'$\\"c:\\program files\\gameptagent test\\GamePtAgent.exe$\\" --autostart\'',
                     '  Call un.CleanLegacyRunKeys',
                     '  ClearErrors',
-                    f'  ReadRegStr $0 HKCU "{test_key}" "gamepetagent"',
+                    f'  ReadRegStr $0 HKCU "{test_key}" "gameptagent"',
                     '  ${If} ${Errors}',
                     '    FileWrite $R9 "case1_quoted:DELETED$\\r$\\n"',
                     '  ${Else}',
@@ -688,16 +688,16 @@ class InstallerPackagingTests(unittest.TestCase):
                     '  ${EndIf}',
                     '  ; Case 2a: quoted prefix collision must NOT delete C:\\GamePtAgent2\\GamePtAgent.exe',
                     '  StrCpy $R6 "C:\\GamePtAgent"',
-                    f'  WriteRegStr HKCU "{test_key}" "gamepetagent" \'$\\"C:\\GamePtAgent2\\GamePtAgent.exe$\\" --autostart\'',
+                    f'  WriteRegStr HKCU "{test_key}" "gameptagent" \'$\\"C:\\GamePtAgent2\\GamePtAgent.exe$\\" --autostart\'',
                     '  Call un.CleanLegacyRunKeys',
                     '  ClearErrors',
-                    f'  ReadRegStr $0 HKCU "{test_key}" "gamepetagent"',
+                    f'  ReadRegStr $0 HKCU "{test_key}" "gameptagent"',
                     '  ${If} ${Errors}',
                     '    FileWrite $R9 "case2_quoted:DELETED$\\r$\\n"',
                     '  ${Else}',
                     '    FileWrite $R9 "case2_quoted:KEPT$\\r$\\n"',
                     '  ${EndIf}',
-                    f'  DeleteRegValue HKCU "{test_key}" "gamepetagent"',
+                    f'  DeleteRegValue HKCU "{test_key}" "gameptagent"',
                     '  ; Case 2b: unquoted prefix collision must NOT delete C:\\GamePtAgent2\\GamePtAgent.exe',
                     f'  WriteRegStr HKCU "{test_key}" "MXU" \'C:\\GamePtAgent2\\GamePtAgent.exe --autostart\'',
                     '  Call un.CleanLegacyRunKeys',
@@ -710,10 +710,10 @@ class InstallerPackagingTests(unittest.TestCase):
                     '  ${EndIf}',
                     f'  DeleteRegValue HKCU "{test_key}" "MXU"',
                     '  ; Case 3: empty quotes "" must not match or delete',
-                    f'  WriteRegStr HKCU "{test_key}" "gamepetagent" \'$\\"$\\" C:\\GamePtAgent\\GamePtAgent.exe\'',
+                    f'  WriteRegStr HKCU "{test_key}" "gameptagent" \'$\\"$\\" C:\\GamePtAgent\\GamePtAgent.exe\'',
                     '  Call un.CleanLegacyRunKeys',
                     '  ClearErrors',
-                    f'  ReadRegStr $0 HKCU "{test_key}" "gamepetagent"',
+                    f'  ReadRegStr $0 HKCU "{test_key}" "gameptagent"',
                     '  ${If} ${Errors}',
                     '    FileWrite $R9 "case3_empty_quotes:DELETED$\\r$\\n"',
                     '  ${Else}',
@@ -742,7 +742,7 @@ class InstallerPackagingTests(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt" and release.find_makensis() is not None, "Windows NSIS makensis not installed")
     def test_real_makensis_upgrade_cleans_stale_files_preserves_data_and_rolls_back(self):
-        text = (ROOT / "build/installer/gamepetagent.nsi").read_text(encoding="utf-8-sig")
+        text = (ROOT / "build/installer/gameptagent.nsi").read_text(encoding="utf-8-sig")
         upgrade_block = text.split('Var /GLOBAL UpgradeStashDir', 1)[1].split('Section "$(Core)" SEC_CORE', 1)[0]
         upgrade_block = 'Var /GLOBAL UpgradeStashDir' + upgrade_block
         sec_core_body = text.split('Section "$(Core)" SEC_CORE', 1)[1].split('core_files_ready:', 1)[0]
@@ -790,7 +790,7 @@ class InstallerPackagingTests(unittest.TestCase):
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_bytes(data)
 
-        with tempfile.TemporaryDirectory(prefix="gamepetagent-nsis-upgrade-") as temp:
+        with tempfile.TemporaryDirectory(prefix="gameptagent-nsis-upgrade-") as temp:
             root = Path(temp).resolve()
             stage_v2 = root / "stage-v2"
             write_tree(stage_v2, {
@@ -811,7 +811,7 @@ class InstallerPackagingTests(unittest.TestCase):
             self.assertEqual((target_fresh / "GamePtAgent.exe").read_bytes(), b"MZ-v2")
             self.assertEqual((target_fresh / "tasks/main.json").read_bytes(), b'{"v":2}')
             self.assertEqual((target_fresh / "unrelated_note.txt").read_bytes(), b"keep-fresh")
-            self.assertEqual(list(target_fresh.glob(".gamepetagent-upgrade-old*")), [])
+            self.assertEqual(list(target_fresh.glob(".gameptagent-upgrade-old*")), [])
 
             # 1. Successful v1 -> v2 upgrade cleans stale files & leftover stash while preserving all user data.
             target_ok = root / "install-ok"
@@ -823,7 +823,7 @@ class InstallerPackagingTests(unittest.TestCase):
                 "resource/old.png": b"must-be-removed",
                 "tasks/main.json": b'{"v":1}',
                 "unrelated_note.txt": b"keep-me",
-                ".gamepetagent-upgrade-old/leftover.txt": b"prior-failed-backup",
+                ".gameptagent-upgrade-old/leftover.txt": b"prior-failed-backup",
             }
             for user_dir in sorted(release.USER_DATA_DIRS):
                 v1_files[f"{user_dir}/keep.txt"] = f"user-{user_dir}".encode()
@@ -838,7 +838,7 @@ class InstallerPackagingTests(unittest.TestCase):
             self.assertEqual((target_ok / "unrelated_note.txt").read_bytes(), b"keep-me")
             for user_dir in sorted(release.USER_DATA_DIRS):
                 self.assertEqual((target_ok / user_dir / "keep.txt").read_bytes(), f"user-{user_dir}".encode())
-            self.assertEqual(list(target_ok.glob(".gamepetagent-upgrade-old*")), [])
+            self.assertEqual(list(target_ok.glob(".gameptagent-upgrade-old*")), [])
 
             # 2. Install-phase error rolls back cleanly even after SetOutPath enters the last managed dir (tasks).
             target_fail = root / "install-fail"
@@ -856,7 +856,7 @@ class InstallerPackagingTests(unittest.TestCase):
             self.assertEqual((target_fail / "tasks/main.json").read_bytes(), b'{"v":1}')
             self.assertFalse((target_fail / "resource").exists(), "Partial new managed dir must be removed on rollback")
             self.assertEqual((target_fail / "config/user.json").read_bytes(), b"keep-config")
-            self.assertEqual(list(target_fail.glob(".gamepetagent-upgrade-old*")), [], "Stash dir must be removed after clean rollback")
+            self.assertEqual(list(target_fail.glob(".gameptagent-upgrade-old*")), [], "Stash dir must be removed after clean rollback")
 
             # 3. Stash-phase lock on one managed directory rolls back previously stashed entries cleanly.
             target_locked = root / "install-locked"
@@ -872,7 +872,7 @@ class InstallerPackagingTests(unittest.TestCase):
             self.assertEqual((target_locked / "GamePtAgent.exe").read_bytes(), b"MZ-v1")
             self.assertEqual((target_locked / "python/keep.py").read_bytes(), b"v1")
             self.assertEqual((target_locked / "tasks/main.json").read_bytes(), b'{"v":1}')
-            self.assertEqual(list(target_locked.glob(".gamepetagent-upgrade-old*")), [])
+            self.assertEqual(list(target_locked.glob(".gameptagent-upgrade-old*")), [])
 
     def test_zip_input_rejects_traversal_and_supports_a_wrapped_runtime(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -894,7 +894,7 @@ class InstallerPackagingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             compiler = Path(temp) / 'makensis.exe'
             compiler.write_bytes(b'MZ')
-            with mock.patch.dict(os.environ, {'GAMEPETAGENT_MAKENSIS': str(compiler)}):
+            with mock.patch.dict(os.environ, {'GAMEPTAGENT_MAKENSIS': str(compiler)}):
                 self.assertEqual(release.find_makensis(), compiler.resolve())
 
     def test_publish_requires_runtime_source_and_verifies_optional_setup(self):
@@ -997,7 +997,7 @@ class InstallerPackagingTests(unittest.TestCase):
             branch_ref = publish_release.render_download_section(version, tag, "release/0.3", assets=set())
             self.assertIn("/blob/release/0.3/docs/zh-cn/manual/macos.md", branch_ref)
             self.assertNotIn("release%2F0.3", branch_ref)
-            self.assertIn("请勿手动下载。\n\n<!-- GAMEPETAGENT-DOWNLOAD-TABLE:END -->", branch_ref)
+            self.assertIn("请勿手动下载。\n\n<!-- GAMEPTAGENT-DOWNLOAD-TABLE:END -->", branch_ref)
 
             # HTTPError is a URLError subclass; 403/404 must not be treated as transient.
             self.assertFalse(publish_release._is_transient_api_error(

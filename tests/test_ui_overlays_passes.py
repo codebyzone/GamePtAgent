@@ -6,8 +6,8 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from gamepetagent.agent.daily.runtime import FULL_ROI, OCRHit
-from gamepetagent.agent.ui_overlays import (
+from gameptagent.agent.daily.runtime import FULL_ROI, OCRHit
+from gameptagent.agent.ui_overlays import (
     BLOCKING_MODAL_ROI,
     BLOCKING_PROMPT_ROI,
     REWARD_BLANK_POINT,

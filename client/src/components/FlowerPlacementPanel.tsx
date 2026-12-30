@@ -67,7 +67,7 @@ async function startTask(label: string, params: Record<string, unknown>, onSucce
   const stop = () => active.abort();
   usePlacement.setState({ active, message: '' });
   const { unsubscribe, failureDetail } = trackFlowerProgress(message => usePlacement.setState({ message }));
-  document.addEventListener('gamepetagent-stop-tasks', stop);
+  document.addEventListener('gameptagent-stop-tasks', stop);
   try {
     await runWorkbenchTask({
       instanceId: FLOWER_INSTANCE_ID, taskName: 'flower_placement', label,
@@ -75,7 +75,7 @@ async function startTask(label: string, params: Record<string, unknown>, onSucce
       failureDetail,
     });
   } finally {
-    document.removeEventListener('gamepetagent-stop-tasks', stop);
+    document.removeEventListener('gameptagent-stop-tasks', stop);
     unsubscribe();
     usePlacement.setState({ active: null, ...(active.signal.aborted ? { message: '' } : {}) });
   }

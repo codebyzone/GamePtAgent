@@ -2,9 +2,9 @@ import { isTauri } from '@/utils/paths';
 import { loggers } from '@/utils/logger';
 import type { PageView } from '@/stores/types';
 
-export const DOCS_SITE_ORIGIN = 'https://gamepetagent.com';
+export const DOCS_SITE_ORIGIN = 'https://gameptagent.com';
 
-/** Verified live routes under https://gamepetagent.com/docs/ (and /en/docs/). */
+/** Verified live routes under https://gameptagent.com/docs/ (and /en/docs/). */
 export type DocsPagePath =
   | ''
   | 'manual/'

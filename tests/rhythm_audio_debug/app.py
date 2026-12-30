@@ -40,7 +40,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from gamepetagent.agent import rhythm_audio as ra
+from gameptagent.agent import rhythm_audio as ra
 
 from . import charts
 from .analysis import Recording, chart_hint, find_charts, load_recording, match_charts

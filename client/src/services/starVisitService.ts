@@ -32,7 +32,7 @@ import { dailyWindowReserved, reserveDailyWindow } from '@/services/explorationS
 import { syncDisplayProfile } from '@/services/displayProfileService';
 import { stopInstanceTasks, type RunCleanup } from '@/services/taskStopService';
 
-export const STAR_VISIT_INSTANCE_ID = 'gamepetagent-star-visit';
+export const STAR_VISIT_INSTANCE_ID = 'gameptagent-star-visit';
 export const STAR_VISIT_TASK_NAME = 'star_visit';
 export const STAR_VISIT_ENTRY = 'GamePtAgent_StarVisit';
 
@@ -83,7 +83,7 @@ let pending: Promise<boolean> | null = null;
 let cancellation: AbortController | null = null;
 
 /**
- * Match `src/gamepetagent/agent/star_visit.py::normalize_code` strictly:
+ * Match `src/gameptagent/agent/star_visit.py::normalize_code` strictly:
  * Keep the server prefix for verification against the game panel before typing.
  * Never silently truncate longer strings or accept all-digit UIDs.
  */

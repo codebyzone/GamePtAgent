@@ -8,7 +8,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from gamepetagent.agent.shop_layout_vision import (
+from gameptagent.agent.shop_layout_vision import (
     COIN_TEMPLATE_PATH,
     SHOP_TAB_TITLES,
     detect_coin_centers,

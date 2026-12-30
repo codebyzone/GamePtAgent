@@ -3067,12 +3067,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "gamepetagent-account"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-account"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "chrono",
  "log",
- "gamepetagent-storage",
+ "gameptagent-storage",
  "reqwest 0.12.28",
  "serde",
  "serde_json",
@@ -3080,15 +3080,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "gamepetagent-aggregator"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-aggregator"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "axum",
  "chrono",
  "flate2",
  "futures-util",
  "log",
- "gamepetagent-game-time",
+ "gameptagent-game-time",
  "regex",
  "reqwest 0.12.28",
  "serde",
@@ -3097,21 +3097,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "gamepetagent-app"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-app"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "axum",
  "chrono",
  "futures-util",
  "log",
- "gamepetagent-account",
- "gamepetagent-config",
- "gamepetagent-core",
- "gamepetagent-game-time",
- "gamepetagent-maa",
- "gamepetagent-notification",
- "gamepetagent-platform",
- "gamepetagent-storage",
+ "gameptagent-account",
+ "gameptagent-config",
+ "gameptagent-core",
+ "gameptagent-game-time",
+ "gameptagent-maa",
+ "gameptagent-notification",
+ "gameptagent-platform",
+ "gameptagent-storage",
  "serde",
  "serde_json",
  "sys-locale",
@@ -3122,16 +3122,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "gamepetagent-assets"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-assets"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "image",
  "sha2",
 ]
 
 [[package]]
-name = "gamepetagent-config"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-config"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -3140,8 +3140,8 @@ dependencies = [
  "iana-time-zone",
  "indexmap 2.13.0",
  "log",
- "gamepetagent-credentials",
- "gamepetagent-storage",
+ "gameptagent-credentials",
+ "gameptagent-storage",
  "serde",
  "serde_json",
  "sha2",
@@ -3151,8 +3151,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "gamepetagent-core"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-core"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3161,11 +3161,11 @@ dependencies = [
  "image",
  "libc",
  "log",
- "gamepetagent-config",
- "gamepetagent-maa",
- "gamepetagent-platform",
- "gamepetagent-storage",
- "gamepetagent-telemetry",
+ "gameptagent-config",
+ "gameptagent-maa",
+ "gameptagent-platform",
+ "gameptagent-storage",
+ "gameptagent-telemetry",
  "os_info",
  "regex",
  "ring",
@@ -3180,8 +3180,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "gamepetagent-credentials"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-credentials"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "security-framework 3.5.1",
  "windows 0.61.3",
@@ -3189,36 +3189,36 @@ dependencies = [
 ]
 
 [[package]]
-name = "gamepetagent-daemon"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-daemon"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "chrono",
  "clap",
  "log",
- "gamepetagent-aggregator",
- "gamepetagent-app",
- "gamepetagent-config",
- "gamepetagent-core",
- "gamepetagent-maa",
- "gamepetagent-platform",
- "gamepetagent-storage",
- "gamepetagent-telemetry",
- "gamepetagent-web",
+ "gameptagent-aggregator",
+ "gameptagent-app",
+ "gameptagent-config",
+ "gameptagent-core",
+ "gameptagent-maa",
+ "gameptagent-platform",
+ "gameptagent-storage",
+ "gameptagent-telemetry",
+ "gameptagent-web",
  "serde_json",
  "tempfile",
  "tokio",
 ]
 
 [[package]]
-name = "gamepetagent-game-time"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-game-time"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "chrono",
 ]
 
 [[package]]
-name = "gamepetagent-hdr"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-hdr"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "libloading 0.8.9",
  "log",
@@ -3229,19 +3229,19 @@ dependencies = [
 ]
 
 [[package]]
-name = "gamepetagent-island"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-island"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "chrono",
- "gamepetagent-game-time",
+ "gameptagent-game-time",
  "serde",
  "serde_json",
  "windows 0.61.3",
 ]
 
 [[package]]
-name = "gamepetagent-maa"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-maa"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3249,12 +3249,12 @@ dependencies = [
  "libloading 0.8.9",
  "log",
  "maa-framework",
- "gamepetagent-config",
- "gamepetagent-hdr",
- "gamepetagent-notification",
- "gamepetagent-platform",
- "gamepetagent-storage",
- "gamepetagent-telemetry",
+ "gameptagent-config",
+ "gameptagent-hdr",
+ "gameptagent-notification",
+ "gameptagent-platform",
+ "gameptagent-storage",
+ "gameptagent-telemetry",
  "notify-rust",
  "regex",
  "semver",
@@ -3271,17 +3271,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "gamepetagent-notification"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-notification"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
  "chrono",
  "getrandom 0.2.17",
  "log",
- "gamepetagent-config",
- "gamepetagent-credentials",
- "gamepetagent-storage",
+ "gameptagent-config",
+ "gameptagent-credentials",
+ "gameptagent-storage",
  "qrcode",
  "reqwest 0.12.28",
  "serde",
@@ -3292,36 +3292,36 @@ dependencies = [
 ]
 
 [[package]]
-name = "gamepetagent-platform"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-platform"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "log",
  "winsafe",
 ]
 
 [[package]]
-name = "gamepetagent-routes"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-routes"
+version = "2.7.1-gameptagent.36"
 dependencies = [
- "gamepetagent-storage",
+ "gameptagent-storage",
  "serde_json",
 ]
 
 [[package]]
-name = "gamepetagent-storage"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-storage"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
-name = "gamepetagent-telemetry"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-telemetry"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "image",
  "log",
- "gamepetagent-config",
- "gamepetagent-storage",
+ "gameptagent-config",
+ "gameptagent-storage",
  "machine-uid",
  "reqwest 0.12.28",
  "reqwest 0.13.4",
@@ -3338,16 +3338,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "gamepetagent-update"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-update"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "bytes",
  "flate2",
  "futures-util",
  "log",
- "gamepetagent-config",
- "gamepetagent-platform",
- "gamepetagent-storage",
+ "gameptagent-config",
+ "gameptagent-platform",
+ "gameptagent-storage",
  "reqwest 0.12.28",
  "semver",
  "serde",
@@ -3362,24 +3362,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "gamepetagent-web"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent-web"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "axum",
  "base64 0.22.1",
  "log",
- "gamepetagent-account",
- "gamepetagent-aggregator",
- "gamepetagent-app",
- "gamepetagent-assets",
- "gamepetagent-config",
- "gamepetagent-core",
- "gamepetagent-maa",
- "gamepetagent-notification",
- "gamepetagent-platform",
- "gamepetagent-storage",
- "gamepetagent-telemetry",
- "gamepetagent-update",
+ "gameptagent-account",
+ "gameptagent-aggregator",
+ "gameptagent-app",
+ "gameptagent-assets",
+ "gameptagent-config",
+ "gameptagent-core",
+ "gameptagent-maa",
+ "gameptagent-notification",
+ "gameptagent-platform",
+ "gameptagent-storage",
+ "gameptagent-telemetry",
+ "gameptagent-update",
  "rand 0.8.5",
  "reqwest 0.12.28",
  "rust-embed",
@@ -3557,8 +3557,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "gamepetagent"
-version = "2.7.1-gamepetagent.36"
+name = "gameptagent"
+version = "2.7.1-gameptagent.36"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3566,22 +3566,22 @@ dependencies = [
  "gdkwayland-sys",
  "gtk",
  "log",
- "gamepetagent-account",
- "gamepetagent-aggregator",
- "gamepetagent-app",
- "gamepetagent-assets",
- "gamepetagent-config",
- "gamepetagent-core",
- "gamepetagent-game-time",
- "gamepetagent-island",
- "gamepetagent-maa",
- "gamepetagent-notification",
- "gamepetagent-platform",
- "gamepetagent-routes",
- "gamepetagent-storage",
- "gamepetagent-telemetry",
- "gamepetagent-update",
- "gamepetagent-web",
+ "gameptagent-account",
+ "gameptagent-aggregator",
+ "gameptagent-app",
+ "gameptagent-assets",
+ "gameptagent-config",
+ "gameptagent-core",
+ "gameptagent-game-time",
+ "gameptagent-island",
+ "gameptagent-maa",
+ "gameptagent-notification",
+ "gameptagent-platform",
+ "gameptagent-routes",
+ "gameptagent-storage",
+ "gameptagent-telemetry",
+ "gameptagent-update",
+ "gameptagent-web",
  "qrcode",
  "reqwest 0.12.28",
  "semver",

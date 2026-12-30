@@ -6,15 +6,15 @@ import cv2
 import numpy as np
 import pytest
 
-from gamepetagent.agent import diagnostics, fishing_vision, ui_overlays
-from gamepetagent.agent.action import tree_chopping_controls
-from gamepetagent.agent.daily.runtime import Runtime
-from gamepetagent.agent.stamina import (
+from gameptagent.agent import diagnostics, fishing_vision, ui_overlays
+from gameptagent.agent.action import tree_chopping_controls
+from gameptagent.agent.daily.runtime import Runtime
+from gameptagent.agent.stamina import (
     EatFailure, FoodBagBackoff, FoodStatus, FoodVision, StaminaBlocked, StaminaDepleted,
     StaminaReady, StaminaService, StaminaStopped, StaminaTrigger, ToolIdlePolicy,
 )
-from gamepetagent.agent.stamina import engine
-from gamepetagent.agent.task_control import task_time
+from gameptagent.agent.stamina import engine
+from gameptagent.agent.task_control import task_time
 
 
 class RuntimeStub:
@@ -193,14 +193,14 @@ def test_ultrawide_hud_and_map_use_current_geometry(session):
 @pytest.mark.parametrize("mode", ["coastal", "bazaar", "inland"])
 @pytest.mark.parametrize("empty", [False, True])
 def test_fishing_task_result_and_ledger(session, monkeypatch, mode, empty, tmp_path):
-    from gamepetagent.agent.action import bazaar_bridge_fishing as bazaar
-    from gamepetagent.agent.action import coastal_fishing as coastal
-    from gamepetagent.agent.action import inland_lake_fishing as inland
-    from gamepetagent.agent import telemetry
-    from gamepetagent.agent.fishing_stats import FishingSessionTracker
-    from gamepetagent.agent.game_keys import GameKeys
-    from gamepetagent.agent.game_view import DisplayProfile
-    from gamepetagent.agent.network_recovery import NetworkOk
+    from gameptagent.agent.action import bazaar_bridge_fishing as bazaar
+    from gameptagent.agent.action import coastal_fishing as coastal
+    from gameptagent.agent.action import inland_lake_fishing as inland
+    from gameptagent.agent import telemetry
+    from gameptagent.agent.fishing_stats import FishingSessionTracker
+    from gameptagent.agent.game_keys import GameKeys
+    from gameptagent.agent.game_view import DisplayProfile
+    from gameptagent.agent.network_recovery import NetworkOk
 
     rt, food, service = session
     food.metrics = service.metrics
@@ -228,7 +228,7 @@ def test_fishing_task_result_and_ledger(session, monkeypatch, mode, empty, tmp_p
         world.sleep = rt.sleep
         world.ocr = rt.ocr
         monkeypatch.setattr(inland, "relative_camera", Mock(return_value=True))
-        monkeypatch.setattr("gamepetagent.agent.navigation.controller.relative_camera", Mock(return_value=True))
+        monkeypatch.setattr("gameptagent.agent.navigation.controller.relative_camera", Mock(return_value=True))
         result = inland.run_inland_lake_fishing(
             world, world, {"route_end_mode": "stop", "max_grid_steps": 30, "no_catch_stop_minutes": 0},
             fishing_vision=fish, coastal_vision=cast, food_vision=food, dialogue_detector=dialogue,

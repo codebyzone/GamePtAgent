@@ -49,7 +49,7 @@ Each user-facing task points its `entry` at a `DirectHit` node that invokes a Py
   "GamePtAgent_CoastalFishing": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.coastal_fishing",
+    "custom_action": "gameptagent.coastal_fishing",
     "custom_action_param": {
       "max_catches": 0,
       "bite_timeout": 18.0,
@@ -68,7 +68,7 @@ When a user changes an option in the UI, the option's `pipeline_override` overwr
 
 ### 2. Settings Carrier Nodes (`runtime_options.json`, `exploration.json`)
 
-Global options that affect every task (such as `FocusLostBehavior`, `GameDisplayProfile`, `MouseMotionSpeed`, and the 11 Resident Assist toggles) target carrier nodes bound to `"custom_action": "gamepetagent.feature_settings"`:
+Global options that affect every task (such as `FocusLostBehavior`, `GameDisplayProfile`, `MouseMotionSpeed`, and the 11 Resident Assist toggles) target carrier nodes bound to `"custom_action": "gameptagent.feature_settings"`:
 
 - `runtime_options.json`: `GamePtAgent_FocusLost` (`mode: "pause"`), `GamePtAgent_DisplayProfile` (`profile: "Windowed16x9"`), `GamePtAgent_MouseMotion` (`speed: "instant"`).
 - `exploration.json`: `GamePtAgent_Assist_Dialogue`, `GamePtAgent_Assist_DialogueChoice`, `GamePtAgent_Assist_Pickup`, `GamePtAgent_Assist_PickupFilter`, `GamePtAgent_Assist_Fishing`, `GamePtAgent_Assist_AutoEat`, `GamePtAgent_Assist_AutoJump`, `GamePtAgent_Assist_AutoSprint`, `GamePtAgent_Assist_AutoCatch`, `GamePtAgent_Assist_AutoBug`, `GamePtAgent_Assist_Rhythm`, `GamePtAgent_Assist_Rhythm_Audio`, `GamePtAgent_Assist_Cooking`, `GamePtAgent_Assist_Crafting`, `GamePtAgent_Assist_Footprints`, `GamePtAgent_Assist_Encyclopedia`.
@@ -88,44 +88,44 @@ These carrier nodes return `RunResult(success=True)` if executed directly; their
 
 All Python extensions register through decorators in `agent/registration.py` (`@agent_action` and `@agent_recognition`) when `agent/main.py` imports the 12 modules under `agent/action/` and 1 module under `agent/recognition/`.
 
-Custom actions live in the `gamepetagent.*` namespace, beside a few PascalCase utility and placeholder actions; the table below lists them. There is one custom recognition, `gamepetagent.ui_template`.
+Custom actions live in the `gameptagent.*` namespace, beside a few PascalCase utility and placeholder actions; the table below lists them. There is one custom recognition, `gameptagent.ui_template`.
 
 ### Custom Actions (`@agent_action`)
 
 | Registration Name | Python Class | Source File | Flags / Telemetry | Responsibility |
 | --- | --- | --- | --- | --- |
-| `gamepetagent.start_game` | `StartGameAction` | `agent/action/start_game.py` | `stop_on_failure=True` | Launches official launcher/game, handles patches and login, aborts queue on failure |
-| `gamepetagent.close_game` | `CloseGameAction` | `agent/action/close_game.py` | Standard | Closes game window gracefully, with optional timeout force-kill |
-| `gamepetagent.claim_mail` | `ClaimMailAction` | `agent/action/claim_tasks.py` | Standard | Opens Mailbox, claims attachments, optionally deletes read mail |
-| `gamepetagent.claim_events` | `ClaimEventsAction` | `agent/action/claim_tasks.py` | Standard | Claims Event Center check-ins and available event tabs |
-| `gamepetagent.claim_footprints` | `ClaimFootprintsAction` | `agent/action/claim_tasks.py` | Standard | Claims Loomix Footprints daily tasks and milestone rewards |
-| `gamepetagent.claim_encyclopedia` | `ClaimEncyclopediaAction` | `agent/action/claim_tasks.py` | Standard | Claims new discovery rewards across Omnidex categories |
-| `gamepetagent.claim_bazaar_daily` | `ClaimBazaarDailyAction` | `agent/action/claim_tasks.py` | Standard | Travels to Galactic Bazaar and completes daily social claims |
-| `gamepetagent.auto_navigate` | `AutoNavigateAction` | `agent/action/claim_tasks.py` | Standard | 3D navigation to Galactic Bazaar (via Elsasani), Elsasani, or custom Neighbor |
-| `gamepetagent.redeem_codes` | `RedeemCodesAction` | `agent/action/claim_tasks.py` | Standard | Redeems built-in launch codes and user-supplied gift codes |
-| `gamepetagent.coastal_fishing` | `CoastalFishingAction` | `agent/action/coastal_fishing.py` | Standard | Coastal patrol sprint, coastline segmentation, smooth 180-deg turn, `M`-map return to sea, and fishing (supports `patrol_only: true` via `GamePtAgent_CoastalPatrolTest`) |
-| `gamepetagent.bazaar_bridge_fishing` | `BazaarBridgeFishingAction` | `agent/action/bazaar_bridge_fishing.py` | Standard | Galactic Bazaar H-bridge patrol fishing with player-competition avoidance |
-| `gamepetagent.auto_cook` | `AutoCookAction` | `agent/action/cooking.py` | Standard | The old Auto-Cooking; no node uses it, and it goes after a stable period. Continuous stovetop cooking with configurable ingredient quality range (`blue`/`purple`/`gold`) and confirmation modal handling |
-| `gamepetagent.next.cooking_inventory_scan` | `CookingInventoryScanAction` | `agent/next/wiring/cooking_inventory_scan.py` | Standard | Refactored experimental task: opens All in Free Cook, reads each ingredient's type, stars and count page by page, and saves them to the account's cooking record; selects a stack it does not recognize to read its name and takes it out of the tray again, without using ingredients or cooking |
-| `gamepetagent.next.cooking_recipe_scan` | `CookingRecipeScanAction` | `agent/next/wiring/cooking_recipe_scan.py` | Standard | Refactored experimental task: opens the four recipe tabs, names dishes from their card pictures (checking one card first), reads proficiency, and saves them to the account's cooking record without cooking |
-| `gamepetagent.next.auto_cook` | `AutoCookNextAction` | `agent/next/wiring/cooking_auto_cook.py` | Standard | Auto-Cooking (`GamePtAgent_AutoCook`): cooks the selected dish or a recipe list in turn, splits the portions into rounds or stops after a number of rounds, can put chosen ingredients into slots, and checks the quality range before cooking |
-| `gamepetagent.next.value_cook` | `ValueCookNextAction` | `agent/next/wiring/cooking_value_cook.py` | Standard | Best-Value Cooking (`GamePtAgent_ValueCook`): reads the ingredients the selected Perfect dish can use, cooks the combinations whose sale price gains the most from rounding first, and moves on when an ingredient runs out; can also only write the plan |
-| `gamepetagent.next.album_scan` | `AlbumScanAction` | `agent/next/wiring/album_scan.py` | Standard | Used by **Sync Album** in the client: from the Omnidex home page, pages through the creature, plant, dish, furniture and outfit tabs, reads the names of collected items, and writes them to `cache/album-sync.json`; it only looks and scrolls |
-| `gamepetagent.next.bag_scan` | `BagScanAction` | `agent/next/wiring/bag_scan.py` | Standard | Used by **Scan Backpack** in the client: opens the backpack, pages through its furniture and clothing tabs, names items by the icons of the optional icon pack or those the client downloaded, by the pictures earlier scans kept, and by their order, selects the ones left to read their names in the details, reads the number in the corner, and writes them to `cache/bag-scan.json`; it only looks, scrolls, and selects items |
-| `gamepetagent.exploration` | `ExplorationAction` | `agent/action/exploration.py` | Standard | Resident Assist background loop driving all 11 exploration helpers |
-| `gamepetagent.feature_settings` | `FeatureSettingsAction` | `agent/action/daily_config.py` | Telemetry-silent | No-op carrier action storing `pipeline_override` settings on `GamePtAgent_FocusLost`, `GamePtAgent_DisplayProfile`, `GamePtAgent_MouseMotion`, and `GamePtAgent_Assist_*` |
-| `gamepetagent.daily_module` | `DailyModuleAction` | `agent/action/daily_tasks.py` | Standard | Dispatches single `[daily]` placeholder modules (`crop_market`, `galactic_bazaar`) |
-| `gamepetagent.shop_item_scan` | `ShopItemScanAction` | `agent/action/shop_item_scan.py` | Standard | Runs the Glenn's Goods item-scan key pipeline, including title/item OCR and aggregator publishing |
-| `gamepetagent.game_key` | `GameKeyAction` | `agent/action/game_key.py` | Telemetry-silent | Resolves and sends configured logical game key actions |
+| `gameptagent.start_game` | `StartGameAction` | `agent/action/start_game.py` | `stop_on_failure=True` | Launches official launcher/game, handles patches and login, aborts queue on failure |
+| `gameptagent.close_game` | `CloseGameAction` | `agent/action/close_game.py` | Standard | Closes game window gracefully, with optional timeout force-kill |
+| `gameptagent.claim_mail` | `ClaimMailAction` | `agent/action/claim_tasks.py` | Standard | Opens Mailbox, claims attachments, optionally deletes read mail |
+| `gameptagent.claim_events` | `ClaimEventsAction` | `agent/action/claim_tasks.py` | Standard | Claims Event Center check-ins and available event tabs |
+| `gameptagent.claim_footprints` | `ClaimFootprintsAction` | `agent/action/claim_tasks.py` | Standard | Claims Loomix Footprints daily tasks and milestone rewards |
+| `gameptagent.claim_encyclopedia` | `ClaimEncyclopediaAction` | `agent/action/claim_tasks.py` | Standard | Claims new discovery rewards across Omnidex categories |
+| `gameptagent.claim_bazaar_daily` | `ClaimBazaarDailyAction` | `agent/action/claim_tasks.py` | Standard | Travels to Galactic Bazaar and completes daily social claims |
+| `gameptagent.auto_navigate` | `AutoNavigateAction` | `agent/action/claim_tasks.py` | Standard | 3D navigation to Galactic Bazaar (via Elsasani), Elsasani, or custom Neighbor |
+| `gameptagent.redeem_codes` | `RedeemCodesAction` | `agent/action/claim_tasks.py` | Standard | Redeems built-in launch codes and user-supplied gift codes |
+| `gameptagent.coastal_fishing` | `CoastalFishingAction` | `agent/action/coastal_fishing.py` | Standard | Coastal patrol sprint, coastline segmentation, smooth 180-deg turn, `M`-map return to sea, and fishing (supports `patrol_only: true` via `GamePtAgent_CoastalPatrolTest`) |
+| `gameptagent.bazaar_bridge_fishing` | `BazaarBridgeFishingAction` | `agent/action/bazaar_bridge_fishing.py` | Standard | Galactic Bazaar H-bridge patrol fishing with player-competition avoidance |
+| `gameptagent.auto_cook` | `AutoCookAction` | `agent/action/cooking.py` | Standard | The old Auto-Cooking; no node uses it, and it goes after a stable period. Continuous stovetop cooking with configurable ingredient quality range (`blue`/`purple`/`gold`) and confirmation modal handling |
+| `gameptagent.next.cooking_inventory_scan` | `CookingInventoryScanAction` | `agent/next/wiring/cooking_inventory_scan.py` | Standard | Refactored experimental task: opens All in Free Cook, reads each ingredient's type, stars and count page by page, and saves them to the account's cooking record; selects a stack it does not recognize to read its name and takes it out of the tray again, without using ingredients or cooking |
+| `gameptagent.next.cooking_recipe_scan` | `CookingRecipeScanAction` | `agent/next/wiring/cooking_recipe_scan.py` | Standard | Refactored experimental task: opens the four recipe tabs, names dishes from their card pictures (checking one card first), reads proficiency, and saves them to the account's cooking record without cooking |
+| `gameptagent.next.auto_cook` | `AutoCookNextAction` | `agent/next/wiring/cooking_auto_cook.py` | Standard | Auto-Cooking (`GamePtAgent_AutoCook`): cooks the selected dish or a recipe list in turn, splits the portions into rounds or stops after a number of rounds, can put chosen ingredients into slots, and checks the quality range before cooking |
+| `gameptagent.next.value_cook` | `ValueCookNextAction` | `agent/next/wiring/cooking_value_cook.py` | Standard | Best-Value Cooking (`GamePtAgent_ValueCook`): reads the ingredients the selected Perfect dish can use, cooks the combinations whose sale price gains the most from rounding first, and moves on when an ingredient runs out; can also only write the plan |
+| `gameptagent.next.album_scan` | `AlbumScanAction` | `agent/next/wiring/album_scan.py` | Standard | Used by **Sync Album** in the client: from the Omnidex home page, pages through the creature, plant, dish, furniture and outfit tabs, reads the names of collected items, and writes them to `cache/album-sync.json`; it only looks and scrolls |
+| `gameptagent.next.bag_scan` | `BagScanAction` | `agent/next/wiring/bag_scan.py` | Standard | Used by **Scan Backpack** in the client: opens the backpack, pages through its furniture and clothing tabs, names items by the icons of the optional icon pack or those the client downloaded, by the pictures earlier scans kept, and by their order, selects the ones left to read their names in the details, reads the number in the corner, and writes them to `cache/bag-scan.json`; it only looks, scrolls, and selects items |
+| `gameptagent.exploration` | `ExplorationAction` | `agent/action/exploration.py` | Standard | Resident Assist background loop driving all 11 exploration helpers |
+| `gameptagent.feature_settings` | `FeatureSettingsAction` | `agent/action/daily_config.py` | Telemetry-silent | No-op carrier action storing `pipeline_override` settings on `GamePtAgent_FocusLost`, `GamePtAgent_DisplayProfile`, `GamePtAgent_MouseMotion`, and `GamePtAgent_Assist_*` |
+| `gameptagent.daily_module` | `DailyModuleAction` | `agent/action/daily_tasks.py` | Standard | Dispatches single `[daily]` placeholder modules (`crop_market`, `galactic_bazaar`) |
+| `gameptagent.shop_item_scan` | `ShopItemScanAction` | `agent/action/shop_item_scan.py` | Standard | Runs the Glenn's Goods item-scan key pipeline, including title/item OCR and aggregator publishing |
+| `gameptagent.game_key` | `GameKeyAction` | `agent/action/game_key.py` | Telemetry-silent | Resolves and sends configured logical game key actions |
 | `PressConfiguredKeyAction` | `PressConfiguredKeyAction` | `agent/action/game_key.py` | Telemetry-silent | Sends the key configured on `GamePtAgent_Key_*` nodes in `game_keys.json` |
 | `LogMessageAction` | `LogMessageAction` | `agent/action/daily_config.py` | Telemetry-silent | Writes `message` to `message_log` via `GamePtAgent_Daily_Message` |
 | `DailyRoutineAction` | `DailyRoutineAction` | `agent/action/daily_tasks.py` | `stop_on_failure=True` | Orchestrator for the `[daily]` development placeholder (`GamePtAgent_DailyRoutine`) |
 | `InspectUIAction` | `InspectUIAction` | `agent/action/daily_tasks.py` | Telemetry-silent | Captures tagged UI frames and OCR dumps for `inspect_daily_ui` (`developer` group) |
 
 > [!NOTE]
-> `agent/registration.py` also lists `"gamepetagent.daily_config"` in `_TELEMETRY_SILENT_ACTIONS` alongside `LogMessageAction`, `InspectUIAction`, `PressConfiguredKeyAction`, `gamepetagent.feature_settings`, and `gamepetagent.game_key` as reserved silent names. `gamepetagent.shop_item_scan` is a user-facing task and is not telemetry-silent.
+> `agent/registration.py` also lists `"gameptagent.daily_config"` in `_TELEMETRY_SILENT_ACTIONS` alongside `LogMessageAction`, `InspectUIAction`, `PressConfiguredKeyAction`, `gameptagent.feature_settings`, and `gameptagent.game_key` as reserved silent names. `gameptagent.shop_item_scan` is a user-facing task and is not telemetry-silent.
 
-### Custom Recognition (`gamepetagent.ui_template`)
+### Custom Recognition (`gameptagent.ui_template`)
 
 `UITemplateRecognition` (`agent/recognition/ui_template.py`) performs brightness-thresholded or HSV color-filtered template matching via `cv2.matchTemplate(..., cv2.TM_CCORR_NORMED)` against assets inside `resource/image/`.
 

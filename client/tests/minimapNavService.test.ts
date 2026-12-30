@@ -398,7 +398,7 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
   it('refuses to run without pausing Resident Assist when a non-assist backend flow is running alone', async () => {
     mocks.backendStates = {
       instances: {
-        'gamepetagent-star-visit': { isRunning: true },
+        'gameptagent-star-visit': { isRunning: true },
       },
     };
 
@@ -510,7 +510,7 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
     expect(mocks.toastError).not.toHaveBeenCalled();
   });
 
-  it('aborts and releases reservation if a store instance or gamepetagentStarting becomes busy during reserveDailyWindow', async () => {
+  it('aborts and releases reservation if a store instance or gameptagentStarting becomes busy during reserveDailyWindow', async () => {
     mocks.backendStates = {
       instances: {
         [EXPLORATION_INSTANCE_ID]: { isRunning: true },
@@ -543,7 +543,7 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
     expect(mocks.dailyReserved).toBe(false);
     expect(mocks.toastError).not.toHaveBeenCalled();
 
-    // Also test document.documentElement.dataset.gamepetagentStarting === 'yes'
+    // Also test document.documentElement.dataset.gameptagentStarting === 'yes'
     vi.clearAllMocks();
     useAppStore.setState({
       instances: [
@@ -557,7 +557,7 @@ describe('minimapNavService daily window reservation & concurrency guards', () =
       ],
     });
     vi.stubGlobal('document', {
-      documentElement: { dataset: { gamepetagentStarting: 'yes' } },
+      documentElement: { dataset: { gameptagentStarting: 'yes' } },
     });
     mocks.reserveDailyWindow.mockImplementation(defaultReserveBehavior());
 

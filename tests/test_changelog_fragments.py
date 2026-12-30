@@ -148,38 +148,38 @@ class PrepareReleaseWithFragmentsTests(unittest.TestCase):
             ("build/resource-models.lock.json", '{"files": []}\n'),
             (
                 "client/package.json",
-                f'{{\n  "name": "gamepetagent-client",\n  "version": "{client_version}",\n  "private": true\n}}\n',
+                f'{{\n  "name": "gameptagent-client",\n  "version": "{client_version}",\n  "private": true\n}}\n',
             ),
             ("client/src-tauri/tauri.conf.json", '{\n  "version": "../package.json"\n}\n'),
             (
                 "client/src-tauri/Cargo.toml",
                 '[workspace]\n'
-                'members = [".", "crates/gamepetagent-core", "crates/gamepetagent-daemon"]\n'
+                'members = [".", "crates/gameptagent-core", "crates/gameptagent-daemon"]\n'
                 'resolver = "2"\n\n'
                 '[workspace.package]\n'
                 f'version = "{cargo_ver}"\n\n'
                 '[package]\n'
-                'name = "gamepetagent"\n'
+                'name = "gameptagent"\n'
                 'version.workspace = true\n',
             ),
             (
-                "client/src-tauri/crates/gamepetagent-core/Cargo.toml",
-                '[package]\nname = "gamepetagent-core"\nversion.workspace = true\n',
+                "client/src-tauri/crates/gameptagent-core/Cargo.toml",
+                '[package]\nname = "gameptagent-core"\nversion.workspace = true\n',
             ),
             (
-                "client/src-tauri/crates/gamepetagent-daemon/Cargo.toml",
-                '[package]\nname = "gamepetagent-daemon"\nversion.workspace = true\n',
+                "client/src-tauri/crates/gameptagent-daemon/Cargo.toml",
+                '[package]\nname = "gameptagent-daemon"\nversion.workspace = true\n',
             ),
             (
                 "client/src-tauri/Cargo.lock",
                 '[[package]]\n'
-                'name = "gamepetagent-core"\n'
+                'name = "gameptagent-core"\n'
                 f'version = "{cargo_ver}"\n\n'
                 '[[package]]\n'
-                'name = "gamepetagent-daemon"\n'
+                'name = "gameptagent-daemon"\n'
                 f'version = "{cargo_ver}"\n\n'
                 '[[package]]\n'
-                'name = "gamepetagent"\n'
+                'name = "gameptagent"\n'
                 f'version = "{cargo_ver}"\n\n'
                 '[[package]]\n'
                 'name = "serde"\n'
@@ -551,7 +551,7 @@ class PrepareReleaseWithFragmentsTests(unittest.TestCase):
                 Path(tmp),
                 changelog_text="# 更新日志\n\n## [0.2.4] - 2026-12-09\n\n- (旧版) 条目。 @dev\n",
                 interface_version="0.2.4",
-                client_version="2.7.1-gamepetagent.24",
+                client_version="2.7.1-gameptagent.24",
             )
             subprocess.run(["git", "tag", "v0.2.4"], cwd=root, check=True)
             (root / "client/src").mkdir(parents=True, exist_ok=True)
@@ -560,34 +560,34 @@ class PrepareReleaseWithFragmentsTests(unittest.TestCase):
             subprocess.run(["git", "commit", "-m", "feat(client): change"], cwd=root, check=True, capture_output=True)
 
             tauri_before = (root / "client/src-tauri/tauri.conf.json").read_text(encoding="utf-8")
-            core_before = (root / "client/src-tauri/crates/gamepetagent-core/Cargo.toml").read_text(encoding="utf-8")
-            daemon_before = (root / "client/src-tauri/crates/gamepetagent-daemon/Cargo.toml").read_text(encoding="utf-8")
+            core_before = (root / "client/src-tauri/crates/gameptagent-core/Cargo.toml").read_text(encoding="utf-8")
+            daemon_before = (root / "client/src-tauri/crates/gameptagent-daemon/Cargo.toml").read_text(encoding="utf-8")
 
             with mock.patch.object(publish_release, "ROOT", root):
                 publish_release.maybe_bump_client_version("0.2.4")
                 publish_release.sync_cargo_workspace_version(release.expected_client_version(root))
 
-            self.assertEqual(release.expected_client_version(root), "2.7.1-gamepetagent.25")
+            self.assertEqual(release.expected_client_version(root), "2.7.1-gameptagent.25")
             manifest = tomllib.loads((root / "client/src-tauri/Cargo.toml").read_text(encoding="utf-8"))
-            self.assertEqual(manifest["workspace"]["package"]["version"], "2.7.1-gamepetagent.25")
+            self.assertEqual(manifest["workspace"]["package"]["version"], "2.7.1-gameptagent.25")
             lock = tomllib.loads((root / "client/src-tauri/Cargo.lock").read_text(encoding="utf-8"))
             versions = {pkg["name"]: pkg["version"] for pkg in lock["package"]}
             self.assertEqual(
                 versions,
                 {
-                    "gamepetagent-core": "2.7.1-gamepetagent.25",
-                    "gamepetagent-daemon": "2.7.1-gamepetagent.25",
-                    "gamepetagent": "2.7.1-gamepetagent.25",
+                    "gameptagent-core": "2.7.1-gameptagent.25",
+                    "gameptagent-daemon": "2.7.1-gameptagent.25",
+                    "gameptagent": "2.7.1-gameptagent.25",
                     "serde": "1.0.219",
                 },
             )
             self.assertEqual((root / "client/src-tauri/tauri.conf.json").read_text(encoding="utf-8"), tauri_before)
             self.assertEqual(
-                (root / "client/src-tauri/crates/gamepetagent-core/Cargo.toml").read_text(encoding="utf-8"),
+                (root / "client/src-tauri/crates/gameptagent-core/Cargo.toml").read_text(encoding="utf-8"),
                 core_before,
             )
             self.assertEqual(
-                (root / "client/src-tauri/crates/gamepetagent-daemon/Cargo.toml").read_text(encoding="utf-8"),
+                (root / "client/src-tauri/crates/gameptagent-daemon/Cargo.toml").read_text(encoding="utf-8"),
                 daemon_before,
             )
 
@@ -597,22 +597,22 @@ class PrepareReleaseWithFragmentsTests(unittest.TestCase):
                 Path(tmp),
                 changelog_text="# 更新日志\n\n## [0.2.4] - 2026-12-09\n\n- (旧版) 条目。 @dev\n",
                 interface_version="0.2.4",
-                client_version="2.7.1-gamepetagent.25",
-                cargo_version="2.7.1-gamepetagent.24",
+                client_version="2.7.1-gameptagent.25",
+                cargo_version="2.7.1-gameptagent.24",
             )
             with mock.patch.object(publish_release, "ROOT", root):
-                publish_release.sync_cargo_workspace_version("2.7.1-gamepetagent.25")
+                publish_release.sync_cargo_workspace_version("2.7.1-gameptagent.25")
 
             manifest = tomllib.loads((root / "client/src-tauri/Cargo.toml").read_text(encoding="utf-8"))
-            self.assertEqual(manifest["workspace"]["package"]["version"], "2.7.1-gamepetagent.25")
+            self.assertEqual(manifest["workspace"]["package"]["version"], "2.7.1-gameptagent.25")
             lock = tomllib.loads((root / "client/src-tauri/Cargo.lock").read_text(encoding="utf-8"))
             versions = {pkg["name"]: pkg["version"] for pkg in lock["package"]}
             self.assertEqual(
                 versions,
                 {
-                    "gamepetagent-core": "2.7.1-gamepetagent.25",
-                    "gamepetagent-daemon": "2.7.1-gamepetagent.25",
-                    "gamepetagent": "2.7.1-gamepetagent.25",
+                    "gameptagent-core": "2.7.1-gameptagent.25",
+                    "gameptagent-daemon": "2.7.1-gameptagent.25",
+                    "gameptagent": "2.7.1-gameptagent.25",
                     "serde": "1.0.219",
                 },
             )
@@ -621,7 +621,7 @@ class PrepareReleaseWithFragmentsTests(unittest.TestCase):
                 mock.patch.object(publish_release, "ROOT", root),
                 mock.patch.object(publish_release, "replace_once", side_effect=AssertionError("should not rewrite")),
             ):
-                publish_release.sync_cargo_workspace_version("2.7.1-gamepetagent.25")
+                publish_release.sync_cargo_workspace_version("2.7.1-gameptagent.25")
 
     def test_verify_client_versions_rejects_drift(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -630,9 +630,9 @@ class PrepareReleaseWithFragmentsTests(unittest.TestCase):
             for filename, old, new, error in (
                 ("tauri.conf.json", "../package.json", "1.0.0", "tauri.conf.json"),
                 ("Cargo.toml", "1.0.0", "0.9.0", "workspace.package"),
-                ("crates/gamepetagent-core/Cargo.toml", "version.workspace = true", 'version = "1.0.0"', "version.workspace"),
-                ("Cargo.lock", "1.0.0", "0.9.0", "gamepetagent-core"),
-                ("Cargo.lock", "gamepetagent-daemon", "other", "gamepetagent-daemon"),
+                ("crates/gameptagent-core/Cargo.toml", "version.workspace = true", 'version = "1.0.0"', "version.workspace"),
+                ("Cargo.lock", "1.0.0", "0.9.0", "gameptagent-core"),
+                ("Cargo.lock", "gameptagent-daemon", "other", "gameptagent-daemon"),
             ):
                 with self.subTest(filename=filename, old=old):
                     path = root / "client/src-tauri" / filename
@@ -659,13 +659,13 @@ class PrepareReleaseWithFragmentsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "client").mkdir(parents=True)
-            (root / "client/package.json").write_text('{"version": "2.7.1-gamepetagent.24"}\n', encoding="utf-8")
-            self.assertEqual(release.expected_client_version(root), "2.7.1-gamepetagent.24")
+            (root / "client/package.json").write_text('{"version": "2.7.1-gameptagent.24"}\n', encoding="utf-8")
+            self.assertEqual(release.expected_client_version(root), "2.7.1-gameptagent.24")
 
     def test_prepare_release_e2e_commits_synced_cargo_workspace_files(self):
         cases = (
-            ("auto_bump", "2.7.1-gamepetagent.24", "2.7.1-gamepetagent.24", "2.7.1-gamepetagent.25", True),
-            ("manual_bump", "2.7.1-gamepetagent.25", "2.7.1-gamepetagent.24", "2.7.1-gamepetagent.25", False),
+            ("auto_bump", "2.7.1-gameptagent.24", "2.7.1-gameptagent.24", "2.7.1-gameptagent.25", True),
+            ("manual_bump", "2.7.1-gameptagent.25", "2.7.1-gameptagent.24", "2.7.1-gameptagent.25", False),
         )
         for case_name, client_ver, cargo_ver, expected_ver, expect_pkg_modified in cases:
             with self.subTest(case=case_name), tempfile.TemporaryDirectory() as tmp:
@@ -678,16 +678,16 @@ class PrepareReleaseWithFragmentsTests(unittest.TestCase):
                         "- (旧版) 历史条目。 @dev\n"
                     ),
                     interface_version="0.2.4",
-                    client_version="2.7.1-gamepetagent.24",
-                    cargo_version="2.7.1-gamepetagent.24",
+                    client_version="2.7.1-gameptagent.24",
+                    cargo_version="2.7.1-gameptagent.24",
                 )
                 subprocess.run(["git", "tag", "v0.2.4"], cwd=root, check=True)
 
                 (root / "client/src").mkdir(parents=True, exist_ok=True)
                 (root / "client/src/app.ts").write_text("export const v = 2;\n", encoding="utf-8")
-                if client_ver != "2.7.1-gamepetagent.24":
+                if client_ver != "2.7.1-gameptagent.24":
                     (root / "client/package.json").write_text(
-                        f'{{\n  "name": "gamepetagent-client",\n  "version": "{client_ver}",\n  "private": true\n}}\n',
+                        f'{{\n  "name": "gameptagent-client",\n  "version": "{client_ver}",\n  "private": true\n}}\n',
                         encoding="utf-8",
                     )
                 (root / "changelog.d/e2e.feat.md").write_text(
@@ -761,9 +761,9 @@ class PrepareReleaseWithFragmentsTests(unittest.TestCase):
                 self.assertEqual(
                     {pkg["name"]: pkg["version"] for pkg in lock["package"] if not pkg.get("source")},
                     {
-                        "gamepetagent-core": expected_ver,
-                        "gamepetagent-daemon": expected_ver,
-                        "gamepetagent": expected_ver,
+                        "gameptagent-core": expected_ver,
+                        "gameptagent-daemon": expected_ver,
+                        "gameptagent": expected_ver,
                     },
                 )
 

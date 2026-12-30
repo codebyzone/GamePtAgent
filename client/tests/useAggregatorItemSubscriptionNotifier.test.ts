@@ -102,7 +102,7 @@ describe('subscription receipts', () => {
   });
 });
 
-const storageKey = 'gamepetagent.aggregator.itemSubscriptions';
+const storageKey = 'gameptagent.aggregator.itemSubscriptions';
 
 afterEach(() => {
   hookHarness.clear();

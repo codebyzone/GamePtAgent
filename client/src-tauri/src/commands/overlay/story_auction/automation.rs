@@ -40,7 +40,7 @@ struct WorkerProcess {
 
 impl WorkerProcess {
     fn new(child: Child) -> Self {
-        let job = gamepetagent_maa::child_process_job(&child)
+        let job = gameptagent_maa::child_process_job(&child)
             .map_err(|err| {
                 log::warn!("Story auction: failed to bind worker Job Object: {err}");
             })
@@ -159,12 +159,12 @@ fn run(
     free: [f64; 2],
     events: Channel<String>,
 ) -> Result<Outcome, &'static str> {
-    let root = gamepetagent_storage::get_exe_directory().map_err(|err| {
+    let root = gameptagent_storage::get_exe_directory().map_err(|err| {
         log::warn!("Story auction: failed to resolve executable directory: {err}");
         FAILED
     })?;
     let python =
-        gamepetagent_maa::resolve_agent_exec_path("./python/python.exe", &root.to_string_lossy());
+        gameptagent_maa::resolve_agent_exec_path("./python/python.exe", &root.to_string_lossy());
     let mut command = Command::new(&python);
     // A source checkout uses the Maa wheel's own binaries, a package uses maafw/.
     let binaries = root.join("maafw");
@@ -173,11 +173,11 @@ fn run(
     }
     let child = command
         .creation_flags(0x08000000)
-        .args(["-m", "gamepetagent.agent.story_auction"])
+        .args(["-m", "gameptagent.agent.story_auction"])
         .arg(hwnd.to_string())
         .args(solo.into_iter().chain(free).map(|s| s.to_string()))
         .current_dir(&root)
-        .env("GAMEPETAGENT_ROOT", &root)
+        .env("GAMEPTAGENT_ROOT", &root)
         .env("PYTHONUTF8", "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

@@ -31,16 +31,16 @@ import {
 } from '@/utils/photoAlbum';
 
 export type PhotoAlbumSource = 'game' | ScreenshotSource;
-const STORAGE_SOURCE_KEY = 'gamepetagent.photoAlbum.source';
-const STORAGE_FOLDER_KEY = 'gamepetagent.photoAlbum.fishingFolder';
-const STORAGE_CUSTOM_DIR_KEY = 'gamepetagent.photoAlbum.customDir';
-const STORAGE_FEAST_FOLDER_KEY = 'gamepetagent.photoAlbum.feastFolder';
-const STORAGE_FEAST_CUSTOM_KEY = 'gamepetagent.photoAlbum.feastCustomDir';
-const STORAGE_GAME_DIR_KEY = 'gamepetagent.photoAlbum.gameDir';
-const STORAGE_EXPORT_DIR_KEY = 'gamepetagent.photoAlbum.exportDir';
-const STORAGE_QUALITY_KEY = 'gamepetagent.photoAlbum.quality';
-const STORAGE_INCREMENTAL_KEY = 'gamepetagent.photoAlbum.incremental';
-const STORAGE_UID_SUBFOLDER_KEY = 'gamepetagent.photoAlbum.uidSubfolder';
+const STORAGE_SOURCE_KEY = 'gameptagent.photoAlbum.source';
+const STORAGE_FOLDER_KEY = 'gameptagent.photoAlbum.fishingFolder';
+const STORAGE_CUSTOM_DIR_KEY = 'gameptagent.photoAlbum.customDir';
+const STORAGE_FEAST_FOLDER_KEY = 'gameptagent.photoAlbum.feastFolder';
+const STORAGE_FEAST_CUSTOM_KEY = 'gameptagent.photoAlbum.feastCustomDir';
+const STORAGE_GAME_DIR_KEY = 'gameptagent.photoAlbum.gameDir';
+const STORAGE_EXPORT_DIR_KEY = 'gameptagent.photoAlbum.exportDir';
+const STORAGE_QUALITY_KEY = 'gameptagent.photoAlbum.quality';
+const STORAGE_INCREMENTAL_KEY = 'gameptagent.photoAlbum.incremental';
+const STORAGE_UID_SUBFOLDER_KEY = 'gameptagent.photoAlbum.uidSubfolder';
 
 export interface PhotoAlbumAccount {
   uid: string;
@@ -576,7 +576,7 @@ export async function exportLocalPhotos(
       const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
         byte.toString(16).padStart(2, '0'),
       ).join('');
-      const tmpPath = joinNative(targetDir, 'gamepetagent-' + token + '.tmp');
+      const tmpPath = joinNative(targetDir, 'gameptagent-' + token + '.tmp');
       await writeFile(tmpPath, decoded.bytes, { createNew: true });
       try {
         const published = await invoke<boolean>('publish_album_photo', {

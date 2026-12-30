@@ -27,7 +27,7 @@ import { installControlMotion } from './utils/controlMotion';
 import i18n from './i18n';
 import { useTranslation } from 'react-i18next';
 import './index.css';
-import './gamepetagent.css';
+import './gameptagent.css';
 
 // The overlay WebViews share this entry but never mount the desktop workspace.
 // Keep its page modules and their data out of the overlay startup graph.
@@ -101,8 +101,8 @@ class MinimapErrorBoundary extends React.Component<
 }
 
 if (isFishingOverlay) {
-  document.documentElement.classList.add('gamepetagent-overlay-window');
-  document.body.classList.add('gamepetagent-overlay-window');
+  document.documentElement.classList.add('gameptagent-overlay-window');
+  document.body.classList.add('gameptagent-overlay-window');
 } else if (isMinimapWindow) {
   document.documentElement.classList.add('minimap-transparent');
 } else if (!isDebugOverlay) {

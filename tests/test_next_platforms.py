@@ -10,22 +10,22 @@ from unittest.mock import patch
 
 import numpy as np
 
-from gamepetagent.agent.daily.runtime import Runtime
-from gamepetagent.agent.game_keys import GameKeys
-from gamepetagent.agent.mac import pointer, window
-from gamepetagent.agent.mac.controller import MacController
-from gamepetagent.agent.mac.input import MacForegroundInput
-from gamepetagent.agent.navigation.controller import LinuxForegroundInput
-from gamepetagent.agent.next.l1 import runtime_adapter
-from gamepetagent.agent.next.l1.ops import Sent
-from gamepetagent.agent.next.l1.runtime_adapter import RuntimeOps
-from gamepetagent.agent.next.l2.cooking_catalog import CookingCatalogVision
-from gamepetagent.agent.next.l2.cooking_inventory import CookingInventoryVision, DetectionFailed
-from gamepetagent.agent.task_control import TaskStopped
+from gameptagent.agent.daily.runtime import Runtime
+from gameptagent.agent.game_keys import GameKeys
+from gameptagent.agent.mac import pointer, window
+from gameptagent.agent.mac.controller import MacController
+from gameptagent.agent.mac.input import MacForegroundInput
+from gameptagent.agent.navigation.controller import LinuxForegroundInput
+from gameptagent.agent.next.l1 import runtime_adapter
+from gameptagent.agent.next.l1.ops import Sent
+from gameptagent.agent.next.l1.runtime_adapter import RuntimeOps
+from gameptagent.agent.next.l2.cooking_catalog import CookingCatalogVision
+from gameptagent.agent.next.l2.cooking_inventory import CookingInventoryVision, DetectionFailed
+from gameptagent.agent.task_control import TaskStopped
 
 FRAME = np.zeros((720, 1280, 3), np.uint8)
-CATALOG = "gamepetagent.agent.next.l2.cooking_catalog"
-INVENTORY = "gamepetagent.agent.next.l2.cooking_inventory"
+CATALOG = "gameptagent.agent.next.l2.cooking_catalog"
+INVENTORY = "gameptagent.agent.next.l2.cooking_inventory"
 
 
 class Job:

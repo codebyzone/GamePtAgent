@@ -1907,7 +1907,7 @@ export default {
     versions: '版本信息',
     interfaceVersion: '{{name}} 版本',
     maafwVersion: 'maafw 版本',
-    gamepetagentVersion: 'gamepetagent 版本',
+    gameptagentVersion: 'gameptagent 版本',
     environment: '运行环境',
     envTauri: 'Tauri 桌面端',
     envBrowser: '浏览器',
@@ -2967,7 +2967,7 @@ export default {
     skillTitle: 'Skill：复制到 ~/.claude/skills 或 ~/.codex/skills',
     promptTitle: '然后可以这样说',
     promptSample:
-      '请用 gamepetagent 帮我完成 GamePtAgent 的首次配置，我想每天跑完《星布谷地》日常并开启常驻自动对话。',
+      '请用 gameptagent 帮我完成 GamePtAgent 的首次配置，我想每天跑完《星布谷地》日常并开启常驻自动对话。',
     copy: '复制',
     copied: '已复制',
     copyAria: '复制{{title}}',

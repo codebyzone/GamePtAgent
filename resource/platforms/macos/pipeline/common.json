@@ -1,19 +1,19 @@
 {
   "GamePtAgent_ReturnMain": {
     "action": "Custom",
-    "custom_action": "gamepetagent.game_key",
+    "custom_action": "gameptagent.game_key",
     "custom_action_param": {"key": 27}
   },
   "GamePtAgent_StartGame_Enter": {
     "action": "Custom",
-    "custom_action": "gamepetagent.click_recognized"
+    "custom_action": "gameptagent.click_recognized"
   },
   "GamePtAgent_StartGame_UpdateConfirm": {
     "action": "Custom",
-    "custom_action": "gamepetagent.click_recognized"
+    "custom_action": "gameptagent.click_recognized"
   },
   "GamePtAgent_StartGame_Login": {
     "action": "Custom",
-    "custom_action": "gamepetagent.click_recognized"
+    "custom_action": "gameptagent.click_recognized"
   }
 }

@@ -22,7 +22,7 @@ import { maaService } from './maaService';
 import { dailyWindowReserved, reserveDailyWindow } from './explorationService';
 import { stopInstanceTasks, type RunCleanup } from './taskStopService';
 
-export const MINIMAP_NAV_INSTANCE_ID = 'gamepetagent-minimap-nav';
+export const MINIMAP_NAV_INSTANCE_ID = 'gameptagent-minimap-nav';
 const INSTANCE_ID = MINIMAP_NAV_INSTANCE_ID;
 
 type AllStatesSnapshot = Awaited<ReturnType<typeof maaService.getAllStates>>;
@@ -48,7 +48,7 @@ function hasOtherRunningBackendInstance(backend: AllStatesSnapshot): boolean {
 function isAnotherTaskStarting(): boolean {
   return (
     typeof document !== 'undefined'
-    && document.documentElement?.dataset?.gamepetagentStarting === 'yes'
+    && document.documentElement?.dataset?.gameptagentStarting === 'yes'
   );
 }
 

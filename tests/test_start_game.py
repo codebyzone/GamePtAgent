@@ -9,7 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from gamepetagent.agent import start_game
+from gameptagent.agent import start_game
 
 HYP = r"Software\miHoYo\HYP"
 
@@ -252,8 +252,8 @@ def _patch_prepare_game_env(monkeypatch, *, clock, setup_cost, game_windows, act
     import maa.library as maa_library
     import maa.resource as maa_resource
     import maa.tasker as maa_tasker
-    import gamepetagent.agent.client_config as client_config
-    import gamepetagent.agent.registration as registration
+    import gameptagent.agent.client_config as client_config
+    import gameptagent.agent.registration as registration
 
     posted_tasks = []
     action_iter = iter(actions)
@@ -302,7 +302,7 @@ def _patch_prepare_game_env(monkeypatch, *, clock, setup_cost, game_windows, act
     def fake_local_registration(_resource):
         act = next(action_iter)
         current_action["value"] = act
-        yield {"gamepetagent.start_game": act}
+        yield {"gameptagent.start_game": act}
 
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setattr(start_game, "_configure_maafw_dir", lambda: None)
@@ -316,7 +316,7 @@ def _patch_prepare_game_env(monkeypatch, *, clock, setup_cost, game_windows, act
     monkeypatch.setattr(maa_resource, "Resource", FakeResource)
     monkeypatch.setattr(maa_controller, "Win32Controller", FakeController)
     monkeypatch.setattr(maa_tasker, "Tasker", FakeTasker)
-    monkeypatch.setattr(client_config, "gamepetagent_config", lambda _root: {})
+    monkeypatch.setattr(client_config, "gameptagent_config", lambda _root: {})
     monkeypatch.setattr(registration, "local_registration", fake_local_registration)
     if window_alive is not None:
         fake_user32 = SimpleNamespace(IsWindow=window_alive)
@@ -449,8 +449,8 @@ def test_prepare_game_reconnects_after_hot_update_restart_with_under_30s_left(mo
 def test_start_game_action_bootstrap_allows_sub_30s_timeout_while_standalone_clamps_30(
     monkeypatch, param_json, expected_timeout
 ):
-    from gamepetagent.agent.action import start_game as sg_action
-    from gamepetagent.agent.network_recovery import NetworkOk
+    from gameptagent.agent.action import start_game as sg_action
+    from gameptagent.agent.network_recovery import NetworkOk
 
     clock = {"t": 100.0}
     logs = []
@@ -657,7 +657,7 @@ def test_launch_game_direct_petitplanet_exe_never_relaunches_when_running(monkey
 
 
 def test_launch_game_macos_existing_launcher_window_does_not_reinvoke_host(monkeypatch):
-    from gamepetagent.agent.mac import host as mac_host
+    from gameptagent.agent.mac import host as mac_host
 
     clock = {"t": 0.0}
     _patch_launch_game_env(monkeypatch, clock=clock)

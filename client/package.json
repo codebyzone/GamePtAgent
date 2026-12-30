@@ -1,7 +1,7 @@
 {
-  "name": "gamepetagent-client",
+  "name": "gameptagent-client",
   "private": true,
-  "version": "2.7.1-gamepetagent.36",
+  "version": "2.7.1-gameptagent.36",
   "type": "module",
   "scripts": {
     "dev": "vite",

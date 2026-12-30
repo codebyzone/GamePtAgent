@@ -7,10 +7,10 @@ from unittest import mock
 
 import numpy as np
 
-from gamepetagent.agent.action import inland_lake_fishing as ilf
-from gamepetagent.agent.navigation.line_contour import LineContour2DPlan
-from gamepetagent.agent.navigation import water_edge as we
-from gamepetagent.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY
+from gameptagent.agent.action import inland_lake_fishing as ilf
+from gameptagent.agent.navigation.line_contour import LineContour2DPlan
+from gameptagent.agent.navigation import water_edge as we
+from gameptagent.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -278,7 +278,7 @@ class InlandWaterBankApproachTests(unittest.TestCase):
                     ilf, "_measure_ground_shift_px", side_effect=[(40.0, 0.0), (0.0, 0.0), (0.0, 0.0)]
                 ),
                 mock.patch(
-                    "gamepetagent.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
+                    "gameptagent.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
                     side_effect=lambda _fish, _mask, *, bank_aware=False: bank_aware,
                 ),
             ):
@@ -313,7 +313,7 @@ class InlandWaterBankApproachTests(unittest.TestCase):
                 mock.patch.object(ilf, "_hold_keys_pulse"),
                 mock.patch.object(ilf, "_measure_ground_shift_px", return_value=(60.0, 0.0)),
                 mock.patch(
-                    "gamepetagent.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
+                    "gameptagent.agent.inland_fishing_vision.is_fish_separated_by_land_barrier",
                     side_effect=lambda _fish, _mask, *, bank_aware=False: bank_aware,
                 ),
             ):

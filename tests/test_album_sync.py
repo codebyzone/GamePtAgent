@@ -9,9 +9,9 @@ import numpy as np
 import pytest
 from maa.define import OCRResult, Rect
 
-from gamepetagent.agent.action import album_sync as album
-from gamepetagent.agent.game_view import DisplayProfile, GameViewport, parse_game_frame
-from gamepetagent.agent.task_control import TaskStopped
+from gameptagent.agent.action import album_sync as album
+from gameptagent.agent.game_view import DisplayProfile, GameViewport, parse_game_frame
+from gameptagent.agent.task_control import TaskStopped
 
 
 def test_ocr_uses_active_context_without_cloning_and_supports_fallbacks():

@@ -154,7 +154,7 @@ import pathlib
 import cv2, numpy
 from maa.resource import Resource
 from maa.tasker import Tasker
-from gamepetagent.agent.ort_ctypes import find_onnxruntime_dll
+from gameptagent.agent.ort_ctypes import find_onnxruntime_dll
 root = pathlib.Path.cwd()
 ort = find_onnxruntime_dll()
 assert ort is not None and ort.exists(), f'ONNX Runtime shared library not found in {root / "maafw"}'
@@ -175,7 +175,7 @@ print(f'Linux runtime verified: native imports, ORT ({ort.name}), OCR and pipeli
     checks = [check_core]
     if check_agent:
         checks.append(
-            "import gamepetagent.agent.main, gamepetagent.mcp; "
+            "import gameptagent.agent.main, gameptagent.mcp; "
             "print('Linux agent imports and action/recognition registrations verified.')"
         )
     for code in checks:
@@ -251,7 +251,7 @@ def write_tar_gz(archive_path: Path, entries: list[Path], base: Path) -> Path:
 
 def verify_tarball_relocatable(archive_path: Path) -> None:
     """Extract the generated tarball into a fresh directory and verify binary + Python runtime."""
-    with tempfile.TemporaryDirectory(prefix="gamepetagent-linux-smoke-") as temp:
+    with tempfile.TemporaryDirectory(prefix="gameptagent-linux-smoke-") as temp:
         dest = Path(temp) / "extracted"
         dest.mkdir(parents=True, exist_ok=True)
         with tarfile.open(archive_path, "r:gz") as tar:
@@ -261,8 +261,8 @@ def verify_tarball_relocatable(archive_path: Path) -> None:
         for required in (exe, launcher, dest / "interface.json", dest / "maafw/libMaaFramework.so"):
             if not required.exists():
                 raise RuntimeError(f"Tarball missing required entry: {required.name}")
-        if not all(os.access(dest / name, os.X_OK) for name in ("gamepetagentd", "gamepetagentd.sh")):
-            raise RuntimeError("Tarball gamepetagentd missing or not executable")
+        if not all(os.access(dest / name, os.X_OK) for name in ("gameptagentd", "gameptagentd.sh")):
+            raise RuntimeError("Tarball gameptagentd missing or not executable")
         if not os.access(exe, os.X_OK):
             raise RuntimeError("Tarball GamePtAgent binary is not executable")
         if not os.access(launcher, os.X_OK):
@@ -331,16 +331,16 @@ def package_linux(
         stage = prepare_linux_runtime(stage, python_home=python_home, verify=False)
 
         binary_dst = stage / "GamePtAgent"
-        daemon_dst = stage / "gamepetagentd"
+        daemon_dst = stage / "gameptagentd"
         shutil.copy2(executable, binary_dst)
         os.chmod(binary_dst, 0o755)
-        shutil.copy2(executable.with_name("gamepetagentd"), daemon_dst)
+        shutil.copy2(executable.with_name("gameptagentd"), daemon_dst)
         os.chmod(daemon_dst, 0o755)
         # Keep Cargo's debug info for diagnostics. Hash only the final packaged copies.
         subprocess.run([strip, "--strip-debug", binary_dst, daemon_dst], check=True)
 
-        daemon_launcher = stage / "gamepetagentd.sh"
-        daemon_launcher.write_text(LAUNCHER_SCRIPT.replace('"$DIR/GamePtAgent"', '"$DIR/gamepetagentd"'), encoding="utf-8", newline="\n")
+        daemon_launcher = stage / "gameptagentd.sh"
+        daemon_launcher.write_text(LAUNCHER_SCRIPT.replace('"$DIR/GamePtAgent"', '"$DIR/gameptagentd"'), encoding="utf-8", newline="\n")
         os.chmod(daemon_launcher, 0o755)
 
         launcher_dst = stage / "GamePtAgent.sh"
@@ -391,7 +391,7 @@ def main() -> None:
     prep.add_argument("--clean", action="store_true", help="Replace an existing directory under .build/ or artifacts/")
 
     pkg = sub.add_parser("package", help="Package a built Linux binary into a portable tar.gz")
-    pkg.add_argument("--executable", type=Path, default=ROOT / "client/src-tauri/target/release/gamepetagent")
+    pkg.add_argument("--executable", type=Path, default=ROOT / "client/src-tauri/target/release/gameptagent")
     pkg.add_argument("--python-home", type=Path, default=None)
     pkg.add_argument("--output-dir", type=Path, default=ROOT / "artifacts")
 

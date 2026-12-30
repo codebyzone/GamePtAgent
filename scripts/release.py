@@ -40,7 +40,7 @@ SOURCE_FILES = ("interface.json", ".gitignore", ".gitattributes", ".node-version
                 "README.md", "README.en.md", "CHANGELOG.md",
                 "THIRD_PARTY_NOTICES.md", "LICENSE", "LICENSE.md")
 RUNTIME_DIRS = ("ai", "resource", "tasks", "options")
-UPGRADE_STASH_PREFIX = ".gamepetagent-upgrade-old"
+UPGRADE_STASH_PREFIX = ".gameptagent-upgrade-old"
 FORBIDDEN_MANAGED_DIRS = USER_DATA_DIRS | {"dist"}
 GENERATED_DIRS = {"node_modules", "target", "dist", "__pycache__", ".git", "schemas", ".cloudflare", ".wrangler"}
 GENERATED_SUFFIXES = {".pyc", ".pyo", ".pdb"}
@@ -268,7 +268,7 @@ def install_locked_wheels(site_packages: Path, python_version: str, platform_tag
         raise FileNotFoundError("uv is required to install locked Python wheels; install uv from https://docs.astral.sh/uv/")
     site_packages.mkdir(parents=True, exist_ok=True)
     py_major_minor = ".".join(python_version.split(".")[:2])
-    with tempfile.TemporaryDirectory(prefix="gamepetagent-uv-export-") as temp:
+    with tempfile.TemporaryDirectory(prefix="gameptagent-uv-export-") as temp:
         exported = Path(temp) / "requirements.lock"
         subprocess.run(
             [
@@ -396,7 +396,7 @@ print('Runtime verified: native imports, OCR and pipeline resource loading.')
     env["MAAFW_BINARY_PATH"] = str(output / "maafw")
     env["PYTHONUTF8"] = "1"
     checks = [check,
-              "import gamepetagent.agent.main, gamepetagent.mcp; "
+              "import gameptagent.agent.main, gameptagent.mcp; "
               "print('Agent imports and action/recognition registrations verified.')"]
     # Resource/client and agent/server bindings require separate native library contexts.
     for code in checks:
@@ -518,11 +518,11 @@ def collect_dependency_licenses(output: Path):
     print(f"Preserved license files for {len(index)} installed JS/Rust dependencies.", flush=True)
 
 
-# Repo files outside client/ embedded into gamepetagent.exe via Rust include_str!() at build time.
+# Repo files outside client/ embedded into gameptagent.exe via Rust include_str!() at build time.
 CLIENT_EMBEDDED_INPUTS = (
     "build/update-mirrors.json",
     "resource/data/diagnostic_images.json",
-    "src/gamepetagent/agent/no_catch_minutes.json",
+    "src/gameptagent/agent/no_catch_minutes.json",
 )
 
 
@@ -570,10 +570,10 @@ def client_embedded_input_hashes() -> dict[str, str]:
 
 def validate_client_cache(cache_dir: Path) -> tuple[Path, Path]:
     cache_dir = cache_dir.resolve()
-    exe_path = cache_dir / "gamepetagent.exe"
+    exe_path = cache_dir / "gameptagent.exe"
     licenses_dir = cache_dir / "licenses/dependencies"
     meta_path = cache_dir / "meta.json"
-    for required in (exe_path, cache_dir / "gamepetagentd.exe", licenses_dir / "index.json", meta_path):
+    for required in (exe_path, cache_dir / "gameptagentd.exe", licenses_dir / "index.json", meta_path):
         if not required.is_file():
             raise ValueError(f"Client cache missing {required.name}: {required}")
     meta = read_json(meta_path)
@@ -590,8 +590,8 @@ def save_client_cache(cache_dir: Path, executable: Path, licenses_dir: Path) -> 
     if cache_dir.exists():
         shutil.rmtree(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(executable, cache_dir / "gamepetagent.exe")
-    shutil.copy2(executable.with_name("gamepetagentd.exe"), cache_dir / "gamepetagentd.exe")
+    shutil.copy2(executable, cache_dir / "gameptagent.exe")
+    shutil.copy2(executable.with_name("gameptagentd.exe"), cache_dir / "gameptagentd.exe")
     shutil.copytree(licenses_dir, cache_dir / "licenses/dependencies")
     meta = {
         "client_version": expected_client_version(),
@@ -601,7 +601,7 @@ def save_client_cache(cache_dir: Path, executable: Path, licenses_dir: Path) -> 
 
 
 def find_makensis() -> Path | None:
-    candidates = [os.environ.get("GAMEPETAGENT_MAKENSIS"), shutil.which("makensis.exe"), shutil.which("makensis")]
+    candidates = [os.environ.get("GAMEPTAGENT_MAKENSIS"), shutil.which("makensis.exe"), shutil.which("makensis")]
     if nsisdir := os.environ.get("NSISDIR"):
         candidates.append(str(Path(nsisdir) / "makensis.exe"))
     candidates.extend([r"C:\Program Files (x86)\NSIS\makensis.exe", r"C:\Program Files\NSIS\makensis.exe"])
@@ -720,7 +720,7 @@ def build_installer(stage_dir: Path, version: str, output_exe: Path, *,
                     exe_name: str = "GamePtAgent.exe") -> Path:
     compiler = makensis_path or find_makensis()
     if compiler is None:
-        raise FileNotFoundError("NSIS 3 makensis.exe not found; set GAMEPETAGENT_MAKENSIS or use --installer skip")
+        raise FileNotFoundError("NSIS 3 makensis.exe not found; set GAMEPTAGENT_MAKENSIS or use --installer skip")
     if not re_version(version):
         raise ValueError("Invalid installer version")
     stage_dir = stage_dir.resolve()
@@ -729,7 +729,7 @@ def build_installer(stage_dir: Path, version: str, output_exe: Path, *,
     app_project = resolve_installer_project(stage_dir, project)
     output_exe = output_exe.resolve()
     output_exe.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="gamepetagent-installer-") as temp:
+    with tempfile.TemporaryDirectory(prefix="gameptagent-installer-") as temp:
         includes = write_installer_includes(stage_dir, Path(temp))
         command = [str(compiler), "/INPUTCHARSET", "UTF8", f"/DAPP_VERSION={version}",
                    f"/DAPP_PROJECT={nsis_string(app_project)}",
@@ -741,7 +741,7 @@ def build_installer(stage_dir: Path, version: str, output_exe: Path, *,
                    f"/DRESTORE_MANAGED_ENTRIES={includes.restore}",
                    f"/DAPP_ICON={ROOT / 'client/src-tauri/icons/icon.ico'}",
                    f"/DAPP_SIZE_KIB={includes.size_kib}",
-                   str(ROOT / "build/installer/gamepetagent.nsi")]
+                   str(ROOT / "build/installer/gameptagent.nsi")]
         subprocess.run(command, cwd=ROOT, check=True)
     if not output_exe.is_file() or not output_exe.stat().st_size:
         raise ValueError("NSIS did not produce an installer")
@@ -754,7 +754,7 @@ def re_version(version: str) -> bool:
 
 
 def installer_from_input(input_path: Path, output: Path | None = None) -> Path:
-    with tempfile.TemporaryDirectory(prefix="gamepetagent-installer-input-") as temp:
+    with tempfile.TemporaryDirectory(prefix="gameptagent-installer-input-") as temp:
         if input_path.is_dir():
             stage = input_path.resolve()
         elif zipfile.is_zipfile(input_path):
@@ -774,7 +774,7 @@ def installer_from_input(input_path: Path, output: Path | None = None) -> Path:
             raise ValueError("Installer --input must be a portable ZIP or runtime directory")
         version = read_json(stage / "interface.json")["version"]
         exe_name = next(
-            (f.name for f in stage.glob("*.exe") if f.name.lower() != "gamepetagentd.exe"),
+            (f.name for f in stage.glob("*.exe") if f.name.lower() != "gameptagentd.exe"),
             "GamePtAgent.exe",
         )
         return build_installer(stage, version, output or ROOT / "artifacts" / f"GamePtAgent-v{version}-win-x86_64-setup.exe", exe_name=exe_name)
@@ -801,7 +801,7 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
     try:
         stage = prepare(stage, verify=False)
         shutil.copy2(executable, stage / exe_name)
-        shutil.copy2(executable.with_name("gamepetagentd.exe"), stage / "gamepetagentd.exe")
+        shutil.copy2(executable.with_name("gameptagentd.exe"), stage / "gameptagentd.exe")
         if cached_licenses is not None:
             shutil.copytree(cached_licenses, stage / "licenses/dependencies", dirs_exist_ok=True)
             print(f"Reused verified prebuilt desktop client cache: {client_cache}", flush=True)
@@ -855,15 +855,15 @@ def main():
     verify = sub.add_parser("verify-runtime", help="Verify an already prepared runtime")
     verify.add_argument("--output", type=Path, required=True)
     release = sub.add_parser("package", help="Package a newly built executable with a clean runtime")
-    release.add_argument("--executable", type=Path, default=ROOT / "client/src-tauri/target/release/gamepetagent.exe")
+    release.add_argument("--executable", type=Path, default=ROOT / "client/src-tauri/target/release/gameptagent.exe")
     release.add_argument("--installer", choices=("auto", "required", "skip"), default="auto")
     installer = sub.add_parser("installer", help="Build an NSIS installer from a portable ZIP or clean staged runtime")
     installer.add_argument("--input", type=Path, required=True)
     installer.add_argument("--output", type=Path)
     release.add_argument("--client-cache", type=Path, default=None,
-                         help="Reuse a verified prebuilt client cache directory (gamepetagent.exe + dependency licenses)")
+                         help="Reuse a verified prebuilt client cache directory (gameptagent.exe + dependency licenses)")
     release.add_argument("--save-client-cache", type=Path, default=None,
-                         help="Save freshly built gamepetagent.exe and dependency licenses to a cache directory")
+                         help="Save freshly built gameptagent.exe and dependency licenses to a cache directory")
     args = parser.parse_args()
     if args.command == "check":
         files = verify_source()

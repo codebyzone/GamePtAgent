@@ -3,7 +3,7 @@
 Stdlib-only by design so it runs cleanly inside all three platform packaging scripts.
 Implements full-package (Option B) manifest coverage:
 - Tier 1 (hashed on every Fast startup/pre-task check): core configs, tasks, options,
-  pipelines, platforms, `gamepetagent` package, shell launchers, `ai/mcp_server.py`, and
+  pipelines, platforms, `gameptagent` package, shell launchers, `ai/mcp_server.py`, and
   Python startup/path hooks (`python*._pth`, top-level `site-packages/*.pth` / `*customize.py`).
 - Tier 2 (size-checked on Fast, full SHA-256 hashed on startup Stage 2, explicit recheck, and log export): every other
   regular shipped file in the release root (including the full embedded `python/`, `maafw/`,
@@ -11,7 +11,7 @@ Implements full-package (Option B) manifest coverage:
 - Blacklist: strictly separated into top-level runtime-mutable directories (`config`, `cache`,
   `logs`, `debug`, `debug_exports`, `assets`, `exports`, `screenshots`) and arbitrary-depth runtime artifacts
   (`__pycache__`, `.pdb`; bare `.pyc`/`.pyo` outside `__pycache__` stay tracked), so user/runtime data never triggers false positives
-  while subdirectories like `gamepetagent/config/` cannot hide injected files.
+  while subdirectories like `gameptagent/config/` cannot hide injected files.
 """
 
 from __future__ import annotations
@@ -32,14 +32,14 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 HASH_ALG = "sha256"
-DOMAIN_PREFIX = b"gamepetagent-integrity-manifest-v1\n"
+DOMAIN_PREFIX = b"gameptagent-integrity-manifest-v1\n"
 MANIFEST_FILENAME = "integrity-manifest.json"
 SIGNATURE_FILENAME = "integrity-manifest.sig"
 MAX_MANIFEST_BYTES = 16 * 1024 * 1024
 
 # Runtime-mutable directories at the release root (depth 0 ONLY).
-# Verified against storage/src/lib.rs, gamepetagent-update, gamepetagent-assets, photoAlbumService,
-# and build/installer/gamepetagent.nsi.
+# Verified against storage/src/lib.rs, gameptagent-update, gameptagent-assets, photoAlbumService,
+# and build/installer/gameptagent.nsi.
 TOP_LEVEL_IGNORED_DIRS = frozenset({
     "config",
     "cache",
@@ -72,7 +72,7 @@ ROOT_TIER1_FILES = (
     "runtime-manifest.json",
     "maafw/integrity.json",
     "GamePtAgent.sh",
-    "gamepetagentd.sh",
+    "gameptagentd.sh",
     "ai/mcp_server.py",
 )
 
@@ -226,9 +226,9 @@ def _validate_strict_manifest(
     missing_reasons: list[str] = []
     if "interface.json" not in tier1:
         missing_reasons.append("missing required Tier 1 file 'interface.json'")
-    gamepetagent_prefix = f"{site_packages}/gamepetagent/"
-    if not any(rel.startswith(gamepetagent_prefix) for rel in tier1):
-        missing_reasons.append(f"no files found under '{gamepetagent_prefix}'")
+    gameptagent_prefix = f"{site_packages}/gameptagent/"
+    if not any(rel.startswith(gameptagent_prefix) for rel in tier1):
+        missing_reasons.append(f"no files found under '{gameptagent_prefix}'")
     for req_dir in ("tasks/", "options/", "resource/pipeline/"):
         if not any(rel.startswith(req_dir) for rel in tier1):
             missing_reasons.append(f"no files found under '{req_dir}'")
@@ -281,14 +281,14 @@ def build_manifest(
 ) -> dict[str, Any]:
     root = root.resolve()
     site_packages = _detect_site_packages_dir(root, platform)
-    gamepetagent_pkg = f"{site_packages}/gamepetagent"
+    gameptagent_pkg = f"{site_packages}/gameptagent"
 
     tier1_dirs = (
         "tasks",
         "options",
         "resource/pipeline",
         "resource/platforms",
-        gamepetagent_pkg,
+        gameptagent_pkg,
     )
 
     watched_dirs = [
@@ -297,7 +297,7 @@ def build_manifest(
         {"dir": "resource/pipeline", "extensions": ["json", "jsonc"], "recursive": True},
         {"dir": "resource/platforms", "extensions": ["json", "jsonc"], "recursive": True},
         {
-            "dir": gamepetagent_pkg,
+            "dir": gameptagent_pkg,
             "extensions": ["py", "pyc", "pyo", "json", "pyd", "so", "dylib"],
             "recursive": True,
         },
@@ -310,7 +310,7 @@ def build_manifest(
         {
             "dir": "python",
             "extensions": ["py", "pyc", "pyo", "pyd", "so", "dylib", "pth", "_pth"],
-            "filenames": sorted(SITE_PACKAGES_HOOK_FILES | {"gamepetagent"}),
+            "filenames": sorted(SITE_PACKAGES_HOOK_FILES | {"gameptagent"}),
             "recursive": False,
         },
         {
@@ -504,7 +504,7 @@ def sign_manifest_bytes(
             "Install OpenSSL 3 or set OPENSSL_BIN."
         )
 
-    with _temp_pem_key(key_pem, prefix="gamepetagent-sign-") as (tmp, key_path):
+    with _temp_pem_key(key_pem, prefix="gameptagent-sign-") as (tmp, key_path):
         payload_path = tmp / "payload.bin"
         sig_path = tmp / "manifest.sig"
         payload_path.write_bytes(DOMAIN_PREFIX + manifest_bytes)
@@ -542,7 +542,7 @@ DEFAULT_INTEGRITY_RS = (
     / "client"
     / "src-tauri"
     / "crates"
-    / "gamepetagent-core"
+    / "gameptagent-core"
     / "src"
     / "integrity.rs"
 )
@@ -592,7 +592,7 @@ def derive_ed25519_public_key(
             "OpenSSL 3.x is required to derive the Ed25519 public key. "
             "Install OpenSSL 3 or set OPENSSL_BIN."
         )
-    with _temp_pem_key(key_pem, prefix="gamepetagent-pub-") as (tmp, key_path):
+    with _temp_pem_key(key_pem, prefix="gameptagent-pub-") as (tmp, key_path):
         pub_path = tmp / "pub.der"
         proc = subprocess.run(
             [binary, "pkey", "-in", str(key_path), "-pubout", "-outform", "DER", "-out", str(pub_path)],
@@ -714,7 +714,7 @@ def generate_and_sign(
     must_sign = (
         require_signature
         if require_signature is not None
-        else os.environ.get("GAMEPETAGENT_REQUIRE_INTEGRITY_SIGNATURE", "").strip().lower() in ("1", "true", "yes")
+        else os.environ.get("GAMEPTAGENT_REQUIRE_INTEGRITY_SIGNATURE", "").strip().lower() in ("1", "true", "yes")
     )
     sig_path = root / SIGNATURE_FILENAME
     if key and key.strip():

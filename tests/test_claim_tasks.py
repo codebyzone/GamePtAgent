@@ -8,8 +8,8 @@ from unittest import mock
 
 import numpy as np
 
-from gamepetagent.agent.action import claim_tasks
-from gamepetagent.agent.claim_assist import (
+from gameptagent.agent.action import claim_tasks
+from gameptagent.agent.claim_assist import (
     ENCYCLOPEDIA_HEADER_ROI,
     ENCYCLOPEDIA_RETURN_PT,
     ENCYCLOPEDIA_SETTLE_CONFIRM_ROI,

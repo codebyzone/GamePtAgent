@@ -33,7 +33,7 @@ import type { PresetItem } from '@/types/interface';
 /** Raise this and the copy in App.tsx when the notice changes materially. */
 const SETUP_VERSION = 1;
 const REPO_URL = 'https://github.com/architect9331/GamePtAgent';
-const WIZARD_TEMP_IDS_STORAGE_KEY = 'gamepetagent-first-run-wizard-ids';
+const WIZARD_TEMP_IDS_STORAGE_KEY = 'gameptagent-first-run-wizard-ids';
 
 function readPersistedWizardIds(): string[] {
   try {
@@ -365,7 +365,7 @@ export function FirstRunSetup() {
       >
         <TitleBar />
         <div
-          className="gamepetagent-overlay-surface flex flex-col w-full max-w-[700px] max-h-full rounded-xl border border-border bg-bg-elevated shadow-[var(--mp-shadow-dialog)] overflow-hidden outline-none focus:outline-none"
+          className="gameptagent-overlay-surface flex flex-col w-full max-w-[700px] max-h-full rounded-xl border border-border bg-bg-elevated shadow-[var(--mp-shadow-dialog)] overflow-hidden outline-none focus:outline-none"
         >
           <div
             data-testid="first-run-scroll-body"

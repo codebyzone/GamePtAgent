@@ -26,17 +26,17 @@ class TestPackageLinuxHelpers(unittest.TestCase):
             stage = root / "stage"
             for name in (
                 "interface.json", "tasks/a.json", "options/a.json", "resource/pipeline/a.json",
-                "python/lib/python3.12/site-packages/gamepetagent/__init__.py",
+                "python/lib/python3.12/site-packages/gameptagent/__init__.py",
             ):
                 (stage / name).parent.mkdir(parents=True, exist_ok=True)
                 (stage / name).touch()
 
-            executable = root / "gamepetagent"
+            executable = root / "gameptagent"
             subprocess.run(
                 ["cc", "-g", "-x", "c", "-o", executable, "-"],
                 input=b"int main(void) { return 0; }\n", check=True,
             )
-            shutil.copy2(executable, root / "gamepetagentd")
+            shutil.copy2(executable, root / "gameptagentd")
             original = executable.read_bytes()
             self.assertIn(b".debug_info\0", original)
 
@@ -52,7 +52,7 @@ class TestPackageLinuxHelpers(unittest.TestCase):
             with tarfile.open(archive) as tar:
                 tar.extractall(unpacked, filter="data")
             manifest = json.loads((unpacked / "integrity-manifest.json").read_bytes())
-            for source, name in ((executable, "GamePtAgent"), (root / "gamepetagentd", "gamepetagentd")):
+            for source, name in ((executable, "GamePtAgent"), (root / "gameptagentd", "gameptagentd")):
                 with self.subTest(name=name):
                     self.assertEqual(source.read_bytes(), original)
                     binary = unpacked / name

@@ -2,7 +2,7 @@
   "GamePtAgent_SixFishing": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.pond_route",
+    "custom_action": "gameptagent.pond_route",
     "custom_action_param": {
       "laps": 0,
       "max_catches": 0,
@@ -23,7 +23,7 @@
   "GamePtAgent_SixCalibration": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gamepetagent.pond_route",
+    "custom_action": "gameptagent.pond_route",
     "custom_action_param": {
       "calibration": "auto_all",
       "six_debug": false

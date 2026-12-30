@@ -19,8 +19,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("--rust-window") | None => true,
         _ => return Err("expected --ledger-only or Windows --rust-window".into()),
     };
-    gamepetagent_storage::set_runtime_dirs(Some(root.clone()), Some(root));
-    let _run = gamepetagent_account::track_fishing_run(RUN);
+    gameptagent_storage::set_runtime_dirs(Some(root.clone()), Some(root));
+    let _run = gameptagent_account::track_fishing_run(RUN);
     let mut driver = ledger::Driver::new();
     #[cfg(windows)]
     let mut surface = window::Surface::default();

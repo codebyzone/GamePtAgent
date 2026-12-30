@@ -8,7 +8,7 @@ import unittest
 import cv2
 import numpy as np
 
-from gamepetagent.agent.game_view import (
+from gameptagent.agent.game_view import (
     clamp_hs,
     desquash_frame,
     left_scaled_roi,
@@ -22,17 +22,17 @@ from gamepetagent.agent.game_view import (
     squash_x,
     unsquash_x,
 )
-from gamepetagent.agent.action._flat_wasd import should_build_crop_valid_mask
-from gamepetagent.agent.navigation.map_panorama import IslandPanoramaCache
-from gamepetagent.agent.navigation.map_player_locator import _build_valid_mask, _map_hud_rect_norm
-from gamepetagent.agent.navigation.map_return import find_nearest_map_coast_bearing
-from gamepetagent.agent.navigation.map_session import MAP_PORTRAIT_Y, slot_has_portrait
-from gamepetagent.agent.navigation.odometry import VisualOdometry2D
-from gamepetagent.agent.navigation.player_locator import (
+from gameptagent.agent.action._flat_wasd import should_build_crop_valid_mask
+from gameptagent.agent.navigation.map_panorama import IslandPanoramaCache
+from gameptagent.agent.navigation.map_player_locator import _build_valid_mask, _map_hud_rect_norm
+from gameptagent.agent.navigation.map_return import find_nearest_map_coast_bearing
+from gameptagent.agent.navigation.map_session import MAP_PORTRAIT_Y, slot_has_portrait
+from gameptagent.agent.navigation.odometry import VisualOdometry2D
+from gameptagent.agent.navigation.player_locator import (
     compute_directed_swipes,
     detect_map_player_poses,
 )
-from gamepetagent.agent.navigation.pose_fusion import (
+from gameptagent.agent.navigation.pose_fusion import (
     compute_offscreen_follow_swipe,
     _step_grid_swipe,
 )

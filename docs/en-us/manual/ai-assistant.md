@@ -1,11 +1,11 @@
 # AI Assistant & MCP Setup
 
-GamePtAgent does not bundle an LLM, call external AI APIs, or upload your local configuration. If you already use **Claude Code**, **Codex**, or another MCP-capable coding agent, you can connect it to GamePtAgent's local stdio MCP server (`python -m gamepetagent.mcp`) to inspect tasks, look up manual chapters, and edit configuration pages safely offline.
+GamePtAgent does not bundle an LLM, call external AI APIs, or upload your local configuration. If you already use **Claude Code**, **Codex**, or another MCP-capable coding agent, you can connect it to GamePtAgent's local stdio MCP server (`python -m gameptagent.mcp`) to inspect tasks, look up manual chapters, and edit configuration pages safely offline.
 
 ## Quick Connection Steps
 
-1. Launch `GamePtAgent.exe` at least once and accept the first-run notice so `config/gamepetagent-GamePtAgent.json` is initialized.
-2. Open **Settings → Remote Access → AI Assistant** in the desktop client. The page automatically fills in the exact command using your bundled `python\python.exe -m gamepetagent.mcp` (or `python/bin/python3 -m gamepetagent.mcp` on Linux).
+1. Launch `GamePtAgent.exe` at least once and accept the first-run notice so `config/gameptagent-GamePtAgent.json` is initialized.
+2. Open **Settings → Remote Access → AI Assistant** in the desktop client. The page automatically fills in the exact command using your bundled `python\python.exe -m gameptagent.mcp` (or `python/bin/python3 -m gameptagent.mcp` on Linux).
 3. Leave **Allow AI to Edit Config** off for read-only inspection, or turn it on to append `--allow-write` to the generated setup snippet.
 4. Register the server in your AI client (replace `D:\Apps\GamePtAgent` below with your actual folder, or click **Copy** directly inside **Settings → Remote Access → AI Assistant**):
 
@@ -14,36 +14,36 @@ GamePtAgent does not bundle an LLM, call external AI APIs, or upload your local 
 Read-only mode:
 
 ```powershell
-claude mcp add gamepetagent -- "D:\Apps\GamePtAgent\python\python.exe" -m gamepetagent.mcp
+claude mcp add gameptagent -- "D:\Apps\GamePtAgent\python\python.exe" -m gameptagent.mcp
 ```
 
 Write-enabled mode:
 
 ```powershell
-claude mcp add gamepetagent -- "D:\Apps\GamePtAgent\python\python.exe" -m gamepetagent.mcp --allow-write
+claude mcp add gameptagent -- "D:\Apps\GamePtAgent\python\python.exe" -m gameptagent.mcp --allow-write
 ```
 
 ### Codex (`~/.codex/config.toml`)
 
 ```toml
-[mcp_servers.gamepetagent]
+[mcp_servers.gameptagent]
 command = "D:\\Apps\\GamePtAgent\\python\\python.exe"
-args = ["-m", "gamepetagent.mcp", "--allow-write"]
+args = ["-m", "gameptagent.mcp", "--allow-write"]
 ```
 
 Remove `"--allow-write"` from `args` if you want read-only access.
 
 ### Optional Setup Skill
 
-If your extracted package includes `ai\skills\gamepetagent-setup`, copy that folder into `~/.claude/skills` or `~/.codex/skills` to give your agent a step-by-step first-time setup checklist, then prompt:
+If your extracted package includes `ai\skills\gameptagent-setup`, copy that folder into `~/.claude/skills` or `~/.codex/skills` to give your agent a step-by-step first-time setup checklist, then prompt:
 
 ```text
-Use gamepetagent to help me set up GamePtAgent for Petit Planet dailies and enable Resident Auto-Dialogue.
+Use gameptagent to help me set up GamePtAgent for Petit Planet dailies and enable Resident Auto-Dialogue.
 ```
 
 ## Permission Modes & Safety Guards
 
-`src/gamepetagent/mcp/` (`python -m gamepetagent.mcp`) speaks MCP JSON-RPC 2.0 (`2025-06-18`) over stdio using only the Python standard library and exposes **12 tools** (no `resources/*` endpoints and zero network calls).
+`src/gameptagent/mcp/` (`python -m gameptagent.mcp`) speaks MCP JSON-RPC 2.0 (`2025-06-18`) over stdio using only the Python standard library and exposes **12 tools** (no `resources/*` endpoints and zero network calls).
 
 | Mode | Launch Flag | Allowed Operations |
 | --- | --- | --- |
@@ -52,10 +52,10 @@ Use gamepetagent to help me set up GamePtAgent for Petit Planet dailies and enab
 
 Neither mode can start or stop tasks, send mouse/keyboard input to *Petit Planet*, read game account credentials, or bypass the first-run notice.
 
-When `--allow-write` is enabled, three local safeguards protect `config/gamepetagent-GamePtAgent.json`:
+When `--allow-write` is enabled, three local safeguards protect `config/gameptagent-GamePtAgent.json`:
 
-- **Closed-App Requirement**: Writes are rejected whenever the client (`GamePtAgent.exe` on Windows, `GamePtAgent` / `gamepetagent` on Linux) is running, because the desktop client holds configuration state in memory and would overwrite external edits on save. Close GamePtAgent before asking your AI tool to apply changes.
-- **Automatic Rolling Backups**: Every write copies the existing config to `config/ai-backups/gamepetagent-GamePtAgent-YYYYMMDD-HHMMSS-*.json` (retaining the latest **20** backups) and replaces `config/gamepetagent-GamePtAgent.json` atomically. To roll back, close GamePtAgent and copy a backup file back over `config/gamepetagent-GamePtAgent.json`.
+- **Closed-App Requirement**: Writes are rejected whenever the client (`GamePtAgent.exe` on Windows, `GamePtAgent` / `gameptagent` on Linux) is running, because the desktop client holds configuration state in memory and would overwrite external edits on save. Close GamePtAgent before asking your AI tool to apply changes.
+- **Automatic Rolling Backups**: Every write copies the existing config to `config/ai-backups/gameptagent-GamePtAgent-YYYYMMDD-HHMMSS-*.json` (retaining the latest **20** backups) and replaces `config/gameptagent-GamePtAgent.json` atomically. To roll back, close GamePtAgent and copy a backup file back over `config/gameptagent-GamePtAgent.json`.
 - **Schema Validation**: Every task name, option key, case identifier, and input pattern is validated against `interface.json` before touching disk.
 
 ## Available MCP Tools (12 Total)

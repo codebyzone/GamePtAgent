@@ -26,7 +26,7 @@ GamePtAgent 的流水线文件与推理模型存放在 `resource/` 目录下。�
 ### 三类常见节点形态
 
 1. **任务入口节点**：采用 `"recognition": "DirectHit"` 与 `"action": "Custom"`，显式声明毫秒级 `"timeout"`（如日常领奖 `90000` 至 `180000`，海岸巡逻与绕桥钓鱼 `7200000`）。`custom_action_param` 提供默认字典，运行期与用户选项的 `pipeline_override` 深度合并。
-2. **参数载体节点**：如 `GamePtAgent_FocusLost` 或 `GamePtAgent_Assist_PickupFilter`，动作指向 `"gamepetagent.feature_settings"`（执行体直接返回成功）。Python 代码无需真正调度该节点，而是调用 `client_config.node_action_params(context, "GamePtAgent_FocusLost")` 直接提取合并后的 `custom_action_param` JSON。
+2. **参数载体节点**：如 `GamePtAgent_FocusLost` 或 `GamePtAgent_Assist_PickupFilter`，动作指向 `"gameptagent.feature_settings"`（执行体直接返回成功）。Python 代码无需真正调度该节点，而是调用 `client_config.node_action_params(context, "GamePtAgent_FocusLost")` 直接提取合并后的 `custom_action_param` JSON。
 3. **前端状态回传节点**：`GamePtAgent_Daily_Message` 绑定 `"LogMessageAction"`。Python 动作在执行中可通过 `context.run_task("GamePtAgent_Daily_Message", {"GamePtAgent_Daily_Message": {"focus": {"Node.Action.Starting": "提示文本"}}})` 向桌面客户端与 WebSocket 实时推送步骤提示。
 
 ## 自定义 Action 与 Recognition 注册表
@@ -40,44 +40,44 @@ GamePtAgent 的流水线文件与推理模型存放在 `resource/` 目录下。�
 
 ### Custom Action 全表
 
-下表列出注册的 `@agent_action` 名称。标准动作都在 `gamepetagent.*` 命名空间下，另有几个 `PascalCase` 的内部辅助或开发占位动作：
+下表列出注册的 `@agent_action` 名称。标准动作都在 `gameptagent.*` 命名空间下，另有几个 `PascalCase` 的内部辅助或开发占位动作：
 
 | 注册名 | 入口文件与位置 | `stop_on_failure` | 绑定节点示例 | 职责说明 |
 | --- | --- | --- | --- | --- |
-| `gamepetagent.start_game` | `agent/action/start_game.py:86` | `True` | `GamePtAgent_StartGame` | 拉起官方启动器或附着已有窗口，处理更新确认并等待进入游戏主界面 |
-| `gamepetagent.close_game` | `agent/action/close_game.py:61` | `False` | `GamePtAgent_CloseGame` | 按 `graceful_wait` 发送优雅关闭信号，超时后按 `force_kill` 结束当前连接的游戏进程 |
-| `gamepetagent.claim_mail` | `agent/action/claim_tasks.py:309` | `False` | `GamePtAgent_ClaimMail` | 打开手机飞件箱一键领取附件，可选清理已读飞件 |
-| `gamepetagent.claim_events` | `agent/action/claim_tasks.py:360` | `False` | `GamePtAgent_ClaimEvents` | 巡检活动中心红点分页，执行每日签到与活动奖励领取 |
-| `gamepetagent.claim_bazaar_daily` | `agent/action/claim_tasks.py:478` | `False` | `GamePtAgent_ClaimBazaarDaily` | 前往或打开星空街市活动页，领取每日交游进度奖励 |
-| `gamepetagent.claim_footprints` | `agent/action/claim_tasks.py:592` | `False` | `GamePtAgent_ClaimFootprints` | 打开络米足迹，领取每日里程与阶段奖励 |
-| `gamepetagent.redeem_codes` | `agent/action/claim_tasks.py:1073` | `False` | `GamePtAgent_RedeemCodes` | 依次填入内置公测兑换码与用户自定义补充码并记录已兑换状态 |
-| `gamepetagent.claim_encyclopedia` | `agent/action/claim_tasks.py:1329` | `False` | `GamePtAgent_ClaimEncyclopedia` | 巡检万象收藏各生物与图鉴分类，批量领取新解锁图鉴奖励 |
-| `gamepetagent.auto_navigate` | `agent/action/claim_tasks.py:1449` | `False` | `GamePtAgent_AutoNavigate` | 基于地图信标追踪与 3D 视角伺服，自动跑向星空街市传送口或指定友邻 |
-| `gamepetagent.coastal_fishing` | `agent/action/coastal_fishing.py:302` | `False` | `GamePtAgent_CoastalFishing`, `GamePtAgent_CoastalPatrolTest` | 海岸巡逻钓鱼：水岸分割沿线奔跑、礁石尽头平滑掉头、`M` 图内陆定位返海与品质筛选（支持 `patrol_only: true` 纯巡逻测试） |
-| `gamepetagent.bazaar_bridge_fishing` | `agent/action/bazaar_bridge_fishing.py:120` | `False` | `GamePtAgent_BazaarBridgeFishing` | 星空街市 H 形双桥面巡回寻鱼、多人抢鱼回避与连续垂钓 |
-| `gamepetagent.auto_cook` | `agent/action/cooking.py` | `False` | — | 旧版自动做菜，没有节点在用，稳定一段时间后删除：灶台连续烹饪，内置槽位双帧品质范围校验（蓝色/紫色/金色及以下）与高品质食材确认弹窗自动取消/确认 |
-| `gamepetagent.next.cooking_inventory_scan` | `agent/next/wiring/cooking_inventory_scan.py` | `False` | `GamePtAgent_CookingInventoryScanNext` | 重构版实验任务：切换到自由烹饪的「全部」，逐屏读取食材种类、星级和数量，写入账号料理记录；图标认不出的格子点开读名字后从托盘取出，不用掉食材、不做菜 |
-| `gamepetagent.next.cooking_recipe_scan` | `agent/next/wiring/cooking_recipe_scan.py` | `False` | `GamePtAgent_CookingRecipeScanNext` | 重构版实验任务：依次打开菜谱列表四个分类，按卡片图案认菜（先点开一张核对），读取熟练度，写入账号料理记录；不做菜 |
-| `gamepetagent.next.auto_cook` | `agent/next/wiring/cooking_auto_cook.py` | `False` | `GamePtAgent_AutoCook` | 自动做菜：做当前选中的菜或按菜谱清单逐道制作，按份数自动分轮，也可以按轮数限定，可为槽位指定食材，开火前检查食材品质范围 |
-| `gamepetagent.next.value_cook` | `agent/next/wiring/cooking_value_cook.py` | `False` | `GamePtAgent_ValueCook` | 性价比做饭：读出当前选中的「完美」菜能用的食材，先做售价四舍五入后多卖最多的搭配，食材用完换下一种；可以只写方案不做菜 |
-| `gamepetagent.next.album_scan` | `agent/next/wiring/album_scan.py` | `False` | `GamePtAgent_AlbumScanNext` | 客户端「同步万象收藏」使用：从万象收藏首页逐栏翻阅生物、植物、菜肴、家具和服饰，读出已收集物品的名字，写入 `cache/album-sync.json`；只查看和翻页 |
-| `gamepetagent.next.bag_scan` | `agent/next/wiring/bag_scan.py` | `False` | `GamePtAgent_BagScanNext` | 客户端「扫描背包」使用：打开背包，从头到尾翻阅家具页和服装页，用图标资源包（可选）或客户端下载过的图标、之前扫描存下的图片和排列顺序认出物品，剩下的点开从说明里读名字，再读右下角的数量，写入 `cache/bag-scan.json`；只查看、翻页和点开说明 |
-| `gamepetagent.exploration` | `agent/action/exploration.py:9` | `False` | `GamePtAgent_Exploration` | 手操探索期间的常驻后台轮询入口，按开关调度 11 项轻量辅助 |
-| `gamepetagent.feature_settings` | `agent/action/daily_config.py:19` | `False` | `GamePtAgent_FocusLost`, `GamePtAgent_Assist_*` | 静态遥测豁免的配置载体动作，供运行时查询 `pipeline_override` 参数 |
-| `gamepetagent.daily_module` | `agent/action/daily_tasks.py:116` | `False` | `GamePtAgent_CropMarket`, `GamePtAgent_GalacticBazaar` | 单独运行 `MODULE_REGISTRY` 中的指定开发中日常子模块 |
-| `gamepetagent.shop_item_scan` | `agent/action/shop_item_scan.py` | `False` | `GamePtAgent_ShopItemScan` | 执行格连商店识别按键流水线：标题与商品 OCR、卡片扫描和聚合站自动发布 |
-| `gamepetagent.game_key` | `agent/action/game_key.py:28` | `False` | 自定义按键节点 | 按逻辑动作名或键名执行单击/长按（与 `PressConfiguredKeyAction` 共用实现） |
+| `gameptagent.start_game` | `agent/action/start_game.py:86` | `True` | `GamePtAgent_StartGame` | 拉起官方启动器或附着已有窗口，处理更新确认并等待进入游戏主界面 |
+| `gameptagent.close_game` | `agent/action/close_game.py:61` | `False` | `GamePtAgent_CloseGame` | 按 `graceful_wait` 发送优雅关闭信号，超时后按 `force_kill` 结束当前连接的游戏进程 |
+| `gameptagent.claim_mail` | `agent/action/claim_tasks.py:309` | `False` | `GamePtAgent_ClaimMail` | 打开手机飞件箱一键领取附件，可选清理已读飞件 |
+| `gameptagent.claim_events` | `agent/action/claim_tasks.py:360` | `False` | `GamePtAgent_ClaimEvents` | 巡检活动中心红点分页，执行每日签到与活动奖励领取 |
+| `gameptagent.claim_bazaar_daily` | `agent/action/claim_tasks.py:478` | `False` | `GamePtAgent_ClaimBazaarDaily` | 前往或打开星空街市活动页，领取每日交游进度奖励 |
+| `gameptagent.claim_footprints` | `agent/action/claim_tasks.py:592` | `False` | `GamePtAgent_ClaimFootprints` | 打开络米足迹，领取每日里程与阶段奖励 |
+| `gameptagent.redeem_codes` | `agent/action/claim_tasks.py:1073` | `False` | `GamePtAgent_RedeemCodes` | 依次填入内置公测兑换码与用户自定义补充码并记录已兑换状态 |
+| `gameptagent.claim_encyclopedia` | `agent/action/claim_tasks.py:1329` | `False` | `GamePtAgent_ClaimEncyclopedia` | 巡检万象收藏各生物与图鉴分类，批量领取新解锁图鉴奖励 |
+| `gameptagent.auto_navigate` | `agent/action/claim_tasks.py:1449` | `False` | `GamePtAgent_AutoNavigate` | 基于地图信标追踪与 3D 视角伺服，自动跑向星空街市传送口或指定友邻 |
+| `gameptagent.coastal_fishing` | `agent/action/coastal_fishing.py:302` | `False` | `GamePtAgent_CoastalFishing`, `GamePtAgent_CoastalPatrolTest` | 海岸巡逻钓鱼：水岸分割沿线奔跑、礁石尽头平滑掉头、`M` 图内陆定位返海与品质筛选（支持 `patrol_only: true` 纯巡逻测试） |
+| `gameptagent.bazaar_bridge_fishing` | `agent/action/bazaar_bridge_fishing.py:120` | `False` | `GamePtAgent_BazaarBridgeFishing` | 星空街市 H 形双桥面巡回寻鱼、多人抢鱼回避与连续垂钓 |
+| `gameptagent.auto_cook` | `agent/action/cooking.py` | `False` | — | 旧版自动做菜，没有节点在用，稳定一段时间后删除：灶台连续烹饪，内置槽位双帧品质范围校验（蓝色/紫色/金色及以下）与高品质食材确认弹窗自动取消/确认 |
+| `gameptagent.next.cooking_inventory_scan` | `agent/next/wiring/cooking_inventory_scan.py` | `False` | `GamePtAgent_CookingInventoryScanNext` | 重构版实验任务：切换到自由烹饪的「全部」，逐屏读取食材种类、星级和数量，写入账号料理记录；图标认不出的格子点开读名字后从托盘取出，不用掉食材、不做菜 |
+| `gameptagent.next.cooking_recipe_scan` | `agent/next/wiring/cooking_recipe_scan.py` | `False` | `GamePtAgent_CookingRecipeScanNext` | 重构版实验任务：依次打开菜谱列表四个分类，按卡片图案认菜（先点开一张核对），读取熟练度，写入账号料理记录；不做菜 |
+| `gameptagent.next.auto_cook` | `agent/next/wiring/cooking_auto_cook.py` | `False` | `GamePtAgent_AutoCook` | 自动做菜：做当前选中的菜或按菜谱清单逐道制作，按份数自动分轮，也可以按轮数限定，可为槽位指定食材，开火前检查食材品质范围 |
+| `gameptagent.next.value_cook` | `agent/next/wiring/cooking_value_cook.py` | `False` | `GamePtAgent_ValueCook` | 性价比做饭：读出当前选中的「完美」菜能用的食材，先做售价四舍五入后多卖最多的搭配，食材用完换下一种；可以只写方案不做菜 |
+| `gameptagent.next.album_scan` | `agent/next/wiring/album_scan.py` | `False` | `GamePtAgent_AlbumScanNext` | 客户端「同步万象收藏」使用：从万象收藏首页逐栏翻阅生物、植物、菜肴、家具和服饰，读出已收集物品的名字，写入 `cache/album-sync.json`；只查看和翻页 |
+| `gameptagent.next.bag_scan` | `agent/next/wiring/bag_scan.py` | `False` | `GamePtAgent_BagScanNext` | 客户端「扫描背包」使用：打开背包，从头到尾翻阅家具页和服装页，用图标资源包（可选）或客户端下载过的图标、之前扫描存下的图片和排列顺序认出物品，剩下的点开从说明里读名字，再读右下角的数量，写入 `cache/bag-scan.json`；只查看、翻页和点开说明 |
+| `gameptagent.exploration` | `agent/action/exploration.py:9` | `False` | `GamePtAgent_Exploration` | 手操探索期间的常驻后台轮询入口，按开关调度 11 项轻量辅助 |
+| `gameptagent.feature_settings` | `agent/action/daily_config.py:19` | `False` | `GamePtAgent_FocusLost`, `GamePtAgent_Assist_*` | 静态遥测豁免的配置载体动作，供运行时查询 `pipeline_override` 参数 |
+| `gameptagent.daily_module` | `agent/action/daily_tasks.py:116` | `False` | `GamePtAgent_CropMarket`, `GamePtAgent_GalacticBazaar` | 单独运行 `MODULE_REGISTRY` 中的指定开发中日常子模块 |
+| `gameptagent.shop_item_scan` | `agent/action/shop_item_scan.py` | `False` | `GamePtAgent_ShopItemScan` | 执行格连商店识别按键流水线：标题与商品 OCR、卡片扫描和聚合站自动发布 |
+| `gameptagent.game_key` | `agent/action/game_key.py:28` | `False` | 自定义按键节点 | 按逻辑动作名或键名执行单击/长按（与 `PressConfiguredKeyAction` 共用实现） |
 | `PressConfiguredKeyAction` | `agent/action/game_key.py:34` | `False` | `GamePtAgent_Key_*` | `resource/pipeline/game_keys.json` 使用的按键派发注册名（静态遥测豁免） |
 | `LogMessageAction` | `agent/action/daily_config.py:10` | `False` | `GamePtAgent_Daily_Message` | 将消息写入运行日志与客户端焦点提示流（静态遥测豁免） |
 | `DailyRoutineAction` | `agent/action/daily_tasks.py:39` | `True` | `GamePtAgent_DailyRoutine` | 按游戏日（`06:00` 刷新）编排开发中日常一条龙子模块并汇总完成状态 |
 | `InspectUIAction` | `agent/action/daily_tasks.py:137` | `False` | `GamePtAgent_InspectUI` | 开发者采图动作：导出遮黑右下角 UID 后的 `1280x720` 截图与全屏 OCR 框 JSON |
 
 > [!NOTE]
-> `agent/registration.py` 中的 `_TELEMETRY_SILENT_ACTIONS` 集合包含 `LogMessageAction`、`InspectUIAction`、`PressConfiguredKeyAction`、`gamepetagent.daily_config`、`gamepetagent.feature_settings` 与 `gamepetagent.game_key`，这些高频辅助动作执行完毕后不会触发 `task_summary` 遥测事件。`gamepetagent.shop_item_scan` 作为正式用户任务不在静默名单中。
+> `agent/registration.py` 中的 `_TELEMETRY_SILENT_ACTIONS` 集合包含 `LogMessageAction`、`InspectUIAction`、`PressConfiguredKeyAction`、`gameptagent.daily_config`、`gameptagent.feature_settings` 与 `gameptagent.game_key`，这些高频辅助动作执行完毕后不会触发 `task_summary` 遥测事件。`gameptagent.shop_item_scan` 作为正式用户任务不在静默名单中。
 
 ### Custom Recognition（1 个）
 
-GamePtAgent 注册了 1 个自定义识别器 `gamepetagent.ui_template`（位于 `agent/recognition/ui_template.py:14`，对应基础节点 `GamePtAgent_UITemplate`），用于解决游戏半透明 HUD 背景变化导致的常规 RGB 模板匹配漂移问题。
+GamePtAgent 注册了 1 个自定义识别器 `gameptagent.ui_template`（位于 `agent/recognition/ui_template.py:14`，对应基础节点 `GamePtAgent_UITemplate`），用于解决游戏半透明 HUD 背景变化导致的常规 RGB 模板匹配漂移问题。
 
 `custom_recognition_param` 支持以下字段：
 

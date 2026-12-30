@@ -1807,7 +1807,7 @@ export default {
     versions: 'Phiên bản',
     interfaceVersion: 'Phiên bản {{name}}',
     maafwVersion: 'Phiên bản maafw',
-    gamepetagentVersion: 'Phiên bản gamepetagent',
+    gameptagentVersion: 'Phiên bản gameptagent',
     environment: 'Môi trường',
     envTauri: 'Tauri Desktop',
     envBrowser: 'Trình duyệt',
@@ -2895,7 +2895,7 @@ export default {
     skillTitle: 'Skill: Sao chép vào ~/.claude/skills hoặc ~/.codex/skills',
     promptTitle: 'Sau đó thử hỏi',
     promptSample:
-      'Dùng gamepetagent để giúp tôi thiết lập GamePtAgent cho nhiệm vụ hằng ngày Petit Planet và bật Tự động hội thoại thường trú.',
+      'Dùng gameptagent để giúp tôi thiết lập GamePtAgent cho nhiệm vụ hằng ngày Petit Planet và bật Tự động hội thoại thường trú.',
     copy: 'Sao chép',
     copied: 'Đã sao chép',
     copyAria: 'Sao chép {{title}}',

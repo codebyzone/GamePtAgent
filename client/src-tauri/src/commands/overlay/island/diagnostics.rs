@@ -3,7 +3,7 @@ use super::super::{
     resolve_anchor_rect, resolve_desktop_overlay_anchor, OverlayAnchor,
 };
 use super::{input::Action, Host};
-use gamepetagent_island::{Capsule, Panel};
+use gameptagent_island::{Capsule, Panel};
 use serde_json::Value;
 
 fn is_issue(event: &Value) -> bool {

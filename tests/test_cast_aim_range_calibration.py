@@ -6,9 +6,9 @@ from unittest.mock import patch
 
 import numpy as np
 
-from gamepetagent.agent import cast_aim_mapping_diagnostic as diagnostic_mod
-from gamepetagent.agent import coastal_vision as cv_mod
-from gamepetagent.agent.cast_aim_mapping_diagnostic import MappingDiagnosticResult
+from gameptagent.agent import cast_aim_mapping_diagnostic as diagnostic_mod
+from gameptagent.agent import coastal_vision as cv_mod
+from gameptagent.agent.cast_aim_mapping_diagnostic import MappingDiagnosticResult
 
 
 class CastAimRangeCalibrationTests(unittest.TestCase):

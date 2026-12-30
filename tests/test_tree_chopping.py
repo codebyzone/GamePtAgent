@@ -13,20 +13,20 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from gamepetagent.agent import diagnostics
-from gamepetagent.agent.action import tree_chopping as tc
-from gamepetagent.agent.action.tree_chopping import (
+from gameptagent.agent import diagnostics
+from gameptagent.agent.action import tree_chopping as tc
+from gameptagent.agent.action.tree_chopping import (
     TreeChoppingAction,
     _ChopMemory,
     _follow_road_shift,
     _refresh_calibration,
     run_tree_chopping_loop,
 )
-from gamepetagent.agent.game_keys import Binding, GameKeys
-from gamepetagent.agent.navigation.controller import ForegroundInput
-from gamepetagent.agent.navigation.models import NavigationError
-from gamepetagent.agent.task_control import TaskStopped
-from gamepetagent.agent.tree_chopping.vision import (
+from gameptagent.agent.game_keys import Binding, GameKeys
+from gameptagent.agent.navigation.controller import ForegroundInput
+from gameptagent.agent.navigation.models import NavigationError
+from gameptagent.agent.task_control import TaskStopped
+from gameptagent.agent.tree_chopping.vision import (
     GRID_STEP_X,
     GRID_STEP_Y,
     PLAYER_TILE_CENTER_XY,
@@ -721,8 +721,8 @@ def _patched_camera(world: "_VirtualTileWorld"):
         return True
 
     with (
-        patch("gamepetagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-        patch("gamepetagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+        patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+        patch("gameptagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
     ):
         yield
 
@@ -977,7 +977,7 @@ class TreeChoppingVisionTests(unittest.TestCase):
             self.assertEqual(snap.neighbors["south"].kind, "none")
 
     def test_diagonal_home_planet_chop_tile_trunk_and_path_pursuit(self) -> None:
-        from gamepetagent.agent.tree_chopping.vision import (
+        from gameptagent.agent.tree_chopping.vision import (
             any_tile_near_player,
             detect_adjacent_tree_trunk_xy,
             find_next_tile_waypoint,
@@ -1018,7 +1018,7 @@ class TreeChoppingVisionTests(unittest.TestCase):
         self.assertGreater(wp.dir_xy[1], 0.3)
 
     def test_orthogonal_quarter_turn_visibility_and_direction_remap(self) -> None:
-        from gamepetagent.agent.tree_chopping.vision import (
+        from gameptagent.agent.tree_chopping.vision import (
             evaluate_view_visibility,
             preferred_quarter_turn_for_open_foreground,
             rotate_cardinal_dir,
@@ -1039,7 +1039,7 @@ class TreeChoppingVisionTests(unittest.TestCase):
         self.assertEqual(preferred_quarter_turn_for_open_foreground(vis), -1)
 
     def test_sunset_dinosaur_costume_does_not_self_trigger_chop_and_tracks_sunset_tiles(self) -> None:
-        from gamepetagent.agent.tree_chopping.vision import (
+        from gameptagent.agent.tree_chopping.vision import (
             detect_cardinal_tree_direction,
             inspect_standing_chop_tile,
         )
@@ -1107,7 +1107,7 @@ class TreeChoppingVisionTests(unittest.TestCase):
 
         # Deep-midnight scene: grass shifts to H~63, V~45 (must still produce 0 canopy occlusion),
         # royal-blue fan_stone reaches S~206, and tan_square becomes neutral slate-grey BGR(58, 60, 54).
-        from gamepetagent.agent.tree_chopping.vision import evaluate_view_visibility
+        from gameptagent.agent.tree_chopping.vision import evaluate_view_visibility
 
         mid_frame = np.full((720, 1280, 3), (20, 46, 16), dtype=np.uint8)  # Deep-midnight grass H~64, V~46, B-G=-26
         mid_frame[:, :280] = (50, 42, 46)  # Deep-midnight purple beach H~132, V~50
@@ -1153,8 +1153,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", side_effect=_fake_rel_cam),
-            patch("gamepetagent.agent.action.tree_chopping.relative_camera", side_effect=_fake_rel_cam),
+            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=_fake_rel_cam),
+            patch("gameptagent.agent.action.tree_chopping.relative_camera", side_effect=_fake_rel_cam),
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1211,8 +1211,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-            patch("gamepetagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+            patch("gameptagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1280,8 +1280,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-            patch("gamepetagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+            patch("gameptagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1331,8 +1331,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-            patch("gamepetagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+            patch("gameptagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1381,8 +1381,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-            patch("gamepetagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+            patch("gameptagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
         ):
             res = run_tree_chopping_loop(world, world, self.vision, chop_hits=3, walk_step_s=0.22, max_steps_without_tree=80)
 
@@ -1410,8 +1410,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
         )
         records = _install_swing_recorder(world)
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", return_value=True),
-            patch("gamepetagent.agent.action.tree_chopping.relative_camera", return_value=True),
+            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True),
+            patch("gameptagent.agent.action.tree_chopping.relative_camera", return_value=True),
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1453,8 +1453,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return (True, 1, frame)
 
         with (
-            patch("gamepetagent.agent.action.tree_chopping.relative_camera", return_value=True),
-            patch("gamepetagent.agent.stamina.engine.perform_safe_eat", side_effect=_fake_safe_eat) as mock_eat,
+            patch("gameptagent.agent.action.tree_chopping.relative_camera", return_value=True),
+            patch("gameptagent.agent.stamina.engine.perform_safe_eat", side_effect=_fake_safe_eat) as mock_eat,
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1522,8 +1522,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-            patch("gamepetagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+            patch("gameptagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
         ):
             res = run_tree_chopping_loop(
                 world,
@@ -1573,8 +1573,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
             return True
 
         with (
-            patch("gamepetagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-            patch("gamepetagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+            patch("gameptagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
         ):
             res = run_tree_chopping_loop(world, world, self.vision, chop_hits=3, walk_step_s=0.22, max_steps_without_tree=160)
 
@@ -2017,7 +2017,7 @@ class TreeChoppingLoopTests(unittest.TestCase):
 
         common = json.loads((ROOT / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8-sig"))
         self.assertIn("GamePtAgent_TreeChopping", common)
-        self.assertEqual(common["GamePtAgent_TreeChopping"]["custom_action"], "gamepetagent.tree_chopping")
+        self.assertEqual(common["GamePtAgent_TreeChopping"]["custom_action"], "gameptagent.tree_chopping")
         self.assertEqual(common["GamePtAgent_TreeChopping"]["custom_action_param"]["chop_hits"], 3)
         self.assertEqual(common["GamePtAgent_TreeChopping"]["custom_action_param"]["chop_interval_s"], 1.7)
         self.assertEqual(common["GamePtAgent_TreeChopping"]["custom_action_param"]["chop_hold_s"], 3.5)
@@ -2025,8 +2025,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
         self.assertEqual(common["GamePtAgent_TreeChopping"]["custom_action_param"]["chop_tile"], "tan_square")
         self.assertEqual(common["GamePtAgent_TreeChopping"]["custom_action_param"]["route_style"], "line")
 
-        main_src = (ROOT / "src" / "gamepetagent" / "agent" / "main.py").read_text(encoding="utf-8")
-        self.assertIn("import gamepetagent.agent.action.tree_chopping", main_src)
+        main_src = (ROOT / "src" / "gameptagent" / "agent" / "main.py").read_text(encoding="utf-8")
+        self.assertIn("import gameptagent.agent.action.tree_chopping", main_src)
 
         zh_i18n = json.loads((ROOT / "resource" / "i18n" / "zh_cn.json").read_text(encoding="utf-8-sig"))
         en_i18n = json.loads((ROOT / "resource" / "i18n" / "en_us.json").read_text(encoding="utf-8-sig"))
@@ -2077,8 +2077,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
         )
         action = TreeChoppingAction()
         with (
-            patch("gamepetagent.agent.action.tree_chopping.Runtime", return_value=fake_runtime),
-            patch("gamepetagent.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=_fake_loop),
+            patch("gameptagent.agent.action.tree_chopping.Runtime", return_value=fake_runtime),
+            patch("gameptagent.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=_fake_loop),
         ):
             ok = TreeChoppingAction.run.__wrapped__(action, fake_ctx, fake_argv)
 
@@ -2100,8 +2100,8 @@ class TreeChoppingLoopTests(unittest.TestCase):
         captured.clear()
         fake_argv.custom_action_param = json.dumps(common["GamePtAgent_TreeChopping"]["custom_action_param"])
         with (
-            patch("gamepetagent.agent.action.tree_chopping.Runtime", return_value=fake_runtime),
-            patch("gamepetagent.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=_fake_loop),
+            patch("gameptagent.agent.action.tree_chopping.Runtime", return_value=fake_runtime),
+            patch("gameptagent.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=_fake_loop),
         ):
             self.assertTrue(TreeChoppingAction.run.__wrapped__(action, fake_ctx, fake_argv))
         self.assertEqual(captured["route_style"], "line")
@@ -2117,7 +2117,7 @@ class TreeChoppingLoopTests(unittest.TestCase):
                 self.subTest(route=route),
                 patch.object(tc, "Runtime", return_value=fake_runtime),
                 patch.object(tc, "run_tree_chopping_loop", side_effect=_fake_loop),
-                patch("gamepetagent.agent.action.tree_chopping_low_angle.run_low_angle_backward_route", side_effect=_fake_loop),
+                patch("gameptagent.agent.action.tree_chopping_low_angle.run_low_angle_backward_route", side_effect=_fake_loop),
             ):
                 captured.clear()
                 fake_argv.custom_action_param = json.dumps({"route_style": route, "pickup_on_move": True})
@@ -2238,11 +2238,11 @@ class TreeChoppingSafetyTests(unittest.TestCase):
         frame = np.full((720, 1280, 3), 90, dtype=np.uint8)
         diagnostics.image_policy()  # Cached from the real resource folder before ROOT is redirected.
         with tempfile.TemporaryDirectory() as tmp, patch.object(diagnostics, "ROOT", Path(tmp)):
-            with patch.dict(os.environ, {"PI_GAMEPETAGENT_DEV_MODE": "0"}):
+            with patch.dict(os.environ, {"PI_GAMEPTAGENT_DEV_MODE": "0"}):
                 tc._save_trace_snapshot("00_start", frame)
                 tc._save_trace_step(1, frame)
             self.assertEqual(list(Path(tmp).rglob("*.jpg")), [])
-            with patch.dict(os.environ, {"PI_GAMEPETAGENT_DEV_MODE": "1"}):
+            with patch.dict(os.environ, {"PI_GAMEPTAGENT_DEV_MODE": "1"}):
                 tc._save_trace_snapshot("00_start", frame)
                 tc._save_trace_step(1, frame)
             saved = sorted(f.relative_to(tmp).as_posix() for f in Path(tmp).rglob("*.jpg"))
@@ -2253,7 +2253,7 @@ class TreeChoppingSafetyTests(unittest.TestCase):
             ["debug/vision/chop_tree_trace_00_start.jpg", "debug/vision/chop_tree_trace_seq_001.jpg"],
         )
         with tempfile.TemporaryDirectory() as tmp, patch.object(diagnostics, "ROOT", Path(tmp)):
-            with patch.dict(os.environ, {"PI_GAMEPETAGENT_DEV_MODE": "1"}):
+            with patch.dict(os.environ, {"PI_GAMEPTAGENT_DEV_MODE": "1"}):
                 for idx in range(tc.TRACE_SEQ_KEEP + 3):
                     tc._save_trace_step(idx, frame)
                 kept = sorted(f.name for f in (Path(tmp) / "debug" / "vision").glob("chop_tree_trace_seq_*.jpg"))
@@ -2304,7 +2304,7 @@ class TreeChoppingSafetyTests(unittest.TestCase):
             return real_capture()
 
         world.capture = _capture_then_stop
-        with patch("gamepetagent.agent.action.tree_chopping.relative_camera", return_value=True):
+        with patch("gameptagent.agent.action.tree_chopping.relative_camera", return_value=True):
             res = run_tree_chopping_loop(world, world, self.vision, align_camera=False, max_steps_without_tree=600)
         self.assertFalse(res.succeeded)
         self.assertEqual(res.stop_reason, "stopped")

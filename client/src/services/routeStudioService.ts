@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { runWorkbenchTask } from './workbenchTask';
 import type { Recording, RouteDocument } from './routeDocument';
 
-const INSTANCE_ID = 'gamepetagent-route';
+const INSTANCE_ID = 'gameptagent-route';
 const RECORDING_FILE = 'config/route_recording.json';
 
 type Status = 'idle' | 'starting' | 'recording' | 'running' | 'stopping';

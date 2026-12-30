@@ -623,7 +623,7 @@ export interface AppState {
   beginNotificationDispatch: (targets: readonly Pick<ChannelDeliveryResult, 'id' | 'type'>[], source: DeliverySource) => number;
   finishNotificationDispatch: (generation: number, results: ChannelDeliveryResult[], source: DeliverySource) => void;
 
-  /** 前置动作轮询设备就绪后、连接前的额外延迟秒数（默认 5，仅通过编辑 gamepetagent.json 修改） */
+  /** 前置动作轮询设备就绪后、连接前的额外延迟秒数（默认 5，仅通过编辑 gameptagent.json 修改） */
   preActionConnectDelaySec: number;
 
   // 更新检查状态

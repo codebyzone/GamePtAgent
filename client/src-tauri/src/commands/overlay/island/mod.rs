@@ -11,7 +11,7 @@ use windows::{
 };
 
 pub(super) mod business;
-use gamepetagent_island::{self as native, comparison, window::Popup, Capsule};
+use gameptagent_island::{self as native, comparison, window::Popup, Capsule};
 pub(super) mod diagnostics;
 mod filters;
 mod icons;

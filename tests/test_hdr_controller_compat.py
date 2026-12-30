@@ -6,11 +6,11 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
-from gamepetagent.agent.action import close_game as cg_mod
-from gamepetagent.agent.action import start_game as sg_mod
-from gamepetagent.agent import fishing_vision as fv_mod
-from gamepetagent.agent.navigation.controller import ForegroundInput, is_win32_controller_info
-from gamepetagent.agent.navigation.models import NavigationError
+from gameptagent.agent.action import close_game as cg_mod
+from gameptagent.agent.action import start_game as sg_mod
+from gameptagent.agent import fishing_vision as fv_mod
+from gameptagent.agent.navigation.controller import ForegroundInput, is_win32_controller_info
+from gameptagent.agent.navigation.models import NavigationError
 
 
 class TestHdrControllerInfoCompat(unittest.TestCase):
@@ -62,7 +62,7 @@ class TestHdrControllerInfoCompat(unittest.TestCase):
         )
         with (
             mock.patch.object(ctypes, "WinDLL", return_value=fake_dll, create=True),
-            mock.patch("gamepetagent.agent.navigation.controller.os", SimpleNamespace(name="nt")),
+            mock.patch("gameptagent.agent.navigation.controller.os", SimpleNamespace(name="nt")),
             mock.patch.dict(
                 "sys.modules",
                 {"maa.define": SimpleNamespace(MaaWin32ScreencapMethodEnum=fake_win32_enum)},
@@ -154,7 +154,7 @@ class TestHdrTonemapHeartbeatExemption(unittest.TestCase):
         self.assertFalse(fv_mod.is_hdr_tonemap_active(None))
         self.assertFalse(fv_mod.is_hdr_tonemap_active(_BrokenCtrl()))
 
-        with mock.patch("gamepetagent.agent.coastal_samples._is_windows_hdr_enabled", return_value=True):
+        with mock.patch("gameptagent.agent.coastal_samples._is_windows_hdr_enabled", return_value=True):
             # Active GPU tonemap exempts HDR heartbeat even when OS DisplayConfig reports HDR.
             self.assertFalse(fv_mod._detect_windows_hdr_active(ctrl_on))
             # Inactive / missing / None preserves legacy OS HDR heartbeat fallback.
@@ -190,7 +190,7 @@ class TestHdrTonemapHeartbeatExemption(unittest.TestCase):
                 return now["t"] < 1.8
 
             with (
-                mock.patch("gamepetagent.agent.coastal_samples._is_windows_hdr_enabled", return_value=True),
+                mock.patch("gameptagent.agent.coastal_samples._is_windows_hdr_enabled", return_value=True),
                 mock.patch.object(fv_mod, "set_left_hold", side_effect=lambda _a, h, **_k: holds.append(h) or True),
             ):
                 fv_mod.run_reel_loop(
@@ -230,7 +230,7 @@ class TestHdrTonemapHeartbeatExemption(unittest.TestCase):
         ctrl_bad_mon = SimpleNamespace(
             info={"type": "custom", "hwnd": 1, "hdr_tonemap": False, "hdr_monitor_active": 0}
         )
-        with mock.patch("gamepetagent.agent.coastal_samples._is_windows_hdr_enabled", return_value=True) as os_hdr:
+        with mock.patch("gameptagent.agent.coastal_samples._is_windows_hdr_enabled", return_value=True) as os_hdr:
             self.assertFalse(fv_mod._detect_windows_hdr_active(ctrl_tm))
             self.assertFalse(fv_mod._detect_windows_hdr_active(ctrl_sdr_mon))
             os_hdr.assert_not_called()
@@ -238,7 +238,7 @@ class TestHdrTonemapHeartbeatExemption(unittest.TestCase):
             self.assertTrue(fv_mod._detect_windows_hdr_active(ctrl_bad_mon))
             os_hdr.assert_called_once()
 
-        with mock.patch("gamepetagent.agent.coastal_samples._is_windows_hdr_enabled", return_value=False) as os_hdr:
+        with mock.patch("gameptagent.agent.coastal_samples._is_windows_hdr_enabled", return_value=False) as os_hdr:
             self.assertTrue(fv_mod._detect_windows_hdr_active(ctrl_hdr_mon))
             os_hdr.assert_not_called()
 
@@ -277,7 +277,7 @@ class TestHdrTonemapHeartbeatExemption(unittest.TestCase):
             return now["t"] < 1.8
 
         with (
-            mock.patch("gamepetagent.agent.coastal_samples._is_windows_hdr_enabled", return_value=True) as os_hdr,
+            mock.patch("gameptagent.agent.coastal_samples._is_windows_hdr_enabled", return_value=True) as os_hdr,
             mock.patch.object(
                 fv_mod, "_detect_windows_hdr_active", wraps=fv_mod._detect_windows_hdr_active
             ) as spy_detect,
@@ -305,7 +305,7 @@ class TestHdrTelemetryMetadata(unittest.TestCase):
     """Verify `coastal_samples` records per-monitor `hdr` and `hdr_tonemap` when controller is passed."""
 
     def test_collect_environment_metadata_per_monitor_and_fallback(self) -> None:
-        from gamepetagent.agent import coastal_samples as cs_mod
+        from gameptagent.agent import coastal_samples as cs_mod
 
         ctrl_dual_sdr = SimpleNamespace(
             info={"type": "custom", "hwnd": 1, "hdr_monitor_active": False, "hdr_tonemap": False}
@@ -336,7 +336,7 @@ class TestHdrTelemetryMetadata(unittest.TestCase):
         from pathlib import Path
         import tempfile
         import numpy as np
-        from gamepetagent.agent import coastal_samples as cs_mod
+        from gameptagent.agent import coastal_samples as cs_mod
 
         ctrl = SimpleNamespace(
             info={"type": "custom", "hwnd": 1, "hdr_monitor_active": False, "hdr_tonemap": False}
@@ -357,10 +357,10 @@ class TestHdrTelemetryMetadata(unittest.TestCase):
             mock.patch.dict(
                 "os.environ",
                 {
-                    "PI_GAMEPETAGENT_COASTAL_SAMPLES": "1",
-                    "PI_GAMEPETAGENT_DEV_MODE": "0",
-                    "PI_GAMEPETAGENT_COASTAL_UPLOAD_URL": "https://example.invalid/upload",
-                    "PI_GAMEPETAGENT_APP_VERSION": "0.1.0",
+                    "PI_GAMEPTAGENT_COASTAL_SAMPLES": "1",
+                    "PI_GAMEPTAGENT_DEV_MODE": "0",
+                    "PI_GAMEPTAGENT_COASTAL_UPLOAD_URL": "https://example.invalid/upload",
+                    "PI_GAMEPTAGENT_APP_VERSION": "0.1.0",
                 },
                 clear=False,
             ),
@@ -387,7 +387,7 @@ class TestHdrTelemetryMetadata(unittest.TestCase):
 
     def test_upload_masked_frame_embeds_hdr_tonemap(self) -> None:
         import numpy as np
-        from gamepetagent.agent import coastal_samples as cs_mod
+        from gameptagent.agent import coastal_samples as cs_mod
 
         embedded: list[dict] = []
         frame = np.full((180, 320, 3), 120, dtype=np.uint8)

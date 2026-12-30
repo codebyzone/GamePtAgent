@@ -222,13 +222,13 @@ mod tests {
 
     #[test]
     fn windows_entry_points_reject_wildcards_nul_and_oversized_blobs() {
-        assert!(set("com.gamepetagent.gamepetagent", "bad*key", "secret").is_err());
-        assert!(get("com.gamepetagent.gamepetagent", "bad?key").is_err());
-        assert!(delete("com.gamepetagent.gamepetagent", "bad\0key").is_err());
-        assert!(list_accounts("com.gamepetagent.*").is_err());
-        assert!(list_accounts("com.gamepetagent/sub").is_err());
+        assert!(set("com.gameptagent.gameptagent", "bad*key", "secret").is_err());
+        assert!(get("com.gameptagent.gameptagent", "bad?key").is_err());
+        assert!(delete("com.gameptagent.gameptagent", "bad\0key").is_err());
+        assert!(list_accounts("com.gameptagent.*").is_err());
+        assert!(list_accounts("com.gameptagent/sub").is_err());
 
         let oversized = "x".repeat(MAX_BLOB_BYTES + 1);
-        assert!(set("com.gamepetagent.gamepetagent", "valid:GamePtAgent", &oversized).is_err());
+        assert!(set("com.gameptagent.gameptagent", "valid:GamePtAgent", &oversized).is_err());
     }
 }

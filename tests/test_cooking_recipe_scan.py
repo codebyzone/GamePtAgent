@@ -10,15 +10,15 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from gamepetagent.agent.cuisine_record import CuisineRecordError, apply_recipe_scan, read_record, record_path
-from gamepetagent.agent.next.l1 import STALE, BasicOps, Command, Observation, Sent
-from gamepetagent.agent.next.l2 import PENDING, CatalogCard, CatalogPage, CookingCatalogVision, DetectionFailed
-from gamepetagent.agent.next.l2.cooking_catalog import THUMB_BOTTOM, DishAtlas, DishGuess
-from gamepetagent.agent.next.l2.cooking_inventory import STALE_LOOKS
-from gamepetagent.agent.next.l2.cooking_resources import DISH_ATLAS
-from gamepetagent.agent.next.l2.cooking_catalog import card_tier, parse_count
-from gamepetagent.agent.next.l3 import MacroFailed, RecipeCatalogMacros, TabReading
-from gamepetagent.agent.next.l4.cooking_recipe_scan import load_categories, recipe_changes
+from gameptagent.agent.cuisine_record import CuisineRecordError, apply_recipe_scan, read_record, record_path
+from gameptagent.agent.next.l1 import STALE, BasicOps, Command, Observation, Sent
+from gameptagent.agent.next.l2 import PENDING, CatalogCard, CatalogPage, CookingCatalogVision, DetectionFailed
+from gameptagent.agent.next.l2.cooking_catalog import THUMB_BOTTOM, DishAtlas, DishGuess
+from gameptagent.agent.next.l2.cooking_inventory import STALE_LOOKS
+from gameptagent.agent.next.l2.cooking_resources import DISH_ATLAS
+from gameptagent.agent.next.l2.cooking_catalog import card_tier, parse_count
+from gameptagent.agent.next.l3 import MacroFailed, RecipeCatalogMacros, TabReading
+from gameptagent.agent.next.l4.cooking_recipe_scan import load_categories, recipe_changes
 
 CENTER = (200, 200)
 KEY = "CN:12345"
@@ -468,7 +468,7 @@ class ReadTabTest(unittest.TestCase):
         self.assertFalse(reading.complete)
 
     def test_stop_propagates_and_is_not_read_as_a_failure(self):
-        from gamepetagent.agent.task_control import TaskStopped
+        from gameptagent.agent.task_control import TaskStopped
         catalog = FakeCatalog(self.PAGES, (3, 44))
         catalog.stopped = True
         with self.assertRaises(TaskStopped):
@@ -523,7 +523,7 @@ class CatalogOps:
 
 
 class CatalogScrollTest(unittest.TestCase):
-    MODULE = "gamepetagent.agent.next.l2.cooking_catalog"
+    MODULE = "gameptagent.agent.next.l2.cooking_catalog"
 
     @staticmethod
     def top_page(*, offset=0, icon=50):
@@ -733,7 +733,7 @@ class CatalogScrollTest(unittest.TestCase):
 
     def test_a_tab_left_of_the_open_one_is_clicked_where_the_row_closes_up(self):
         """Run of 2026-12-20 12:03: 宴客 open, 招牌 sits at 132, not at 282 (宴客's own label)."""
-        from gamepetagent.agent.next.l2.cooking_catalog import CATALOG_TABS
+        from gameptagent.agent.next.l2.cooking_catalog import CATALOG_TABS
 
         vision = CookingCatalogVision(CatalogOps())  # type: ignore[arg-type]
         self.assertEqual([vision.tab_x(index, 0) for index in range(4)], [tab[2] for tab in CATALOG_TABS])

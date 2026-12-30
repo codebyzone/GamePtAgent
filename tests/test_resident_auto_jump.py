@@ -18,9 +18,9 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from gamepetagent.agent.daily import exploration as exp_mod
-from gamepetagent.agent.game_keys import GameKeys
-from gamepetagent.agent.jump_vision import has_jump_prompt as detect_jump_prompt
+from gameptagent.agent.daily import exploration as exp_mod
+from gameptagent.agent.game_keys import GameKeys
+from gameptagent.agent.jump_vision import has_jump_prompt as detect_jump_prompt
 
 SPACE = 32
 
@@ -137,7 +137,7 @@ def _run_case(
     with (
         patch.object(exp_mod, "active_session", return_value=None),
         patch.object(exp_mod, "wall_time", clock),
-        patch("gamepetagent.agent.jump_vision.has_jump_prompt", side_effect=fake_has_jump_prompt),
+        patch("gameptagent.agent.jump_vision.has_jump_prompt", side_effect=fake_has_jump_prompt),
     ):
         exp.run_assist()
 
@@ -538,8 +538,8 @@ class TestResidentAutoJumpLatch(unittest.TestCase):
             return n not in (2, 3, 5, 6)
 
         with (
-            patch("gamepetagent.agent.rhythm_vision.RhythmVision", _FakeRhythmVision),
-            patch("gamepetagent.agent.rhythm_vision.run_rhythm_session", side_effect=_fake_session),
+            patch("gameptagent.agent.rhythm_vision.RhythmVision", _FakeRhythmVision),
+            patch("gameptagent.agent.rhythm_vision.run_rhythm_session", side_effect=_fake_session),
         ):
             _run_case(
                 exp,
@@ -598,8 +598,8 @@ class TestResidentAutoJumpLatch(unittest.TestCase):
             return n not in (3, 4, 6, 7)
 
         with (
-            patch("gamepetagent.agent.claim_assist.CollectionAssistVision", _FakeCollectionVision),
-            patch("gamepetagent.agent.claim_assist.claim_footprints_current_page", side_effect=_fake_claim),
+            patch("gameptagent.agent.claim_assist.CollectionAssistVision", _FakeCollectionVision),
+            patch("gameptagent.agent.claim_assist.claim_footprints_current_page", side_effect=_fake_claim),
         ):
             _run_case(
                 exp,

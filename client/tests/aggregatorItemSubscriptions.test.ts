@@ -19,7 +19,7 @@ import {
 } from '@/aggregator/aggregatorItemSubscriptions';
 import { marketItemName, resolvePrimaryChineseSearch } from '@/components/aggregator/aggregatorLocale';
 
-const subscriptionsKey = 'gamepetagent.aggregator.itemSubscriptions';
+const subscriptionsKey = 'gameptagent.aggregator.itemSubscriptions';
 let values: Map<string, string>;
 
 beforeEach(() => {

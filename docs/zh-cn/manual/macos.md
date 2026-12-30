@@ -33,7 +33,7 @@ GamePtAgent 的 macOS 运行包使用原生 ARM64 客户端、Python Agent 和 M
 
 游戏键位仍按统一语义键或 Windows VK 配置，由原生输入边界转换成 macOS 键码。场景鼠标按下不会跳转光标；UI 点击和拖动按截图像素映射到窗口点坐标，拖动保持时序和最终释放。直接 Pipeline 输入使用 macOS 资源覆盖，走同一焦点保护。
 
-资源、模型和运行时位于 `GamePtAgent.app/Contents/Resources/runtime`。配置、账号状态、钓鱼统计和日志位于 `~/Library/Application Support/MXU`，沿用旧原生客户端的数据目录。客户端启动 Agent 和「启动游戏」等独立子进程时通过 `GAMEPETAGENT_DATA_DIR` 传递该目录。可独立运行的开发副本默认继续使用仓库内数据目录。
+资源、模型和运行时位于 `GamePtAgent.app/Contents/Resources/runtime`。配置、账号状态、钓鱼统计和日志位于 `~/Library/Application Support/MXU`，沿用旧原生客户端的数据目录。客户端启动 Agent 和「启动游戏」等独立子进程时通过 `GAMEPTAGENT_DATA_DIR` 传递该目录。可独立运行的开发副本默认继续使用仓库内数据目录。
 
 在设置中检查更新，发现新版后停止任务，点击「一键更新」。客户端会从 GitHub 下载官方 ARM64 DMG，核对 SHA-256、应用签名完整性和版本，退出后替换整个应用并重启。下载时可以取消，开始安装后请等待自动重启。请从可写的应用程序目录运行。若无法替换，请检查「隐私与安全性」中的「应用管理」权限。更新后可能需要重新授权屏幕录制和辅助功能。若无法更新，可手动下载 DMG 替换应用。配置保留在 `~/Library/Application Support/MXU`。
 
@@ -59,11 +59,11 @@ macOS 使用 headless OpenCV。锁定 wheel 与 MaaFramework 都定义 Objective
 - **本地开发调试**：建议在「钥匙串访问 → 证书助理 → 创建证书」中建立一份本地固定自签「代码签名」证书，并在打包时指定该证书：
 
 ```sh
-GAMEPETAGENT_SIGNING_IDENTITY="<证书名或 SHA-1 指纹>" GAMEPETAGENT_SIGNING_SELF_SIGNED=1 \
+GAMEPTAGENT_SIGNING_IDENTITY="<证书名或 SHA-1 指纹>" GAMEPTAGENT_SIGNING_SELF_SIGNED=1 \
   python3.12 scripts/release_macos.py package
 ```
 
-  （也可直接传 `--identity "<证书名或 SHA-1 指纹>" --self-signed`。）首次从 ad-hoc 切换为固定自签证书后，若系统仍保留旧的无效权限记录，可先在系统设置中删掉旧的 GamePtAgent 条目（或执行 `tccutil reset ScreenCapture org.gamepetagent.desktop && tccutil reset Accessibility org.gamepetagent.desktop`）再重新授权。
+  （也可直接传 `--identity "<证书名或 SHA-1 指纹>" --self-signed`。）首次从 ad-hoc 切换为固定自签证书后，若系统仍保留旧的无效权限记录，可先在系统设置中删掉旧的 GamePtAgent 条目（或执行 `tccutil reset ScreenCapture org.gameptagent.desktop && tccutil reset Accessibility org.gameptagent.desktop`）再重新授权。
 - **CI 正式发版**：建议维护者在 GitHub Secrets 中配置并妥善保管一份项目专属的**固定自签代码签名证书**（`.p12`），在 CI 打包阶段同样传入 `--identity` 与 `--self-signed`（或对应环境变量），以在版本升级时尽量保持签名身份一致、减少用户权限失效。
 
 脚本先签原生依赖和内置解释器，再签外层应用，验证签名后生成 DMG。

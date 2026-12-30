@@ -1,4 +1,4 @@
-"""The refactored 万象收藏 scan (``gamepetagent.next.album_scan``), from the parameters to the report.
+"""The refactored 万象收藏 scan (``gameptagent.next.album_scan``), from the parameters to the report.
 
 A small stand-in for the game sits below L1: it draws the album's pages, answers clicks and drags,
 and "reads" text by finding which drawn name a picture shows. Real recordings and the real OCR
@@ -14,18 +14,18 @@ import cv2
 import numpy as np
 import pytest
 
-from gamepetagent.agent.action import album_sync as old
-from gamepetagent.agent.game_view import GameViewport
-from gamepetagent.agent.img_types import OCRHit
-from gamepetagent.agent.navigation.models import GameWindowClosed
-from gamepetagent.agent.next.l1 import Observation
-from gamepetagent.agent.next.l1.runtime_adapter import RuntimeOps
-from gamepetagent.agent.next.l2 import album
-from gamepetagent.agent.next.l2 import ALBUM_SECTIONS, AlbumStrip, AlbumTitle, AlbumVision, DetectionFailed
-from gamepetagent.agent.next.l3 import AlbumMacros, load_pictures, pictures_for
-from gamepetagent.agent.next.l4 import album_scan, scan_report
-from gamepetagent.agent.next.l4.album_scan import ALL_TABS, AlbumPlan, AlbumReport, album_scan_task
-from gamepetagent.agent.task_control import TaskStopped
+from gameptagent.agent.action import album_sync as old
+from gameptagent.agent.game_view import GameViewport
+from gameptagent.agent.img_types import OCRHit
+from gameptagent.agent.navigation.models import GameWindowClosed
+from gameptagent.agent.next.l1 import Observation
+from gameptagent.agent.next.l1.runtime_adapter import RuntimeOps
+from gameptagent.agent.next.l2 import album
+from gameptagent.agent.next.l2 import ALBUM_SECTIONS, AlbumStrip, AlbumTitle, AlbumVision, DetectionFailed
+from gameptagent.agent.next.l3 import AlbumMacros, load_pictures, pictures_for
+from gameptagent.agent.next.l4 import album_scan, scan_report
+from gameptagent.agent.next.l4.album_scan import ALL_TABS, AlbumPlan, AlbumReport, album_scan_task
+from gameptagent.agent.task_control import TaskStopped
 
 SESSION = "0123456789abcdef" * 2
 PAPER, INK, GREY = (227, 242, 243), (50, 60, 70), (150, 150, 150)

@@ -461,7 +461,7 @@ fn ensure_tracker_running(app: &AppHandle) {
     let app_handle = app.clone();
     let thread_flag = stop_flag.clone();
     std::thread::Builder::new()
-        .name("gamepetagent-window-pin".into())
+        .name("gameptagent-window-pin".into())
         .spawn(move || {
             #[cfg(windows)]
             let mut z_order = super::overlay::z_order::Tracker::default();

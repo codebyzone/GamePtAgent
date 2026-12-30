@@ -217,22 +217,22 @@ The current client or browser stores collection marks, flower stock, the simulat
 
 | Local storage key | Contents |
 | --- | --- |
-| `gamepetagent-cuisine-owned-v1` | Cooking collection marks from earlier versions, read only to move them into the account record |
-| `gamepetagent-cuisine-owned-migrated-v1` | The account that the marks on this device were moved into |
-| `gamepetagent-flower-owned-v1` | Owned flower colors |
-| `gamepetagent-flower-max-count-v1` | Layout plant-limit preference |
-| `gamepetagent-flower-solver-seconds-v1` | Maximum solve time in seconds across flower families |
-| `gamepetagent-flower-ledger-v1` | Parent reservations, planted counts and picking reminders |
-| `gamepetagent-flower-journal-v1` | Optional observations and layouts |
-| `gamepetagent-flower-inventory-v1` | Flower stock shared by the flower cards and the solver |
-| `gamepetagent-flower-plan-v1` | Selected flower family, target colors, priorities and terrain |
-| `gamepetagent-crop-owned-v1` | Collected crop fruits |
-| `gamepetagent-crop-meta-v1` | Planting level and Dream King pity counters |
-| `gamepetagent-neighbor-met-v1` | Met Neighbors |
-| `gamepetagent-creature-owned-v1` | Collected creatures |
-| `gamepetagent-furniture-owned-v1` | Collected furniture |
-| `gamepetagent-clothing-owned-v1` | Collected outfits |
-| `gamepetagent-starsea-visited-v1` | Visited islets |
-| `gamepetagent-starsea-chest-v1` | Islets whose bountiful chest was opened |
+| `gameptagent-cuisine-owned-v1` | Cooking collection marks from earlier versions, read only to move them into the account record |
+| `gameptagent-cuisine-owned-migrated-v1` | The account that the marks on this device were moved into |
+| `gameptagent-flower-owned-v1` | Owned flower colors |
+| `gameptagent-flower-max-count-v1` | Layout plant-limit preference |
+| `gameptagent-flower-solver-seconds-v1` | Maximum solve time in seconds across flower families |
+| `gameptagent-flower-ledger-v1` | Parent reservations, planted counts and picking reminders |
+| `gameptagent-flower-journal-v1` | Optional observations and layouts |
+| `gameptagent-flower-inventory-v1` | Flower stock shared by the flower cards and the solver |
+| `gameptagent-flower-plan-v1` | Selected flower family, target colors, priorities and terrain |
+| `gameptagent-crop-owned-v1` | Collected crop fruits |
+| `gameptagent-crop-meta-v1` | Planting level and Dream King pity counters |
+| `gameptagent-neighbor-met-v1` | Met Neighbors |
+| `gameptagent-creature-owned-v1` | Collected creatures |
+| `gameptagent-furniture-owned-v1` | Collected furniture |
+| `gameptagent-clothing-owned-v1` | Collected outfits |
+| `gameptagent-starsea-visited-v1` | Visited islets |
+| `gameptagent-starsea-chest-v1` | Islets whose bountiful chest was opened |
 
 If saving fails, a warning appears at the top of the workbench. Current marks remain visible in memory but may not survive closing or refreshing. Check that local storage is allowed in the client or browser; a visible mark alone does not confirm that it was saved.

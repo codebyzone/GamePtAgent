@@ -14,7 +14,7 @@ import wave
 
 import numpy as np
 
-from gamepetagent.agent import rhythm_dsp as dsp
+from gameptagent.agent import rhythm_dsp as dsp
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures" / "rhythm_dsp"
 

@@ -162,7 +162,7 @@ export interface TelemetryInitConfig {
   enabled: boolean;
   /** 是否启用路线与坐标调优遥测（用户 opt-in 且非调试版） */
   routeTelemetryEnabled?: boolean;
-  /** release：MXU@<gamepetagentVersion>+<appName>@<appVersion> */
+  /** release：MXU@<gameptagentVersion>+<appName>@<appVersion> */
   release: string;
   /** 环境标签，如 stable/beta/production */
   environment: string;
@@ -180,8 +180,8 @@ export interface TelemetryInitConfig {
   appName: string;
   /** 资源项目版本（interface.version），用于 tag app.version */
   appVersion: string;
-  /** MXU 本体版本，用于 tag gamepetagent.version */
-  gamepetagentVersion: string;
+  /** MXU 本体版本，用于 tag gameptagent.version */
+  gameptagentVersion: string;
 }
 
 /**

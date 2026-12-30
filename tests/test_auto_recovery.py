@@ -5,10 +5,10 @@ from unittest.mock import Mock, call, patch
 
 import numpy as np
 
-from gamepetagent.agent.action import auto_recovery
-from gamepetagent.agent.action.auto_recovery import open_recovery_friend_list, request_recovery_planet_visit
-from gamepetagent.agent.daily.runtime import FULL_ROI, OCRHit, Runtime
-from gamepetagent.agent.navigation.controller import LinuxForegroundInput, NavigationError
+from gameptagent.agent.action import auto_recovery
+from gameptagent.agent.action.auto_recovery import open_recovery_friend_list, request_recovery_planet_visit
+from gameptagent.agent.daily.runtime import FULL_ROI, OCRHit, Runtime
+from gameptagent.agent.navigation.controller import LinuxForegroundInput, NavigationError
 
 
 class AutoRecoveryPhoneTests(TestCase):

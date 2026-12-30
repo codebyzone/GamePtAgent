@@ -129,7 +129,7 @@ def parse_changelog_section(
     *,
     app_name: str = "GamePtAgent",
     subtitle: str = "星布谷地自动化助手 · 更新公告",
-    site_url: str = "gamepetagent.com",
+    site_url: str = "gameptagent.com",
     max_items: int = 14,
     max_chars_per_item: int = 92,
 ) -> ReleaseCardData:
@@ -623,7 +623,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--icon", type=Path, default=DEFAULT_ICON)
     parser.add_argument("--app-name", default="GamePtAgent")
     parser.add_argument("--subtitle", default="星布谷地自动化助手 · 更新公告")
-    parser.add_argument("--site-url", default="gamepetagent.com")
+    parser.add_argument("--site-url", default="gameptagent.com")
     parser.add_argument("--max-items", type=int, default=14)
     parser.add_argument("--max-chars", type=int, default=92)
     args = parser.parse_args(argv)

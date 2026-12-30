@@ -709,7 +709,7 @@ def build_html() -> str:
 
 def find_browser() -> str | None:
     candidates = [
-        os.environ.get("GAMEPETAGENT_PDF_BROWSER"),
+        os.environ.get("GAMEPTAGENT_PDF_BROWSER"),
         shutil.which("msedge"),
         shutil.which("chrome"),
         shutil.which("google-chrome"),
@@ -923,7 +923,7 @@ def main(argv: list[str] | None = None) -> int:
 
     browser = find_browser()
     if browser is None:
-        print("找不到 Edge / Chrome；设置 GAMEPETAGENT_PDF_BROWSER 指向浏览器可执行文件。", file=sys.stderr)
+        print("找不到 Edge / Chrome；设置 GAMEPTAGENT_PDF_BROWSER 指向浏览器可执行文件。", file=sys.stderr)
         return 1
     with tempfile.TemporaryDirectory() as tmp:
         html_path = Path(tmp) / "pond-fishing-guide.html"

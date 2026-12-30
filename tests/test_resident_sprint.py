@@ -10,10 +10,10 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from gamepetagent.agent.daily import exploration as exp_mod
-from gamepetagent.agent.game_keys import GameKeys
-from gamepetagent.agent.game_view import GameViewport
-from gamepetagent.agent.navigation.beacon_nav import VK_LSHIFT, sprint_button_state
+from gameptagent.agent.daily import exploration as exp_mod
+from gameptagent.agent.game_keys import GameKeys
+from gameptagent.agent.game_view import GameViewport
+from gameptagent.agent.navigation.beacon_nav import VK_LSHIFT, sprint_button_state
 
 ROOT = Path(__file__).resolve().parents[1]
 

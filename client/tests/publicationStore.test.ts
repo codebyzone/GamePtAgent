@@ -7,9 +7,9 @@ vi.mock('../src/utils/paths', () => ({ isTauri: () => true }));
 
 function seed() {
   const values = new Map([
-    ['gamepetagent.aggregator.clientToken', '"legacy-client"'],
-    ['gamepetagent.aggregator.owners.wanted_items', JSON.stringify({ windowKey: '', tokens: { a: 'legacy-owner' } })],
-    ['gamepetagent.aggregator.liked-items.legacy-client', '["wanted:a"]'],
+    ['gameptagent.aggregator.clientToken', '"legacy-client"'],
+    ['gameptagent.aggregator.owners.wanted_items', JSON.stringify({ windowKey: '', tokens: { a: 'legacy-owner' } })],
+    ['gameptagent.aggregator.liked-items.legacy-client', '["wanted:a"]'],
   ]);
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => values.get(key) ?? null,
@@ -34,7 +34,7 @@ it('keeps the original until verified and coalesces concurrent retries', async (
   expect(getAggregatorClientToken()).toBe('');
   await Promise.all([preparePublicationStore(), preparePublicationStore()]);
   expect(host).toHaveBeenCalledTimes(2);
-  expect([...values]).toEqual([['gamepetagent.aggregator.liked-items.' + reply.clientToken, '["wanted:a"]']]);
+  expect([...values]).toEqual([['gameptagent.aggregator.liked-items.' + reply.clientToken, '["wanted:a"]']]);
   expect(getAggregatorOwnerTokens('wanted_items')).toEqual({ a: 'b'.repeat(32) });
 });
 

@@ -7,7 +7,7 @@ import unittest
 import cv2
 import numpy as np
 
-from gamepetagent.agent.fishing_vision import (
+from gameptagent.agent.fishing_vision import (
     BLOCKING_DISMISS_POINT,
     FRIENDSHIP_PROMPT_ROI,
     FRIENDSHIP_TITLE_ROI,
@@ -15,8 +15,8 @@ from gamepetagent.agent.fishing_vision import (
     dismiss_fishing_blocking_popup,
     has_fishing_social_popup,
 )
-from gamepetagent.agent.stamina import ToolIdlePolicy
-from gamepetagent.agent.stamina.recovery import RecoveryGuard
+from gameptagent.agent.stamina import ToolIdlePolicy
+from gameptagent.agent.stamina.recovery import RecoveryGuard
 from tests._fishing_fakes import FakeFoodVision, FakeRuntime
 
 

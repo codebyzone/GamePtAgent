@@ -1,7 +1,7 @@
 """Regenerate ``reference.npz`` for ``tests/test_rhythm_dsp.py`` with SciPy.
 
 SciPy is not a GamePtAgent dependency. The rhythm-challenge audio detector was calibrated
-with the SciPy calls below; ``gamepetagent.agent.rhythm_dsp`` reimplements them in NumPy and
+with the SciPy calls below; ``gameptagent.agent.rhythm_dsp`` reimplements them in NumPy and
 the test checks it against the outputs stored here. Run by hand from the repository root
 when a reference has to change:
 

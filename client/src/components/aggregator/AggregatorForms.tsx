@@ -370,9 +370,9 @@ export function PublishDialog({ channel, onClose, onPublished }: { channel: Aggr
 
   useEffect(() => {
     if (!recordingHotkey) return;
-    document.documentElement.dataset.gamepetagentKeyCapture = 'active';
+    document.documentElement.dataset.gameptagentKeyCapture = 'active';
     const finishRecording = () => {
-      document.documentElement.dataset.gamepetagentKeyCapture = String(Date.now() + 300);
+      document.documentElement.dataset.gameptagentKeyCapture = String(Date.now() + 300);
       setRecordingHotkey(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -398,7 +398,7 @@ export function PublishDialog({ channel, onClose, onPublished }: { channel: Aggr
     return () => {
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('blur', onWindowBlur);
-      document.documentElement.dataset.gamepetagentKeyCapture = String(Date.now() + 300);
+      document.documentElement.dataset.gameptagentKeyCapture = String(Date.now() + 300);
     };
   }, [recordingHotkey, t]);
   useEffect(() => {

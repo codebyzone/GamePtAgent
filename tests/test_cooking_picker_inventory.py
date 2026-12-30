@@ -2,8 +2,8 @@
 
 import json
 
-from gamepetagent.agent import cuisine_record as record
-from gamepetagent.agent.backpack_record import INGREDIENTS, read_backpack
+from gameptagent.agent import cuisine_record as record
+from gameptagent.agent.backpack_record import INGREDIENTS, read_backpack
 
 
 def test_unseen_levels_remain_unknown_until_read(tmp_path, monkeypatch):
@@ -75,8 +75,8 @@ def test_a_full_scan_already_knows_the_other_levels_are_zero(tmp_path):
 
 
 def test_a_partial_sum_never_replaces_the_previous_level(tmp_path, monkeypatch):
-    from gamepetagent.agent.next.l3.cooking_slots import Survey
-    from gamepetagent.agent.next.l4.cooking_auto_cook import Account
+    from gameptagent.agent.next.l3.cooking_slots import Survey
+    from gameptagent.agent.next.l4.cooking_auto_cook import Account
 
     monkeypatch.setattr(record, "_root", lambda root=None: tmp_path)
     account = Account(None)

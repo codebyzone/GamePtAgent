@@ -34,7 +34,7 @@ def pytest_configure(config: pytest.Config) -> None:
 @pytest.fixture(scope="session", autouse=True)
 def isolated_clock_root(tmp_path_factory):
     """Keep the developer's saved game server out of offline ledger fixtures."""
-    from gamepetagent.agent.daily import clock
+    from gameptagent.agent.daily import clock
 
     root = tmp_path_factory.mktemp("game-clock")
     with pytest.MonkeyPatch.context() as patch:

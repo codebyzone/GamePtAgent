@@ -6,9 +6,9 @@ from unittest.mock import MagicMock
 import numpy as np
 import pytest
 
-from gamepetagent.agent.orchard import OrchardError, Point, Tree, aligned
-from gamepetagent.agent.orchard.map import OX, OY, STEP, Selection, cell, clear_segment, terrain, walkable
-from gamepetagent.agent.orchard.navigation import Route, facing_steps
+from gameptagent.agent.orchard import OrchardError, Point, Tree, aligned
+from gameptagent.agent.orchard.map import OX, OY, STEP, Selection, cell, clear_segment, terrain, walkable
+from gameptagent.agent.orchard.navigation import Route, facing_steps
 
 
 def landscape(points, blocked=()):
@@ -399,7 +399,7 @@ def test_selection_preserves_spacing_after_subset_and_return():
 
 
 def test_visited_neighbour_still_blocks_return_and_single_target_replans():
-    from gamepetagent.agent.orchard.map import next_stop
+    from gameptagent.agent.orchard.map import next_stop
 
     a = Tree("A", Point(649, 200), 1, 40.)
     b = Tree("B", Point(673, 200), -1, 40.)
