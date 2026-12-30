@@ -15,7 +15,8 @@ mod imp {
     use std::sync::{Mutex, OnceLock};
 
     #[used]
-    pub static CAPABILITY_MARKER: [u8; 31] = *b"GAMEPETAGENT_MOUSE_GUARD_NATIVE_V1\0";
+    pub static CAPABILITY_MARKER: [u8; "GAMEPETAGENT_MOUSE_GUARD_NATIVE_V1\0".len()] =
+        *b"GAMEPETAGENT_MOUSE_GUARD_NATIVE_V1\0";
 
     const SHM_MAGIC: u32 = 0x4D50_4D47; // "MPMG"
     const SHM_VERSION: u32 = 1;
