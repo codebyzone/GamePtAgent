@@ -6,13 +6,13 @@ import path from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveDevProjectFile } from '../devProjectFiles';
 import { formatDuration } from '../src/components/FishingReportPanel';
-import { computeAnchoredPopoverStyle } from '../src/components/shell/popoverPosition';
-import { STARSEA_OPTION_B_REGIONS } from '../src/components/handbook/starseaMapAssets';
-import { StarseaMap } from '../src/components/handbook/StarseaMap';
-import { starMaps } from '../src/utils/handbookStarsea';
+import { computeAnchoredPopoverStyle } from '../src/components/ui/popoverPosition';
+import { STARSEA_OPTION_B_REGIONS } from '../src/features/starsea/starseaMapAssets';
+import { StarseaMap } from '../src/features/starsea/StarseaMap';
+import { starMaps } from '../src/catalog/handbookStarsea';
 import { applyTheme } from '../src/themes';
 import { InstallConfirmModal } from '../src/components/InstallConfirmModal';
-import { PhotoAlbumHeader } from '@/components/photoAlbum/PhotoAlbumHeader';
+import { PhotoAlbumHeader } from '@/features/photo-album/PhotoAlbumHeader';
 import { useAppStore } from '../src/stores/appStore';
 import { setLanguage } from '@/i18n';
 
@@ -21,15 +21,15 @@ describe('devProjectFiles path whitelist & security boundaries', () => {
   let outsideRoot = '';
 
   beforeAll(() => {
-    tmpRoot = mkdtempSync(path.join(os.tmpdir(), 'gameptagent-devfiles-'));
-    outsideRoot = mkdtempSync(path.join(os.tmpdir(), 'gameptagent-outside-'));
+    tmpRoot = mkdtempSync(path.join(os.tmpdir(), 'maapetit-devfiles-'));
+    outsideRoot = mkdtempSync(path.join(os.tmpdir(), 'maapetit-outside-'));
     mkdirSync(path.join(tmpRoot, 'tasks'), { recursive: true });
     mkdirSync(path.join(tmpRoot, 'options'), { recursive: true });
     mkdirSync(path.join(tmpRoot, 'resource'), { recursive: true });
     mkdirSync(path.join(tmpRoot, 'docs'), { recursive: true });
     mkdirSync(path.join(tmpRoot, 'secret'), { recursive: true });
 
-    writeFileSync(path.join(tmpRoot, 'interface.json'), '{"name":"GamePtAgent"}');
+    writeFileSync(path.join(tmpRoot, 'interface.json'), '{"name":"MaaPetit"}');
     writeFileSync(path.join(tmpRoot, 'interface.json.bak'), '{"backup":true}');
     writeFileSync(path.join(tmpRoot, 'tasks', 'Routine.json'), '{"task":[]}');
     writeFileSync(path.join(tmpRoot, 'options', 'GameKeys.json'), '{"option":{}}');
@@ -173,13 +173,13 @@ describe('Theme color-scheme, CSS contract & InstallConfirmModal', () => {
     }
   });
 
-  it('satisfies gameptagent.css and index.css token & selector contracts', () => {
-    const gameptagentCss = readFileSync(new URL('../src/gameptagent.css', import.meta.url), 'utf8');
+  it('satisfies maapetit.css and index.css token & selector contracts', () => {
+    const maapetitCss = readFileSync(new URL('../src/maapetit.css', import.meta.url), 'utf8');
     const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
-    expect(gameptagentCss).not.toContain('--mp-control-accent');
-    expect(gameptagentCss).toContain('--mp-card-shadow:');
-    expect(gameptagentCss).toContain('.mp-dex-prog-fill.ok');
-    expect(gameptagentCss.match(/^\.mp-pill\s*\{/gm)?.length).toBe(1);
+    expect(maapetitCss).not.toContain('--mp-control-accent');
+    expect(maapetitCss).toContain('--mp-card-shadow:');
+    expect(maapetitCss).toContain('.mp-dex-prog-fill.ok');
+    expect(maapetitCss.match(/^\.mp-pill\s*\{/gm)?.length).toBe(1);
     expect(indexCss).not.toContain('border-left: 3px solid var(--color-border)');
   });
 
@@ -199,7 +199,7 @@ describe('Theme color-scheme, CSS contract & InstallConfirmModal', () => {
       const modalSrc = readFileSync(new URL('../src/components/InstallConfirmModal.tsx', import.meta.url), 'utf8');
       const appSrc = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
       const workspaceSrc = readFileSync(
-        new URL('../src/components/shell/DesktopMainWorkspace.tsx', import.meta.url),
+        new URL('../src/features/tasks/TasksPage.tsx', import.meta.url),
         'utf8',
       );
       expect(modalSrc).not.toContain('mp-welcome-prose');
@@ -224,12 +224,12 @@ describe('Cozy Tactile Islands regression contracts', () => {
   const source = (relative: string) => readFileSync(new URL(`../${relative}`, import.meta.url), 'utf8');
 
   it('keeps the settings pane flexible across sections', () => {
-    expect(source('src/components/SettingsPage.tsx')).toContain('frameClassName="mp-island-pane flex-1"');
+    expect(source('src/features/settings/SettingsPage.tsx')).toContain('frameClassName="mp-island-pane flex-1"');
   });
 
   it('preserves quality segment and badge contrast', () => {
     expect(source('src/components/FishingProfitCard.tsx')).toContain('bg-text-muted/60');
-    expect(source('src/gameptagent.css')).toContain('color: var(--mp-tint-text);');
+    expect(source('src/maapetit.css')).toContain('color: var(--mp-tint-text);');
   });
 
   it('only marks the displayed album UID as private when its digits are actually masked', () => {

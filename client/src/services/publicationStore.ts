@@ -1,9 +1,9 @@
 import { invoke } from '@tauri-apps/api/core';
-import { apiPost } from '@/utils/backendApi';
+import { apiPost } from '@/utils/hostClient';
 import { isTauri } from '@/utils/paths';
-import { aggregatorWindowKey } from '@/market/listingRules';
+import { aggregatorWindowKey } from '@/catalog/listing';
 
-const prefix = 'gameptagent.aggregator.';
+const prefix = 'maapetit.aggregator.';
 const channels = ['shop_items', 'vegetable_prices', 'featured_flowers', 'consignment_items', 'wanted_items'] as const;
 type Channel = typeof channels[number];
 type Group = { windowKey: string; tokens: Record<string, string> };

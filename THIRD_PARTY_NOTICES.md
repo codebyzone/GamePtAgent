@@ -5,7 +5,7 @@
 - `beachcombing_det.onnx` 基于 [Ultralytics YOLOv8n](https://github.com/ultralytics/ultralytics) 的 15 类检测器，由 [full_yolov8n_960](https://github.com/YbwElysia/Petit-Dataset/tree/b3e24249113365f67865aaf22603b2b0b736afb9/models/full_yolov8n_960) 导出，使用 960 × 544 输入、FP16 卷积参数和 FP32 输入输出。模型元数据标注 [AGPL-3.0](https://www.ultralytics.com/license)。全图检测和局部复核共用这一份权重。
 - `beach_seg.onnx` 为独立训练的地形分割模型，采用 MobileNetV2 风格的编码器与多尺度特征金字塔融合，输入为 320 × 192，输出其他、深海、浅滩和沙滩四类像素。模型使用 FP32。
 
-作者 YbwElysia 已授权这两个导出的 ONNX 权重随 GamePtAgent 按 [AGPL-3.0](LICENSE) 分发。该授权仅适用于上述两个模型权重。数据集的使用范围见 [Petit-Dataset 的版权声明](https://github.com/YbwElysia/Petit-Dataset/blob/b3e24249113365f67865aaf22603b2b0b736afb9/README.md#copyright--compliance)。发行包不含训练视频和标注数据，游戏素材的权利归相应权利人。
+作者 YbwElysia 已授权这两个导出的 ONNX 权重随 MaaPetit 按 [AGPL-3.0](LICENSE) 分发。该授权仅适用于上述两个模型权重。数据集的使用范围见 [Petit-Dataset 的版权声明](https://github.com/YbwElysia/Petit-Dataset/blob/b3e24249113365f67865aaf22603b2b0b736afb9/README.md#copyright--compliance)。发行包不含训练视频和标注数据，游戏素材的权利归相应权利人。
 
 自动钓鱼的咬钩图标模板（`resource/image/fishing/bite_icon.png`，按 `1280×720` 等比缩放）及鱼线变红防断线与状态切换思路参考 [mywen35-beep/XXB](https://github.com/mywen35-beep/XXB)（GPL-3.0，许可证见 `licenses/Routes-GPL-3.0.txt`）。具体 Python/OpenCV 识别实现与 MaaFramework 动作流程在本项目中独立编写。
 
@@ -19,7 +19,7 @@
 
 自动音乐（地砖/乐器）的旋律与节奏转谱参考 [听谱（xingbugudi-music-tool）v2.1.0](https://github.com/Yun-19999/xingbugudi-music-tool/releases/tag/v2.1.0) 的设计思路，并按本项目的 TypeScript 架构重写适配；[布谷小调公开曲库](https://bugu-tunes.yixiaojiu.top/) 的曲谱经其公开接口按需读取并转换为游戏内演奏序列，曲谱及曲目元数据归原作者与各编谱者所有。听谱项目中基于 [ROSVOT](https://github.com/RickyL-2000/ROSVOT) 的模型代码适用其仓库中的 `LICENSE-ROSVOT.txt`（MIT）；本项目未打包听谱的源代码、模型权重或该项目的依赖。
 
-部分路线及匹配截图经适配后用于 GamePtAgent，来源见 README 的“来源与致谢”。相关上游仓库采用 GPL-3.0，许可证见 `licenses/Routes-GPL-3.0.txt`。游戏截图与地图用于界面识别和路线定位，《星布谷地》的名称及相关游戏素材权利归相应权利人。
+部分路线及匹配截图经适配后用于 MaaPetit，来源见 README 的“来源与致谢”。相关上游仓库采用 GPL-3.0，许可证见 `licenses/Routes-GPL-3.0.txt`。游戏截图与地图用于界面识别和路线定位，《星布谷地》的名称及相关游戏素材权利归相应权利人。
 
 桌面客户端基于 [MistEO/MXU](https://github.com/MistEO/MXU) v2.7.1，许可证见 `licenses/MXU-AGPL-3.0.txt`。分发修改后的客户端须遵守 AGPL-3.0 并提供对应源码。
 
@@ -43,7 +43,7 @@ JS 和 Rust 依赖的精确版本见 `client/pnpm-lock.yaml` 和 `client/src-tau
 
 `resource/data/cuisine_ingredient_icons.npz` 的料理食材识别缩略图和 `resource/data/cuisine_dish_icons.npz` 的菜品识别缩略图（`--dishes`）由 `scripts/build_cuisine_atlas.py` 依据 `client/src/data/aggregatorWikiIcons.json` 从 [星布谷地 BWIKI](https://wiki.biligame.com/xbgd/) 公开图标缩略生成，仅用于本地离线的食材与菜谱卡片视觉识别；相关游戏图标与数据权利归相应权利人。
 
-`resource/data/living_items.json` 的家具和服饰名称、品质和顺序由 `scripts/build_living_atlas.py` 取自 `client/src/data/handbook/furniture.json` 与 `clothing.json`。可选的图标资源包（不在仓库和安装包里，地址和校验值见 `build/resource-packs/living-icons.json`，用户在「扫描背包」窗口里选择后才下载）和外形相近物品的清单 `resource/data/living_alike.json` 由同一脚本依据上述图标清单从 [星布谷地 BWIKI](https://wiki.biligame.com/xbgd/) 公开图标缩略和比较得到，用户也可以选择从 BWIKI 直接下载原图；两者仅用于本地离线识别背包里的家具和服饰；相关游戏图标与数据权利归相应权利人。
+`resource/data/living_items.json` 的家具和服饰名称、品质和顺序由 `scripts/build_living_atlas.py` 取自 `client/src/data/handbook/furniture.json` 与 `clothing.json`。可选的图标资源包（不在仓库和安装包里，地址和校验值见 `build/resource-packs/living-icons.json`，用户在「扫描背包」窗口里选择后才下载）和外形相近物品的清单 `resource/data/living_alike.json` 由同一脚本依据上述图标清单和背包里其他物品的图标清单 `client/src/data/bagWikiIcons.json` 从 [星布谷地 BWIKI](https://wiki.biligame.com/xbgd/) 公开图标缩略和比较得到，用户也可以选择从 BWIKI 直接下载原图；两者仅用于本地离线识别背包里的物品；相关游戏图标与数据权利归相应权利人。
 
 `client/src/data/handbook/viNames.json` 的越南语图鉴名称（友邻、鱼类、昆虫、赶海生物、作物、花卉与菜谱）以及 `client/src/data/aggregatorViNames.json` 的聚合站物品越南语名称（家具、服饰、套装、树木与材料）由 `scripts/sync_handbook_vi_names.py` 从 [gameta.gg 星布谷地越南语资料站](https://gameta.gg/petit-planet/vi/) 公开页面整理，仅用于越南语界面显示与检索；`client/src/data/handbook/viDescriptions.json` 与 `client/src/data/handbook/locales/` 下的多语言图鉴名称与生物/料理说明（`en.json`、`zh-TW.json`、`ja.json`、`ko.json`、`jaDescriptions.json`、`koDescriptions.json`）由 `scripts/sync_handbook_locales.py` 从 [gameta.gg 星布谷地多语言资料站](https://gameta.gg/petit-planet/) 公开页面整理，仅用于多语言图鉴与工作台显示及检索；`client/src/data/gametaItemNames.json` 的国际服社区市场数字物品 ID 与中文名称映射，以及 `client/src/data/aggregator/locales/` 下的多语言社区市场物品名称（`en.json`、`zh-TW.json`、`ja.json`、`ko.json`）与 `client/src/data/aggregatorViNames.json` 的补充条目由 `scripts/sync_gameta_item_names.py` 从 [gameta.gg 星布谷地资料站](https://gameta.gg/petit-planet/) 公开数据整理，仅用于多区服社区市场多语言展示与检索；游戏数据权利归相应权利人。
 
@@ -57,4 +57,4 @@ JS 和 Rust 依赖的精确版本见 `client/pnpm-lock.yaml` 和 `client/src-tau
 
 拼豆设计移植自 [PetitBeads](https://github.com/Fortypercents/PetitBeads)，地砖名称及参考纹理来自 [PetitPlanet-TileArt](https://github.com/xShadowMoon/PetitPlanet-TileArt)，贴图已转为 WebP。MIT 许可声明见 [licenses/PetitPlanet-TileArt.txt](licenses/PetitPlanet-TileArt.txt)。
 
-默认示例复用 GamePtAgent 仓库已有的站点图标 (`client/public/favicon.png`)，对应的项目图标为 `resource/icon.png`。游戏美术素材与标识的权利归各自权利人所有。
+默认示例复用 MaaPetit 仓库已有的站点图标 (`client/public/favicon.png`)，对应的项目图标为 `resource/icon.png`。游戏美术素材与标识的权利归各自权利人所有。

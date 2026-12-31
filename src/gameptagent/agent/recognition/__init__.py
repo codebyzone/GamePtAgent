@@ -1,1 +1,0 @@
-"""GamePtAgent custom recognition modules."""

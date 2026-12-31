@@ -10,7 +10,7 @@ import unittest
 
 import numpy as np
 
-from gameptagent.agent.shop_item_vision import (
+from maapetit.agent.shop_item_vision import (
     ShopOcrBox,
     detect_yellow_selection_box,
     extract_selected_card_item_name,

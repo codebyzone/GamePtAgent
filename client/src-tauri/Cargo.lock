@@ -3067,12 +3067,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "gameptagent-account"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-account"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "chrono",
  "log",
- "gameptagent-storage",
+ "maapetit-storage",
  "reqwest 0.12.28",
  "serde",
  "serde_json",
@@ -3080,15 +3080,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "gameptagent-aggregator"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-aggregator"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "axum",
  "chrono",
  "flate2",
  "futures-util",
  "log",
- "gameptagent-game-time",
+ "maapetit-game-time",
  "regex",
  "reqwest 0.12.28",
  "serde",
@@ -3097,21 +3097,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "gameptagent-app"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-app"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "axum",
  "chrono",
  "futures-util",
  "log",
- "gameptagent-account",
- "gameptagent-config",
- "gameptagent-core",
- "gameptagent-game-time",
- "gameptagent-maa",
- "gameptagent-notification",
- "gameptagent-platform",
- "gameptagent-storage",
+ "maapetit-account",
+ "maapetit-config",
+ "maapetit-core",
+ "maapetit-game-time",
+ "maapetit-maa",
+ "maapetit-notification",
+ "maapetit-platform",
+ "maapetit-storage",
  "serde",
  "serde_json",
  "sys-locale",
@@ -3122,16 +3122,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "gameptagent-assets"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-assets"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "image",
  "sha2",
 ]
 
 [[package]]
-name = "gameptagent-config"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-config"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -3140,8 +3140,8 @@ dependencies = [
  "iana-time-zone",
  "indexmap 2.13.0",
  "log",
- "gameptagent-credentials",
- "gameptagent-storage",
+ "maapetit-credentials",
+ "maapetit-storage",
  "serde",
  "serde_json",
  "sha2",
@@ -3151,8 +3151,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "gameptagent-core"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-core"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3161,11 +3161,11 @@ dependencies = [
  "image",
  "libc",
  "log",
- "gameptagent-config",
- "gameptagent-maa",
- "gameptagent-platform",
- "gameptagent-storage",
- "gameptagent-telemetry",
+ "maapetit-config",
+ "maapetit-maa",
+ "maapetit-platform",
+ "maapetit-storage",
+ "maapetit-telemetry",
  "os_info",
  "regex",
  "ring",
@@ -3180,8 +3180,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "gameptagent-credentials"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-credentials"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "security-framework 3.5.1",
  "windows 0.61.3",
@@ -3189,36 +3189,36 @@ dependencies = [
 ]
 
 [[package]]
-name = "gameptagent-daemon"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-daemon"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "chrono",
  "clap",
  "log",
- "gameptagent-aggregator",
- "gameptagent-app",
- "gameptagent-config",
- "gameptagent-core",
- "gameptagent-maa",
- "gameptagent-platform",
- "gameptagent-storage",
- "gameptagent-telemetry",
- "gameptagent-web",
+ "maapetit-aggregator",
+ "maapetit-app",
+ "maapetit-config",
+ "maapetit-core",
+ "maapetit-maa",
+ "maapetit-platform",
+ "maapetit-storage",
+ "maapetit-telemetry",
+ "maapetit-web",
  "serde_json",
  "tempfile",
  "tokio",
 ]
 
 [[package]]
-name = "gameptagent-game-time"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-game-time"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "chrono",
 ]
 
 [[package]]
-name = "gameptagent-hdr"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-hdr"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "libloading 0.8.9",
  "log",
@@ -3229,19 +3229,19 @@ dependencies = [
 ]
 
 [[package]]
-name = "gameptagent-island"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-island"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "chrono",
- "gameptagent-game-time",
+ "maapetit-game-time",
  "serde",
  "serde_json",
  "windows 0.61.3",
 ]
 
 [[package]]
-name = "gameptagent-maa"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-maa"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3249,12 +3249,12 @@ dependencies = [
  "libloading 0.8.9",
  "log",
  "maa-framework",
- "gameptagent-config",
- "gameptagent-hdr",
- "gameptagent-notification",
- "gameptagent-platform",
- "gameptagent-storage",
- "gameptagent-telemetry",
+ "maapetit-config",
+ "maapetit-hdr",
+ "maapetit-notification",
+ "maapetit-platform",
+ "maapetit-storage",
+ "maapetit-telemetry",
  "notify-rust",
  "regex",
  "semver",
@@ -3271,17 +3271,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "gameptagent-notification"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-notification"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
  "chrono",
  "getrandom 0.2.17",
  "log",
- "gameptagent-config",
- "gameptagent-credentials",
- "gameptagent-storage",
+ "maapetit-config",
+ "maapetit-credentials",
+ "maapetit-storage",
  "qrcode",
  "reqwest 0.12.28",
  "serde",
@@ -3292,36 +3292,36 @@ dependencies = [
 ]
 
 [[package]]
-name = "gameptagent-platform"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-platform"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "log",
  "winsafe",
 ]
 
 [[package]]
-name = "gameptagent-routes"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-routes"
+version = "2.7.1-maapetit.36"
 dependencies = [
- "gameptagent-storage",
+ "maapetit-storage",
  "serde_json",
 ]
 
 [[package]]
-name = "gameptagent-storage"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-storage"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
-name = "gameptagent-telemetry"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-telemetry"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "image",
  "log",
- "gameptagent-config",
- "gameptagent-storage",
+ "maapetit-config",
+ "maapetit-storage",
  "machine-uid",
  "reqwest 0.12.28",
  "reqwest 0.13.4",
@@ -3338,16 +3338,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "gameptagent-update"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-update"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "bytes",
  "flate2",
  "futures-util",
  "log",
- "gameptagent-config",
- "gameptagent-platform",
- "gameptagent-storage",
+ "maapetit-config",
+ "maapetit-platform",
+ "maapetit-storage",
  "reqwest 0.12.28",
  "semver",
  "serde",
@@ -3362,24 +3362,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "gameptagent-web"
-version = "2.7.1-gameptagent.36"
+name = "maapetit-web"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "axum",
  "base64 0.22.1",
  "log",
- "gameptagent-account",
- "gameptagent-aggregator",
- "gameptagent-app",
- "gameptagent-assets",
- "gameptagent-config",
- "gameptagent-core",
- "gameptagent-maa",
- "gameptagent-notification",
- "gameptagent-platform",
- "gameptagent-storage",
- "gameptagent-telemetry",
- "gameptagent-update",
+ "maapetit-account",
+ "maapetit-aggregator",
+ "maapetit-app",
+ "maapetit-assets",
+ "maapetit-config",
+ "maapetit-core",
+ "maapetit-maa",
+ "maapetit-notification",
+ "maapetit-platform",
+ "maapetit-storage",
+ "maapetit-telemetry",
+ "maapetit-update",
  "rand 0.8.5",
  "reqwest 0.12.28",
  "rust-embed",
@@ -3557,8 +3557,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "gameptagent"
-version = "2.7.1-gameptagent.36"
+name = "mxu"
+version = "2.7.1-maapetit.36"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3566,22 +3566,22 @@ dependencies = [
  "gdkwayland-sys",
  "gtk",
  "log",
- "gameptagent-account",
- "gameptagent-aggregator",
- "gameptagent-app",
- "gameptagent-assets",
- "gameptagent-config",
- "gameptagent-core",
- "gameptagent-game-time",
- "gameptagent-island",
- "gameptagent-maa",
- "gameptagent-notification",
- "gameptagent-platform",
- "gameptagent-routes",
- "gameptagent-storage",
- "gameptagent-telemetry",
- "gameptagent-update",
- "gameptagent-web",
+ "maapetit-account",
+ "maapetit-aggregator",
+ "maapetit-app",
+ "maapetit-assets",
+ "maapetit-config",
+ "maapetit-core",
+ "maapetit-game-time",
+ "maapetit-island",
+ "maapetit-maa",
+ "maapetit-notification",
+ "maapetit-platform",
+ "maapetit-routes",
+ "maapetit-storage",
+ "maapetit-telemetry",
+ "maapetit-update",
+ "maapetit-web",
  "qrcode",
  "reqwest 0.12.28",
  "semver",

@@ -14,7 +14,7 @@
 
 import i18n, { uiLanguage } from '@/i18n';
 import { getFishRarity, normalizeFishLookupName, type FishRarity } from './fishRarity';
-import { MATERIAL_PRICES, type MaterialPriceEntry } from './materialPrices';
+import { MATERIAL_PRICES, type MaterialPriceEntry } from '@/catalog/materialPrices';
 
 export interface StarWeights {
   star1: number;
@@ -34,7 +34,7 @@ export interface FishingProfitSettings {
   radiantPolicy: RadiantPolicy;
 }
 
-export const FISHING_PROFIT_STORAGE_KEY = 'gameptagent-fishing-profit-settings-v1';
+export const FISHING_PROFIT_STORAGE_KEY = 'maapetit-fishing-profit-settings-v1';
 
 export const DEFAULT_STAR_WEIGHTS: Readonly<StarWeights> = {
   star1: 65,

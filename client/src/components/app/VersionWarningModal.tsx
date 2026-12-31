@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-const RELEASES_URL = 'https://github.com/architect9331/GamePtAgent/releases';
+const RELEASES_URL = 'https://github.com/architect9331/MaaPetit/releases';
 
 interface VersionWarningModalProps {
   current: string;

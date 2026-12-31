@@ -7,42 +7,60 @@ use std::sync::Arc;
 use super::notification_ipc_guard::{check_direct_notification_ipc, require_weixin_access, MAX_DIRECT_NOTIFICATION_TITLE_BYTES, MAX_DIRECT_NOTIFICATION_CONTENT_BYTES};
 use tauri::{Manager, State};
 
-use gameptagent_aggregator::{
-    AggregatorCacheStatus, AggregatorError, AggregatorFetchRequest, AggregatorFetchResponse,
-    AggregatorMutateRequest, AggregatorMutateResponse, AggregatorState,
+use maapetit_aggregator::{
+    AggregatorError, AggregatorFetchRequest, AggregatorFetchResponse, AggregatorMutateRequest,
+    AggregatorMutateResponse, AggregatorState,
 };
-use gameptagent_config::{AppConfigState, ConfigRecoveryNotice, CredentialStatus};
-use gameptagent_core::{
-    self as runtime, feedback, CacheCleanupResult, CleanupStats, ExportClientContext, StorageUsageReport,
+use maapetit_config::{AppConfigState, ConfigRecoveryNotice};
+use maapetit_core::{
+    self as runtime, CacheCleanupResult, CleanupStats, ExportClientContext, StorageUsageReport,
 };
-use gameptagent_maa::{
-    emit_callback_event, emit_state_changed, AdbDevice, AgentConfig, AllInstanceStates,
-    ConnectionStatus, ControllerConfig, EventBus, GamescopeInstance, InstanceState, LogEntryDto,
-    MaaState, TaskConfig, TaskStatus, VersionCheckResult, Win32Window,
+use maapetit_maa::{
+    emit_callback_event, emit_state_changed, AgentConfig, ConnectionStatus, ControllerConfig,
+    EventBus, InstanceState, LogEntryDto, MaaState, TaskConfig, TaskStatus, VersionCheckResult,
 };
-use gameptagent_notification::{
+use maapetit_notification::{
     weixin, ChannelDeliveryResult, NotificationChannelResult, NotificationConfig, QqBindPollResult,
     QqBindStartResult,
 };
-use gameptagent_telemetry::{ControllerInfo, TelemetryInitConfig};
-use gameptagent_update::{ChangesJson, DownloadResult, GitHubFetchError, GitHubRelease};
+use maapetit_telemetry::{ControllerInfo, TelemetryInitConfig};
+use maapetit_update::{ChangesJson, DownloadResult, GitHubFetchError, GitHubRelease};
+
+/// The one window that shows a page from the internet (`capabilities/pearpal-login.json`).
+const LOGIN_WINDOW: &str = "pearpal-login";
+
+fn require_page_of_ours(window: &str) -> Result<(), String> {
+    if window == LOGIN_WINDOW {
+        return Err("The login window may not ask for anything".into());
+    }
+    Ok(())
+}
+
+/// What a browser may ask for as well: a page of ours asks at the same address (`maapetit_web::Inside`). No other page gets here,
+/// for Tauri lets none from the internet call a command (`tests/login_window.rs`), and it is Tauri that says which window this one
+/// is in. Should a capability allow the login window too much one day, it is refused here all the same.
+#[tauri::command]
+pub async fn api(
+    window: tauri::WebviewWindow,
+    inside: State<'_, maapetit_web::Inside>,
+    method: String,
+    address: String,
+    body: Option<Value>,
+) -> Result<tauri::ipc::Response, String> {
+    require_page_of_ours(window.label())?;
+    inside.ask(window.label(), &method, &address, body).await.map(tauri::ipc::Response::new)
+}
 
 // ============================================================================
 // Aggregator
 // ============================================================================
-
-/// Read the public Bugu Tunes catalog through the fixed local proxy.
-#[tauri::command]
-pub async fn get_bugu_tunes_songs() -> Result<Value, String> {
-    gameptagent_web::music_library::get_bugu_tunes_songs_impl().await
-}
 
 #[tauri::command]
 pub async fn aggregator_fetch(
     state: State<'_, Arc<AggregatorState>>,
     request: AggregatorFetchRequest,
 ) -> Result<AggregatorFetchResponse, String> {
-    gameptagent_web::publication::fetch(&state, "desktop", request)
+    maapetit_web::publication::fetch(&state, "desktop", request)
         .await
         .map_err(|error| serde_json::json!({"error": error}).to_string())
 }
@@ -52,306 +70,49 @@ pub async fn aggregator_mutate(
     state: State<'_, Arc<AggregatorState>>,
     request: AggregatorMutateRequest,
 ) -> Result<AggregatorMutateResponse, AggregatorError> {
-    gameptagent_web::publication::mutate(&state, "desktop", request, || true).await
+    maapetit_web::publication::mutate(&state, "desktop", request, || true).await
 }
 
 #[tauri::command]
-pub fn aggregator_prepare(legacy: gameptagent_web::publication::Snapshot) -> Result<gameptagent_web::publication::Snapshot, AggregatorError> {
-    gameptagent_web::publication::prepare("desktop",legacy)
-}
-
-#[tauri::command]
-pub async fn aggregator_cache_status(
-    state: State<'_, Arc<AggregatorState>>,
-) -> Result<AggregatorCacheStatus, String> {
-    Ok(state.status().await)
-}
-
-#[tauri::command]
-pub async fn aggregator_clear_cache(
-    state: State<'_, Arc<AggregatorState>>,
-    endpoint: Option<String>,
-) -> Result<AggregatorCacheStatus, String> {
-    state.clear(endpoint).await.map_err(|error| error.message)
+pub fn aggregator_prepare(legacy: maapetit_web::publication::Snapshot) -> Result<maapetit_web::publication::Snapshot, AggregatorError> {
+    maapetit_web::publication::prepare("desktop",legacy)
 }
 
 // ============================================================================
-// Account state / Redeem codes / Fishing stats / User routes
+// Fishing stats / User routes
 // ============================================================================
-
-#[tauri::command]
-pub async fn get_account_state() -> Result<Value, String> {
-    gameptagent_account::get_account_state().await
-}
-
-#[tauri::command]
-pub async fn read_album_sync(session: String) -> Result<Option<Value>, String> {
-    gameptagent_account::read_album_sync(session)
-        .await
-        .map_err(|e| e.to_string())
-}
-
-#[tauri::command]
-pub async fn read_bag_scan(session: String) -> Result<Option<Value>, String> {
-    gameptagent_account::read_bag_scan(session)
-        .await
-        .map_err(|e| e.to_string())
-}
-
-#[tauri::command]
-pub async fn living_icons_status(
-    aggregator: State<'_, Arc<AggregatorState>>,
-) -> Result<gameptagent_web::living_icons::LivingIcons, String> {
-    gameptagent_web::living_icons::status(&aggregator).await
-}
-
-#[tauri::command]
-pub async fn download_living_icons(
-    aggregator: State<'_, Arc<AggregatorState>>,
-    app_config: State<'_, Arc<AppConfigState>>,
-    source: gameptagent_web::living_icons::IconSource,
-) -> Result<(), String> {
-    gameptagent_web::living_icons::download(&aggregator, &app_config, source)
-}
-
-#[tauri::command]
-pub fn stop_living_icons() {
-    gameptagent_web::living_icons::stop();
-}
-
-#[tauri::command]
-pub async fn get_redeem_codes_state(
-    account_key: Option<String>,
-    force_refresh: Option<bool>,
-) -> Result<Value, String> {
-    gameptagent_account::get_redeem_codes_state(
-        &gameptagent_platform::build_user_agent(),
-        account_key,
-        force_refresh,
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn set_redeem_code_status(
-    events: State<'_, Arc<EventBus>>,
-    account_key: Option<String>,
-    code: String,
-    redeemed: bool,
-) -> Result<Value, String> {
-    gameptagent_account::set_redeem_code_status(
-        || {
-            events.emit(gameptagent_maa::CoreEvent::RedeemCodesChanged);
-        },
-        account_key,
-        code,
-        redeemed,
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn get_cuisine_record(account_key: Option<String>) -> Result<Value, String> {
-    gameptagent_account::get_cuisine_record(account_key).await
-}
-
-#[tauri::command]
-pub async fn update_cuisine_record(
-    events: State<'_, Arc<EventBus>>,
-    account_key: Option<String>,
-    patch: Value,
-) -> Result<Value, String> {
-    gameptagent_account::update_cuisine_record(
-        || {
-            events.emit(gameptagent_maa::CoreEvent::CuisineRecordChanged);
-        },
-        account_key,
-        patch,
-    )
-    .await
-}
-
-#[tauri::command]
-pub fn get_fertilizer_timer(
-    config: State<'_, Arc<AppConfigState>>,
-) -> Result<Option<gameptagent_app::fertilizer::TimerView>, String> {
-    gameptagent_app::fertilizer::get(&config)
-}
-
-#[tauri::command]
-pub fn clear_fertilizer_timer(
-    config: State<'_, Arc<AppConfigState>>,
-    events: State<'_, Arc<EventBus>>,
-    id: String,
-) -> Result<(), String> {
-    gameptagent_app::fertilizer::clear(&config, &events, &id)
-}
-
-#[tauri::command]
-pub async fn get_backpack(account_key: Option<String>) -> Result<Value, String> {
-    gameptagent_account::get_backpack(account_key).await
-}
-
-#[tauri::command]
-pub async fn save_backpack_scan(
-    events: State<'_, Arc<EventBus>>,
-    account_key: String,
-    sections: serde_json::Map<String, Value>,
-) -> Result<Value, String> {
-    gameptagent_account::save_backpack_scan(
-        || {
-            events.emit(gameptagent_maa::CoreEvent::CuisineRecordChanged);
-        },
-        account_key,
-        sections,
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn get_ingredient_groups() -> Result<Value, String> {
-    gameptagent_account::get_ingredient_groups().await
-}
-
-#[tauri::command]
-pub async fn update_ingredient_groups(
-    events: State<'_, Arc<EventBus>>,
-    groups: serde_json::Map<String, Value>,
-) -> Result<Value, String> {
-    gameptagent_account::update_ingredient_groups(
-        || {
-            events.emit(gameptagent_maa::CoreEvent::CuisineRecordChanged);
-        },
-        groups,
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn get_wishlist() -> Result<Value, String> {
-    gameptagent_account::get_wishlist().await
-}
-
-#[tauri::command]
-pub async fn update_wishlist(
-    events: State<'_, Arc<EventBus>>,
-    account_key: String,
-    changes: serde_json::Map<String, Value>,
-) -> Result<Value, String> {
-    gameptagent_account::update_wishlist(
-        || {
-            events.emit(gameptagent_maa::CoreEvent::WishlistChanged);
-        },
-        account_key,
-        changes,
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn get_fishing_stats(account_key: Option<String>) -> Result<Value, String> {
-    gameptagent_account::get_fishing_stats(account_key).await
-}
 
 #[tauri::command]
 pub async fn resolve_bot_stats_account(
     selected_account_key: Option<String>,
-) -> Result<gameptagent_account::BotStatsAccount, String> {
-    gameptagent_account::resolve_bot_stats_account(selected_account_key).await
+) -> Result<maapetit_account::BotStatsAccount, String> {
+    maapetit_account::resolve_bot_stats_account(selected_account_key).await
 }
 
 #[tauri::command]
 pub async fn get_fishing_stats_readonly(
     account_key: String,
-    bot_account: Option<gameptagent_account::BotStatsAccount>,
+    bot_account: Option<maapetit_account::BotStatsAccount>,
 ) -> Result<Value, String> {
     match bot_account {
-        Some(account) => gameptagent_account::get_bot_fishing_stats_readonly(account_key, account).await,
-        None => gameptagent_account::get_fishing_stats_readonly(account_key).await,
+        Some(account) => maapetit_account::get_bot_fishing_stats_readonly(account_key, account).await,
+        None => maapetit_account::get_fishing_stats_readonly(account_key).await,
     }
 }
 
 #[tauri::command]
-pub fn reset_flick_calibration(
-    state: State<'_, Arc<MaaState>>,
-    mode: String,
-    confirmed: bool,
-) -> Result<usize, String> {
-    gameptagent_maa::reset_flick_calibration(&state, &mode, confirmed)
-}
-
-#[tauri::command]
-pub fn reset_cast_aim_calibration(
-    state: State<'_, Arc<MaaState>>,
-    mode: String,
-    confirmed: bool,
-) -> Result<usize, String> {
-    gameptagent_maa::reset_cast_aim_calibration(&state, &mode, confirmed)
-}
-
-#[tauri::command]
-pub async fn clear_fishing_stats(
-    events: State<'_, Arc<EventBus>>,
-    account_key: Option<String>,
-) -> Result<Value, String> {
-    gameptagent_account::clear_fishing_stats(
-        || {
-            events.emit(gameptagent_maa::CoreEvent::FishingStatsChanged);
-        },
-        account_key,
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn get_harvest_stats(account_key: Option<String>) -> Result<Value, String> {
-    gameptagent_account::get_harvest_stats(account_key).await
-}
-
-#[tauri::command]
-pub async fn clear_harvest_stats(
-    events: State<'_, Arc<EventBus>>,
-    account_key: Option<String>,
-    kind: Option<String>,
-) -> Result<Value, String> {
-    gameptagent_account::clear_harvest_stats(
-        || {
-            events.emit(gameptagent_maa::CoreEvent::HarvestStatsChanged);
-        },
-        account_key,
-        kind,
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn delete_stats_account(
-    events: State<'_, Arc<EventBus>>,
-    account_key: String,
-) -> Result<Value, String> {
-    gameptagent_account::delete_stats_account(
-        || {
-            events.emit(gameptagent_maa::CoreEvent::FishingStatsChanged);
-            events.emit(gameptagent_maa::CoreEvent::HarvestStatsChanged);
-        },
-        account_key,
-    )
-    .await
-}
-
-#[tauri::command]
 pub fn list_routes() -> Result<Value, String> {
-    gameptagent_routes::list_routes()
+    maapetit_routes::list_routes()
 }
 
 #[tauri::command]
 pub fn save_user_route(id: String, route: Value) -> Result<String, String> {
-    gameptagent_routes::save_user_route(&id, &route)
+    maapetit_routes::save_user_route(&id, &route)
 }
 
 #[tauri::command]
 pub fn delete_user_route(id: String) -> Result<(), String> {
-    gameptagent_routes::delete_user_route(&id)
+    maapetit_routes::delete_user_route(&id)
 }
 
 // ============================================================================
@@ -360,7 +121,7 @@ pub fn delete_user_route(id: String) -> Result<(), String> {
 
 #[tauri::command]
 pub fn set_hdr_capture_settings(mode: String, brightness: u16) -> Result<(), String> {
-    gameptagent_maa::set_hdr_capture_settings(&mode, brightness)
+    maapetit_maa::set_hdr_capture_settings(&mode, brightness)
 }
 
 #[tauri::command]
@@ -368,7 +129,7 @@ pub fn maa_init(
     state: State<'_, Arc<MaaState>>,
     lib_dir: Option<String>,
 ) -> Result<String, String> {
-    gameptagent_maa::init(&state, lib_dir)
+    maapetit_maa::init(&state, lib_dir)
 }
 
 #[tauri::command]
@@ -376,39 +137,32 @@ pub fn maa_set_resource_dir(
     state: State<'_, Arc<MaaState>>,
     resource_dir: String,
 ) -> Result<(), String> {
-    gameptagent_maa::set_resource_dir(&state, &resource_dir)
+    maapetit_maa::set_resource_dir(&state, &resource_dir)
 }
 
 #[tauri::command]
 pub fn maa_get_version(state: State<'_, Arc<MaaState>>) -> Result<String, String> {
-    gameptagent_maa::get_version(&state)
+    maapetit_maa::get_version(&state)
 }
 
 #[tauri::command]
 pub fn maa_check_version(state: State<'_, Arc<MaaState>>) -> Result<VersionCheckResult, String> {
-    gameptagent_maa::check_version(&state)
-}
-
-#[tauri::command]
-pub fn maa_get_macos_permissions(
-    state: State<'_, Arc<MaaState>>,
-) -> Result<gameptagent_maa::MacOSPermissions, String> {
-    gameptagent_maa::get_macos_permissions(&state)
+    maapetit_maa::check_version(&state)
 }
 
 #[tauri::command]
 pub async fn maa_request_macos_permissions(
     app: tauri::AppHandle,
     state: State<'_, Arc<MaaState>>,
-    settings: Option<gameptagent_maa::MacOSPermissionSettings>,
-) -> Result<gameptagent_maa::MacOSPermissions, String> {
+    settings: Option<maapetit_maa::MacOSPermissionSettings>,
+) -> Result<maapetit_maa::MacOSPermissions, String> {
     #[cfg(target_os = "macos")]
     {
         let state = state.inner().clone();
-        gameptagent_maa::get_macos_permissions(&state)?;
+        maapetit_maa::get_macos_permissions(&state)?;
         let (sender, receiver) = std::sync::mpsc::sync_channel(1);
         app.run_on_main_thread(move || {
-            let _ = sender.send(gameptagent_maa::request_macos_permissions_sync(&state, settings));
+            let _ = sender.send(maapetit_maa::request_macos_permissions_sync(&state, settings));
         })
         .map_err(|e| e.to_string())?;
         tauri::async_runtime::spawn_blocking(move || receiver.recv().map_err(|e| e.to_string()))
@@ -420,109 +174,6 @@ pub async fn maa_request_macos_permissions(
         let _ = (app, state, settings);
         Err("MACOS_UNSUPPORTED_PLATFORM".to_string())
     }
-}
-
-#[tauri::command]
-pub async fn maa_find_adb_devices(
-    state: State<'_, Arc<MaaState>>,
-) -> Result<Vec<AdbDevice>, String> {
-    info!("maa_find_adb_devices called");
-    gameptagent_maa::find_adb_devices(state.inner().clone()).await
-}
-
-#[tauri::command]
-pub async fn maa_find_win32_windows(
-    state: State<'_, Arc<MaaState>>,
-    class_regex: Option<String>,
-    window_regex: Option<String>,
-) -> Result<Vec<Win32Window>, String> {
-    info!(
-        "maa_find_win32_windows called, class_regex: {:?}, window_regex: {:?}",
-        class_regex, window_regex
-    );
-    gameptagent_maa::find_win32_windows(state.inner().clone(), class_regex, window_regex).await
-}
-
-#[tauri::command]
-pub async fn maa_diagnose_win32_windows(
-    state: State<'_, Arc<MaaState>>,
-    class_regex: Option<String>,
-    window_regex: Option<String>,
-) -> Result<&'static str, String> {
-    gameptagent_maa::diagnose_win32_windows(state.inner().clone(), class_regex, window_regex).await
-}
-
-#[tauri::command]
-pub async fn maa_find_wlroots_sockets(
-    state: State<'_, Arc<MaaState>>,
-) -> Result<Vec<String>, String> {
-    info!("maa_find_wlroots_sockets called");
-    gameptagent_maa::find_wlroots_sockets(state.inner().clone()).await
-}
-
-#[tauri::command]
-pub async fn maa_find_gamescope_instances(
-    state: State<'_, Arc<MaaState>>,
-) -> Result<Vec<GamescopeInstance>, String> {
-    info!("maa_find_gamescope_instances called");
-    gameptagent_maa::find_gamescope_instances(state.inner().clone()).await
-}
-
-#[tauri::command]
-pub fn maa_create_instance(
-    state: State<'_, Arc<MaaState>>,
-    instance_id: String,
-) -> Result<(), String> {
-    gameptagent_maa::create_instance(&state, &instance_id)
-}
-
-#[tauri::command]
-pub fn maa_destroy_instance(
-    events: State<'_, Arc<EventBus>>,
-    state: State<'_, Arc<MaaState>>,
-    instance_id: String,
-) -> Result<(), String> {
-    info!("maa_destroy_instance called, instance_id: {}", instance_id);
-    gameptagent_maa::destroy_instance(&state, &instance_id)?;
-    // 让 WebUI 等其他客户端同步连接状态
-    emit_state_changed(&events, &instance_id, "destroyed");
-    Ok(())
-}
-
-/// 只断开游戏窗口，保留实例、资源、日志和任务结果
-#[tauri::command]
-pub fn maa_release_controller(
-    events: State<'_, Arc<EventBus>>,
-    state: State<'_, Arc<MaaState>>,
-    instance_id: String,
-) -> Result<gameptagent_maa::ReleaseControllerOutcome, String> {
-    debug!(
-        "maa_release_controller called, instance_id: {}",
-        instance_id
-    );
-    let outcome = gameptagent_maa::release_controller(&state, &instance_id)?;
-    if outcome == gameptagent_maa::ReleaseControllerOutcome::Released {
-        emit_state_changed(&events, &instance_id, "disconnected");
-    }
-    Ok(outcome)
-}
-
-/// 登记占用，返回占用 ID（开始任务的流程结束时用它释放）
-#[tauri::command]
-pub fn maa_acquire_window_hold(
-    state: State<'_, Arc<MaaState>>,
-    instance_id: String,
-) -> Result<u64, String> {
-    gameptagent_maa::acquire_window_hold(&state, &instance_id)
-}
-
-/// 释放占用
-#[tauri::command]
-pub fn maa_release_window_hold(
-    state: State<'_, Arc<MaaState>>,
-    hold_id: u64,
-) -> Result<(), String> {
-    gameptagent_maa::release_window_hold(&state, hold_id)
 }
 
 #[tauri::command]
@@ -539,7 +190,7 @@ pub async fn maa_connect_controller(
     );
 
     let events_for_cb = events.inner().clone();
-    let result = gameptagent_maa::connect_controller(
+    let result = maapetit_maa::connect_controller(
         state.inner().clone(),
         instance_id.clone(),
         run_id.as_deref(),
@@ -558,7 +209,7 @@ pub fn maa_get_connection_status(
     state: State<'_, Arc<MaaState>>,
     instance_id: String,
 ) -> Result<ConnectionStatus, String> {
-    gameptagent_maa::get_connection_status(&state, &instance_id)
+    maapetit_maa::get_connection_status(&state, &instance_id)
 }
 
 #[tauri::command]
@@ -570,7 +221,7 @@ pub fn maa_load_resource(
     run_id: Option<String>,
 ) -> Result<Vec<i64>, String> {
     let events_for_cb = events.inner().clone();
-    let res_ids = gameptagent_maa::load_resource(
+    let res_ids = maapetit_maa::load_resource(
         &state,
         &instance_id,
         &paths,
@@ -589,7 +240,7 @@ pub fn maa_is_resource_loaded(
     state: State<'_, Arc<MaaState>>,
     instance_id: String,
 ) -> Result<bool, String> {
-    gameptagent_maa::is_resource_loaded(&state, &instance_id)
+    maapetit_maa::is_resource_loaded(&state, &instance_id)
 }
 
 #[tauri::command]
@@ -597,16 +248,7 @@ pub fn maa_get_resource_hash(
     state: State<'_, Arc<MaaState>>,
     instance_id: String,
 ) -> Result<Option<String>, String> {
-    gameptagent_maa::get_resource_hash(&state, &instance_id)
-}
-
-#[tauri::command]
-pub fn maa_destroy_resource(
-    state: State<'_, Arc<MaaState>>,
-    instance_id: String,
-    run_id: Option<String>,
-) -> Result<(), String> {
-    gameptagent_maa::destroy_resource(&state, &instance_id, run_id.as_deref())
+    maapetit_maa::get_resource_hash(&state, &instance_id)
 }
 
 #[tauri::command]
@@ -615,19 +257,19 @@ pub fn maa_run_task(
     events: State<'_, Arc<EventBus>>,
     state: State<'_, Arc<MaaState>>,
     instance_id: String,
-    task: gameptagent_maa::TaskConfig,
+    task: maapetit_maa::TaskConfig,
     run_id: String,
 ) -> Result<i64, String> {
-    let gameptagent_maa::TaskConfig {
+    let maapetit_maa::TaskConfig {
         entry,
         pipeline_override,
         selected_task_id,
         ..
     } = task;
-    gameptagent_config::reject_sealed_payload(&pipeline_override)?;
-    gameptagent_app::check_entry(&project, &entry, false)?;
+    maapetit_config::reject_sealed_payload(&pipeline_override)?;
+    maapetit_app::check_entry(&project, &entry, false)?;
     project.check_task_secrets(&instance_id, &[selected_task_id.as_deref()])?;
-    let result = gameptagent_maa::run_task(
+    let result = maapetit_maa::run_task(
         state.inner(),
         &instance_id,
         &run_id,
@@ -647,22 +289,7 @@ pub fn maa_get_task_status(
     instance_id: String,
     task_id: i64,
 ) -> Result<TaskStatus, String> {
-    gameptagent_maa::get_task_status(&state, &instance_id, task_id)
-}
-
-#[tauri::command]
-pub fn maa_stop_task(
-    events: State<'_, Arc<EventBus>>,
-    state: State<'_, Arc<MaaState>>,
-    instance_id: String,
-    run_id: String,
-    reason: Option<gameptagent_maa::StopReason>,
-) -> Result<gameptagent_maa::StopOutcome, String> {
-    let result = gameptagent_maa::request_stop(&state, &instance_id, &run_id, reason.unwrap_or_default())?;
-    if result == gameptagent_maa::StopOutcome::Requested {
-        emit_state_changed(&events, &instance_id, "stopping");
-    }
-    Ok(result)
+    maapetit_maa::get_task_status(&state, &instance_id, task_id)
 }
 
 #[tauri::command]
@@ -679,14 +306,14 @@ pub async fn maa_begin_manual(
         let expected = startup
             .take_claimed(window.label(), &instance_id)
             .ok_or("自动执行请求已过期")?;
-        if gameptagent_app::prepare::desktop_startup_queue(&project, &project.snapshot(), &instance_id)
+        if maapetit_app::prepare::desktop_startup_queue(&project, &project.snapshot(), &instance_id)
             != Some(expected)
         {
             super::system::startup_finished(window.app_handle());
             return Err("自动执行前配置已变化".into());
         }
         let app = window.app_handle().clone();
-        return gameptagent_app::begin_desktop_startup(
+        return maapetit_app::begin_desktop_startup(
             &project,
             events.inner().clone(),
             &state,
@@ -695,7 +322,7 @@ pub async fn maa_begin_manual(
         )
         .await;
     }
-    gameptagent_app::begin_manual(&project, events.inner().clone(), &state, instance_id).await
+    maapetit_app::begin_manual(&project, events.inner().clone(), &state, instance_id).await
 }
 
 #[tauri::command]
@@ -708,7 +335,7 @@ pub async fn maa_prepare_saved(
     revision: u64,
     selected: Vec<String>,
 ) -> Result<(), String> {
-    gameptagent_app::prepare::saved(
+    maapetit_app::prepare::saved(
         &project, &state, &events, &instance_id, &run_id, revision, &selected,
     ).await
 }
@@ -720,7 +347,7 @@ pub fn maa_override_pipeline(
     task_id: i64,
     pipeline_override: String,
 ) -> Result<bool, String> {
-    gameptagent_maa::override_pipeline(&state, &instance_id, task_id, &pipeline_override)
+    maapetit_maa::override_pipeline(&state, &instance_id, task_id, &pipeline_override)
 }
 
 #[tauri::command]
@@ -728,17 +355,7 @@ pub fn maa_is_running(
     state: State<'_, Arc<MaaState>>,
     instance_id: String,
 ) -> Result<bool, String> {
-    gameptagent_maa::get_instance_state(&state, &instance_id).map(|snapshot| snapshot.is_running)
-}
-
-#[tauri::command]
-pub fn maa_post_click(
-    state: State<'_, Arc<MaaState>>,
-    instance_id: String,
-    x: i32,
-    y: i32,
-) -> Result<i64, String> {
-    gameptagent_maa::post_click(&state, &instance_id, x, y)
+    maapetit_maa::get_instance_state(&state, &instance_id).map(|snapshot| snapshot.is_running)
 }
 
 #[tauri::command]
@@ -746,7 +363,7 @@ pub fn maa_post_screencap(
     state: State<'_, Arc<MaaState>>,
     instance_id: String,
 ) -> Result<i64, String> {
-    gameptagent_maa::post_screencap(&state, &instance_id)
+    maapetit_maa::post_screencap(&state, &instance_id)
 }
 
 #[tauri::command]
@@ -754,31 +371,7 @@ pub fn maa_get_cached_image(
     state: State<'_, Arc<MaaState>>,
     instance_id: String,
 ) -> Result<String, String> {
-    gameptagent_maa::get_cached_image(&state, &instance_id)
-}
-
-#[tauri::command]
-pub async fn maa_screenshot_subscribe(
-    state: State<'_, Arc<MaaState>>,
-    instance_id: String,
-    subscriber_id: String,
-    interval_ms: u64,
-) -> Result<(), String> {
-    gameptagent_maa::screenshot_subscribe(
-        state.inner().clone(),
-        instance_id,
-        subscriber_id,
-        interval_ms,
-    )
-}
-
-#[tauri::command]
-pub async fn maa_screenshot_unsubscribe(
-    state: State<'_, Arc<MaaState>>,
-    instance_id: String,
-    subscriber_id: String,
-) -> Result<(), String> {
-    gameptagent_maa::screenshot_unsubscribe(&state, &instance_id, &subscriber_id)
+    maapetit_maa::get_cached_image(&state, &instance_id)
 }
 
 // ============================================================================
@@ -802,10 +395,10 @@ pub async fn maa_start_tasks(
     controller_info: Option<ControllerInfo>,
     saved_revision: Option<u64>,
 ) -> Result<Vec<i64>, String> {
-    let plan = gameptagent_app::RunPlan::interactive(
+    let plan = maapetit_app::RunPlan::interactive(
         &state,
         &project,
-        gameptagent_maa::TaskStart {
+        maapetit_maa::TaskStart {
             instance_id,
             tasks,
             agent_configs,
@@ -820,7 +413,7 @@ pub async fn maa_start_tasks(
         },
         saved_revision,
     )?;
-    gameptagent_app::start_interactive(plan, &project, events.inner().clone(), &state, run_id).await
+    maapetit_app::start_interactive(plan, &project, events.inner().clone(), &state, run_id).await
 }
 
 // ============================================================================
@@ -842,8 +435,8 @@ pub fn preflight(
     project: State<'_, Arc<AppConfigState>>,
     movement: Value,
     tasks: Vec<Value>,
-) -> Vec<gameptagent_app::preflight::Reminder> {
-    gameptagent_app::preflight::reminders(
+) -> Vec<maapetit_app::preflight::Reminder> {
+    maapetit_app::preflight::reminders(
         project.project().map_or(&Value::Null, |p| p.options),
         &movement,
         &tasks,
@@ -909,26 +502,6 @@ pub async fn export_logs(
 }
 
 #[tauri::command]
-pub async fn get_integrity_status() -> Result<runtime::integrity::IntegrityReport, String> {
-    if let Some(report) = runtime::integrity::IntegrityState::shared().cached() {
-        return Ok(report);
-    }
-    tokio::task::spawn_blocking(runtime::integrity::get_or_check_fast_runtime)
-        .await
-        .map_err(|e| format!("完整性校验执行失败: {e}"))
-}
-
-#[tauri::command]
-pub async fn recheck_integrity(
-    events: State<'_, Arc<EventBus>>,
-) -> Result<runtime::integrity::IntegrityReport, String> {
-    let events = Arc::clone(events.inner());
-    tokio::task::spawn_blocking(move || runtime::integrity::run_explicit_recheck(&events))
-        .await
-        .map_err(|e| format!("完整性校验执行失败: {e}"))
-}
-
-#[tauri::command]
 pub async fn trim_log_budgets(
     state: State<'_, Arc<MaaState>>,
     exclude_file_name: Option<String>,
@@ -949,7 +522,7 @@ pub async fn cleanup_cache_artifacts(
     pending_update_path: Option<String>,
     force_manual: Option<bool>,
 ) -> Result<CacheCleanupResult, String> {
-    let pearpal_window_open = app.get_webview_window("pearpal-login").is_some();
+    let pearpal_window_open = app.get_webview_window(LOGIN_WINDOW).is_some();
     runtime::cleanup_cache_artifacts(pending_update_path, force_manual, pearpal_window_open).await
 }
 
@@ -971,18 +544,12 @@ pub fn maa_get_instance_state(
         "maa_get_instance_state called, instance_id: {}",
         instance_id
     );
-    gameptagent_maa::get_instance_state(&state, &instance_id)
-}
-
-#[tauri::command]
-pub fn maa_get_all_states(state: State<'_, Arc<MaaState>>) -> Result<AllInstanceStates, String> {
-    debug!("maa_get_all_states called");
-    gameptagent_maa::get_all_states(&state)
+    maapetit_maa::get_instance_state(&state, &instance_id)
 }
 
 #[tauri::command]
 pub fn log_to_stdout(message: String) {
-    gameptagent_maa::log_to_stdout(&message);
+    maapetit_maa::log_to_stdout(&message);
 }
 
 #[tauri::command]
@@ -991,19 +558,7 @@ pub fn push_log(
     instance_id: String,
     entry: LogEntryDto,
 ) -> Result<(), String> {
-    gameptagent_maa::push_log(&state, &instance_id, entry)
-}
-
-#[tauri::command]
-pub async fn feedback_nodes(query: feedback::Failure) -> Vec<feedback::Node> {
-    feedback::read_nodes(query).await
-}
-
-#[tauri::command]
-pub fn get_all_logs(
-    state: State<'_, Arc<MaaState>>,
-) -> Result<HashMap<String, Vec<LogEntryDto>>, String> {
-    gameptagent_maa::get_all_logs(&state)
+    maapetit_maa::push_log(&state, &instance_id, entry)
 }
 
 #[tauri::command]
@@ -1011,7 +566,7 @@ pub fn clear_instance_logs(
     state: State<'_, Arc<MaaState>>,
     instance_id: String,
 ) -> Result<(), String> {
-    gameptagent_maa::clear_instance_logs(&state, &instance_id)
+    maapetit_maa::clear_instance_logs(&state, &instance_id)
 }
 
 // ============================================================================
@@ -1024,9 +579,9 @@ pub fn set_credential(
     state: State<'_, Arc<AppConfigState>>,
     kind: String,
     value: String,
-) -> Result<gameptagent_config::CredentialReceipt, String> {
-    gameptagent_config::set_credential(
-        |revision| gameptagent_maa::emit_config_changed(&events, revision, None),
+) -> Result<maapetit_config::CredentialReceipt, String> {
+    maapetit_config::set_credential(
+        |revision| maapetit_maa::emit_config_changed(&events, revision, None),
         &state,
         kind,
         value,
@@ -1038,19 +593,12 @@ pub fn delete_credential(
     events: State<'_, Arc<EventBus>>,
     state: State<'_, Arc<AppConfigState>>,
     kind: String,
-) -> Result<gameptagent_config::CredentialReceipt, String> {
-    gameptagent_config::delete_credential(
-        |revision| gameptagent_maa::emit_config_changed(&events, revision, None),
+) -> Result<maapetit_config::CredentialReceipt, String> {
+    maapetit_config::delete_credential(
+        |revision| maapetit_maa::emit_config_changed(&events, revision, None),
         &state,
         kind,
     )
-}
-
-#[tauri::command]
-pub fn credential_status(
-    state: State<'_, Arc<AppConfigState>>,
-) -> Result<CredentialStatus, String> {
-    gameptagent_config::credential_status(&state)
 }
 
 #[tauri::command]
@@ -1061,7 +609,7 @@ pub async fn check_mirrorchyan_update(
     channel: Option<String>,
     user_agent: Option<String>,
 ) -> Result<Value, String> {
-    gameptagent_update::check_mirrorchyan_update(
+    maapetit_update::check_mirrorchyan_update(
         &state,
         resource_id,
         current_version,
@@ -1077,12 +625,12 @@ pub async fn check_mirrorchyan_update(
 
 #[tauri::command]
 pub fn begin_update_install(state: State<'_, Arc<MaaState>>) -> Result<bool, String> {
-    gameptagent_maa::try_begin_update_install(&state)
+    maapetit_maa::try_begin_update_install(&state)
 }
 
 #[tauri::command]
 pub fn end_update_install(state: State<'_, Arc<MaaState>>) -> Result<(), String> {
-    gameptagent_maa::end_update_install(&state)
+    maapetit_maa::end_update_install(&state)
 }
 
 /// 将更新安装期的磁盘 I/O（解压、文件替换、目录清理等）卸载到阻塞线程池，避免阻塞桌面主线程。
@@ -1098,17 +646,17 @@ where
 
 #[tauri::command]
 pub async fn extract_zip(zip_path: String, dest_dir: String) -> Result<(), String> {
-    run_blocking_update(move || gameptagent_update::extract_zip(zip_path, dest_dir)).await
+    run_blocking_update(move || maapetit_update::extract_zip(zip_path, dest_dir)).await
 }
 
 #[tauri::command]
 pub async fn check_changes_json(extract_dir: String) -> Result<Option<ChangesJson>, String> {
-    run_blocking_update(move || gameptagent_update::check_changes_json(extract_dir)).await
+    run_blocking_update(move || maapetit_update::check_changes_json(extract_dir)).await
 }
 
 #[tauri::command]
 pub async fn move_file_to_old(file_path: String) -> Result<(), String> {
-    run_blocking_update(move || gameptagent_update::move_file_to_old(file_path)).await
+    run_blocking_update(move || maapetit_update::move_file_to_old(file_path)).await
 }
 
 #[tauri::command]
@@ -1119,7 +667,7 @@ pub async fn apply_incremental_update(
     deleted_dirs: Option<Vec<String>>,
 ) -> Result<(), String> {
     run_blocking_update(move || {
-        gameptagent_update::apply_incremental_update(
+        maapetit_update::apply_incremental_update(
             extract_dir,
             target_dir,
             deleted_files,
@@ -1135,17 +683,17 @@ pub async fn apply_project_patch(
     target_dir: String,
     new_version: String,
 ) -> Result<(), String> {
-    gameptagent_update::apply_project_patch(extract_dir, target_dir, new_version).await
+    maapetit_update::apply_project_patch(extract_dir, target_dir, new_version).await
 }
 
 #[tauri::command]
 pub async fn apply_full_update(extract_dir: String, target_dir: String) -> Result<(), String> {
-    run_blocking_update(move || gameptagent_update::apply_full_update(extract_dir, target_dir)).await
+    run_blocking_update(move || maapetit_update::apply_full_update(extract_dir, target_dir)).await
 }
 
 #[tauri::command]
 pub async fn cleanup_extract_dir(extract_dir: String) -> Result<(), String> {
-    run_blocking_update(move || gameptagent_update::cleanup_extract_dir(extract_dir)).await
+    run_blocking_update(move || maapetit_update::cleanup_extract_dir(extract_dir)).await
 }
 
 #[tauri::command]
@@ -1155,14 +703,14 @@ pub async fn fallback_update(
     new_version: String,
 ) -> Result<String, String> {
     run_blocking_update(move || {
-        gameptagent_update::fallback_update(extract_dir, target_dir, new_version)
+        maapetit_update::fallback_update(extract_dir, target_dir, new_version)
     })
     .await
 }
 
 #[tauri::command]
 pub async fn cleanup_update_artifacts(target_dir: String, cache_dir: String) -> Result<(), String> {
-    run_blocking_update(move || gameptagent_update::cleanup_update_artifacts(target_dir, cache_dir))
+    run_blocking_update(move || maapetit_update::cleanup_update_artifacts(target_dir, cache_dir))
         .await
 }
 
@@ -1182,7 +730,7 @@ pub async fn get_github_release_by_version(
     let proxy_url = state
         .update_proxy()
         .map_err(|message| GitHubFetchError::InvalidResponse { message })?;
-    gameptagent_update::get_github_release_by_version(
+    maapetit_update::get_github_release_by_version(
         &state,
         owner,
         repo,
@@ -1205,7 +753,7 @@ pub async fn get_github_releases(
     let proxy_url = state
         .update_proxy()
         .map_err(|message| GitHubFetchError::InvalidResponse { message })?;
-    gameptagent_update::get_github_releases(
+    maapetit_update::get_github_releases(
         &state,
         owner,
         repo,
@@ -1229,8 +777,8 @@ pub async fn download_file(
     custom_mirrors: Option<Vec<String>>,
     custom_mirrors_only: Option<bool>,
 ) -> Result<DownloadResult, String> {
-    let proxy_url = state.desktop_update_proxy(proxy_url, gameptagent_update::is_official_asset(&url))?;
-    gameptagent_update::download_file(
+    let proxy_url = state.desktop_update_proxy(proxy_url, maapetit_update::is_official_asset(&url))?;
+    maapetit_update::download_file(
         move |progress| {
             use tauri::Emitter;
             if let Err(error) = app.emit("download-progress", progress) {
@@ -1250,7 +798,7 @@ pub async fn download_file(
 
 #[tauri::command]
 pub fn cancel_download(save_path: String) -> Result<(), String> {
-    gameptagent_update::cancel_download(save_path)
+    maapetit_update::cancel_download(save_path)
 }
 
 // ============================================================================
@@ -1332,7 +880,7 @@ pub async fn wx_unlink(window: tauri::WebviewWindow) -> Result<(), Value> {
 pub fn private_webhook_access(
     window: tauri::WebviewWindow,
     state: State<'_, Arc<AppConfigState>>,
-    spec: gameptagent_config::WebhookSpec,
+    spec: maapetit_config::WebhookSpec,
     allow: Option<bool>,
 ) -> Result<bool, String> {
     if window.label() != "main" {
@@ -1349,7 +897,7 @@ pub async fn send_external_notifications(
     content: String,
 ) -> Result<Vec<NotificationChannelResult>, &'static str> {
     check_direct_notification_ipc(&window, &configs, &title, &content, false)?;
-    Ok(gameptagent_notification::send_external_notifications(configs, title, content).await)
+    Ok(maapetit_notification::send_external_notifications(configs, title, content).await)
 }
 
 #[tauri::command]
@@ -1360,7 +908,7 @@ pub async fn send_external_notifications_v2(
     content: String,
 ) -> Result<Vec<ChannelDeliveryResult>, &'static str> {
     check_direct_notification_ipc(&window, &configs, &title, &content, false)?;
-    Ok(gameptagent_notification::send_external_notifications_v2(configs, title, content).await)
+    Ok(maapetit_notification::send_external_notifications_v2(configs, title, content).await)
 }
 
 #[tauri::command]
@@ -1371,7 +919,7 @@ pub async fn test_external_notification(
     content: String,
 ) -> Result<(), String> {
     check_direct_notification_ipc(&window, std::slice::from_ref(&config), &title, &content, false)?;
-    gameptagent_notification::test_external_notification(config, title, content).await
+    maapetit_notification::test_external_notification(config, title, content).await
 }
 
 #[tauri::command]
@@ -1382,7 +930,7 @@ pub async fn test_external_notification_v2(
     locale: Option<String>,
 ) -> Result<ChannelDeliveryResult, &'static str> {
     check_direct_notification_ipc(&window, std::slice::from_ref(&config), "", "", true)?;
-    Ok(gameptagent_app::test_notification(&state, config, locale).await)
+    Ok(maapetit_app::test_notification(&state, config, locale).await)
 }
 
 #[tauri::command]
@@ -1395,12 +943,12 @@ pub async fn desktop_notification(
 ) -> Result<
     (
         bool,
-        gameptagent_notification::desktop::Capability,
+        maapetit_notification::desktop::Capability,
         Option<ChannelDeliveryResult>,
     ),
     &'static str,
 > {
-    use gameptagent_notification::desktop;
+    use maapetit_notification::desktop;
     if window.label() != "main" || (test && enabled.is_some()) {
         return Err("Invalid desktop request");
     }
@@ -1411,7 +959,7 @@ pub async fn desktop_notification(
     if !test {
         return Ok((active, capability, None));
     }
-    let receipt = gameptagent_app::test_notification(&state, desktop::sample(), locale).await;
+    let receipt = maapetit_app::test_notification(&state, desktop::sample(), locale).await;
     let (active, capability) = tokio::task::spawn_blocking(|| desktop::settings(None, false))
         .await
         .map_err(|_| "Desktop unavailable")?
@@ -1423,39 +971,29 @@ pub async fn desktop_notification(
 pub fn notification_delivery_history(
     window: tauri::WebviewWindow,
     state: State<'_, Arc<AppConfigState>>,
-) -> Result<gameptagent_app::DeliveryHistorySnapshot, &'static str> {
+) -> Result<maapetit_app::DeliveryHistorySnapshot, &'static str> {
     if window.label() != "main" {
         return Err("Notification history requires the main window");
     }
-    Ok(gameptagent_app::notification_delivery_history(&state))
+    Ok(maapetit_app::notification_delivery_history(&state))
 }
 
 #[tauri::command]
 pub async fn qq_bind_start() -> Result<QqBindStartResult, String> {
-    gameptagent_notification::qq_bind_start().await
+    maapetit_notification::qq_bind_start().await
 }
 
 #[tauri::command]
 pub async fn qq_bind_poll(session_id: String) -> Result<QqBindPollResult, String> {
-    gameptagent_notification::qq_bind_poll(session_id).await
+    maapetit_notification::qq_bind_poll(session_id).await
 }
 
 #[tauri::command]
 pub async fn qq_botkey_start(
     state: State<'_, Arc<AppConfigState>>,
-    credentials: gameptagent_app::qq_botkey::Credentials,
-) -> Result<gameptagent_app::qq_botkey::Start, String> {
-    Ok(gameptagent_app::qq_botkey::start(state.inner().clone(), credentials))
-}
-
-#[tauri::command]
-pub fn qq_botkey_poll(session_id: String) -> gameptagent_app::qq_botkey::Status {
-    gameptagent_app::qq_botkey::poll(&session_id)
-}
-
-#[tauri::command]
-pub async fn qq_botkey_cancel(session_id: String) -> gameptagent_app::qq_botkey::Status {
-    gameptagent_app::qq_botkey::cancel(&session_id).await
+    credentials: maapetit_app::qq_botkey::Credentials,
+) -> Result<maapetit_app::qq_botkey::Start, String> {
+    Ok(maapetit_app::qq_botkey::start(state.inner().clone(), credentials))
 }
 
 // ============================================================================
@@ -1470,15 +1008,15 @@ pub fn read_config(state: State<'_, Arc<AppConfigState>>) -> Result<serde_json::
 /// Commit before notifying subscribers.
 #[tauri::command]
 pub fn save_config(
-    events: State<'_, Arc<gameptagent_maa::EventBus>>,
+    events: State<'_, Arc<maapetit_maa::EventBus>>,
     state: State<'_, Arc<AppConfigState>>,
     revision: u64,
     config: serde_json::Value,
     change: Option<String>,
     degraded: Option<bool>,
-) -> Result<gameptagent_config::CommitReceipt, gameptagent_config::CommitError> {
+) -> Result<maapetit_config::CommitReceipt, maapetit_config::CommitError> {
     let next = state.save_desktop(revision, config, degraded.unwrap_or(false))?;
-    gameptagent_maa::emit_config_changed(&events, next.revision, change);
+    maapetit_maa::emit_config_changed(&events, next.revision, change);
     Ok(next)
 }
 
@@ -1491,12 +1029,12 @@ pub fn take_config_recovery_notice(
 
 #[tauri::command]
 pub async fn telemetry_init(config: TelemetryInitConfig) {
-    gameptagent_telemetry::telemetry_init(config).await;
+    maapetit_telemetry::telemetry_init(config).await;
 }
 
 #[tauri::command]
 pub async fn telemetry_set_enabled(enabled: bool, route_telemetry_enabled: Option<bool>) {
-    gameptagent_telemetry::telemetry_set_enabled(enabled, route_telemetry_enabled).await;
+    maapetit_telemetry::telemetry_set_enabled(enabled, route_telemetry_enabled).await;
 }
 
 /// Copy a desktop file into the managed background store.
@@ -1505,7 +1043,7 @@ pub fn import_background(
     state: State<'_, Arc<AppConfigState>>,
     path: std::path::PathBuf,
 ) -> Result<String, String> {
-    gameptagent_assets::import(state.data(), &path).map_err(|e| e.to_string())
+    maapetit_assets::import(state.data(), &path).map_err(|e| e.to_string())
 }
 
 /// Resolve a managed background for the desktop WebView.
@@ -1514,39 +1052,8 @@ pub fn read_background(
     state: State<'_, Arc<AppConfigState>>,
     name: String,
 ) -> Result<tauri::ipc::Response, String> {
-    gameptagent_assets::background(state.data(), &name)
+    maapetit_assets::background(state.data(), &name)
         .map(|asset| tauri::ipc::Response::new(asset.bytes))
-        .map_err(|e| e.to_string())
-}
-
-/// History shared with the headless host.
-#[tauri::command]
-pub fn run_history(
-    state: State<'_, Arc<AppConfigState>>,
-) -> Result<Vec<gameptagent_app::history::Record>, String> {
-    gameptagent_app::history::records(state.data()).map_err(|error| error.to_string())
-}
-
-/// Names of this project's rolling and explicit backups.
-#[tauri::command]
-pub fn config_backups(state: State<'_, Arc<AppConfigState>>) -> Vec<String> {
-    state.backup_names()
-}
-
-/// Take a backup before applying an imported configuration.
-#[tauri::command]
-pub fn config_backup(state: State<'_, Arc<AppConfigState>>) -> Result<String, String> {
-    state.backup().map_err(|e| e.to_string())
-}
-
-/// Export the same portable fields as the browser.
-#[tauri::command]
-pub fn config_export(
-    state: State<'_, Arc<AppConfigState>>,
-    backup: Option<String>,
-) -> Result<Value, String> {
-    state
-        .export_config(backup.as_deref())
         .map_err(|e| e.to_string())
 }
 
@@ -1555,23 +1062,23 @@ pub fn config_export(
 pub fn config_import(
     state: State<'_, Arc<AppConfigState>>,
     events: State<'_, Arc<EventBus>>,
-    payload: gameptagent_config::ConfigChange,
-) -> Result<u64, gameptagent_config::CommitError> {
+    payload: maapetit_config::ConfigChange,
+) -> Result<u64, maapetit_config::CommitError> {
     let revision = state.apply_web(payload)?.revision;
-    gameptagent_maa::emit_config_changed(&events, revision, None);
+    maapetit_maa::emit_config_changed(&events, revision, None);
     Ok(revision)
 }
 
 #[tauri::command]
 pub async fn aggregator_capture_shop_item(
     state: State<'_, Arc<MaaState>>,
-) -> Result<gameptagent_maa::shop_ocr::ShopOcrCaptureResult, String> {
-    gameptagent_maa::shop_ocr::aggregator_capture_shop_item_impl(state.inner()).await
+) -> Result<maapetit_maa::shop_ocr::ShopOcrCaptureResult, String> {
+    maapetit_maa::shop_ocr::aggregator_capture_shop_item_impl(state.inner()).await
 }
 
 #[tauri::command]
 pub async fn aggregator_release_shop_ocr() -> Result<(), String> {
-    gameptagent_maa::shop_ocr::aggregator_release_shop_ocr_impl().await;
+    maapetit_maa::shop_ocr::aggregator_release_shop_ocr_impl().await;
     Ok(())
 }
 
@@ -1584,7 +1091,7 @@ pub async fn maa_capture_frame_size(
     // let `capture_frame_size_impl` release the instances lock before waiting.
     let state = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        gameptagent_maa::capture_frame_size(&state, &instance_id)
+        maapetit_maa::capture_frame_size(&state, &instance_id)
     })
     .await
     .map_err(|error| error.to_string())?
@@ -1592,13 +1099,13 @@ pub async fn maa_capture_frame_size(
 
 #[tauri::command]
 pub fn reset_locked_config_secrets(
-    events: State<'_, Arc<gameptagent_maa::EventBus>>,
+    events: State<'_, Arc<maapetit_maa::EventBus>>,
     state: State<'_, Arc<AppConfigState>>,
     revision: u64,
     change: String,
-) -> Result<u64, gameptagent_config::CommitError> {
+) -> Result<u64, maapetit_config::CommitError> {
     let next = state.reset_locked(revision)?;
-    gameptagent_maa::emit_config_changed(&events, next, Some(change));
+    maapetit_maa::emit_config_changed(&events, next, Some(change));
     Ok(next)
 }
 
@@ -1610,19 +1117,19 @@ pub async fn qq_stats_reply(
     plain: String,
     markdown: Option<String>,
 ) -> Result<(), String> {
-    gameptagent_app::bot::complete_stats(&project, &request_id, &plain, markdown.as_deref()).await
+    maapetit_app::bot::complete_stats(&project, &request_id, &plain, markdown.as_deref()).await
 }
 
 /// 桌面端执行启动前复核请求 ID、期限、开关、绑定和实例。
 #[tauri::command]
 pub fn qq_start_check(project: State<'_, Arc<AppConfigState>>, request_id: String) -> bool {
-    gameptagent_app::bot::validate_start_request(&project, &request_id).is_ok()
+    maapetit_app::bot::validate_start_request(&project, &request_id).is_ok()
 }
 
 /// 预检完成后认领一次性执行资格；失败会撤销尚未执行的请求。
 #[tauri::command]
 pub fn qq_start_claim(project: State<'_, Arc<AppConfigState>>, request_id: String) -> bool {
-    gameptagent_app::bot::claim_start_request(&project, &request_id).is_ok()
+    maapetit_app::bot::claim_start_request(&project, &request_id).is_ok()
 }
 
 /// 桌面端完成 QQ/微信启动请求后回传真实结果。
@@ -1633,7 +1140,7 @@ pub async fn qq_start_result(
     status: String,
     reason: Option<String>,
 ) -> Result<(), String> {
-    gameptagent_app::bot::complete_start(&project, &request_id, &status, reason.as_deref()).await
+    maapetit_app::bot::complete_start(&project, &request_id, &status, reason.as_deref()).await
 }
 
 #[tauri::command]
@@ -1645,7 +1152,7 @@ pub async fn subscription_notification_available(
         return Ok(false);
     }
     let config = Arc::clone(state.inner());
-    tokio::task::spawn_blocking(move || gameptagent_app::subscription_notification_available(&config))
+    tokio::task::spawn_blocking(move || maapetit_app::subscription_notification_available(&config))
         .await
         .map_err(|_| "Subscription check failed")
 }
@@ -1654,17 +1161,17 @@ pub async fn subscription_notification_available(
 pub async fn begin_subscription_notification(
     window: tauri::WebviewWindow,
     state: State<'_, Arc<AppConfigState>>,
-    kind: gameptagent_app::SubscriptionKind,
-) -> Result<Option<gameptagent_app::SubscriptionNotification>, &'static str> {
+    kind: maapetit_app::SubscriptionKind,
+) -> Result<Option<maapetit_app::SubscriptionNotification>, &'static str> {
     if window.label() != "main" {
         return Ok(None);
     }
     let config = Arc::clone(state.inner());
-    let star = (kind == gameptagent_app::SubscriptionKind::StarOrder)
+    let star = (kind == maapetit_app::SubscriptionKind::StarOrder)
         .then(super::overlay::star_order::claim);
     tokio::task::spawn_blocking(move || match star {
-        Some(grant) => gameptagent_app::begin_star_order(&config, grant?),
-        None => gameptagent_app::begin_subscription_notification(&config, kind),
+        Some(grant) => maapetit_app::begin_star_order(&config, grant?),
+        None => maapetit_app::begin_subscription_notification(&config, kind),
     })
     .await
     .map_err(|_| "Subscription preparation failed")
@@ -1677,7 +1184,7 @@ pub async fn submit_subscription_notification(
     token: String,
     title: String,
     body: String,
-) -> Result<Vec<gameptagent_notification::ChannelDeliveryResult>, String> {
+) -> Result<Vec<maapetit_notification::ChannelDeliveryResult>, String> {
     if window.label() != "main" {
         return Err("仅桌面主窗口可提交订阅提醒".into());
     }
@@ -1686,12 +1193,25 @@ pub async fn submit_subscription_notification(
     {
         return Err("Notification content too large".into());
     }
-    Ok(gameptagent_app::submit_subscription_notification(&state, &token, title, body).await)
+    Ok(maapetit_app::submit_subscription_notification(&state, &token, title, body).await)
 }
 
 #[tauri::command]
 pub fn cancel_subscription_notification(window: tauri::WebviewWindow, token: String) {
     if window.label() == "main" {
-        gameptagent_app::cancel_subscription_notification(&token);
+        maapetit_app::cancel_subscription_notification(&token);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_login_window_asks_for_nothing() {
+        let capability: Value = serde_json::from_str(include_str!("../../capabilities/pearpal-login.json")).unwrap();
+        assert_eq!(capability["windows"], serde_json::json!([LOGIN_WINDOW]));
+        assert!(require_page_of_ours(LOGIN_WINDOW).is_err());
+        assert!(require_page_of_ours("main").is_ok());
     }
 }

@@ -13,19 +13,19 @@
 
 命令注册和窗口校验见 `client/src-tauri/src/commands/core_bridge.rs`。发送与测试命令均要求桌面主窗口，涉及 `clawbotLive` 还要求未启用 `VITE_CLAWBOT_LAB=1`。窗口、大小或速率检查失败时命令直接报错，调用方不会收到逐渠道结果。
 
-已授权的 Web 客户端可通过 `GET /api/notifications/history` 查询脱敏历史，通过 `POST /api/notifications/test` 测试请求中提供的完整配置。测试接口不补入已保存的凭据，传入 `clawbotLive` 或 `systemNotification` 返回 HTTP 403。见 `gameptagent-web/src/notifications.rs`。
+已授权的 Web 客户端可通过 `GET /api/notifications/history` 查询脱敏历史，通过 `POST /api/notifications/test` 测试请求中提供的完整配置。测试接口不补入已保存的凭据，传入 `clawbotLive` 或 `systemNotification` 返回 HTTP 403。见 `maapetit-web/src/notifications.rs`。
 
 旧批量命令 `send_external_notifications` 只返回 `id`、`type`、`success` 和 `error`，与 v2 共用主窗口、数量、正文大小和速率边界。旧测试命令 `test_external_notification` 同样限定主窗口与速率限制，忽略调用方传入的标题与正文并统一改用宿主生成的固定测试样例，返回成功或错误，并拒绝 `clawbotLive`、`telegram`、`bark` 和 `systemNotification`。微信、Telegram 和 Bark 测试使用固定样例的 v2 命令。Telegram 和 Bark 自动投递必须持有宿主授权，直接批量命令对这两个渠道返回 `not_attempted`。
 
 ### QQ BotKey 配对
 
-下表的 Web 入口均为已授权的本机回环管理 POST 请求（非回环或带转发头的请求返回 HTTP 403），路径前缀为 `/api/notifications/qq/botkey/`。桌面命令和 Web 请求使用相同的 JSON 参数。通过 Web 开启 `botCommands` 或 `botControl` 同样要求本机回环管理权限，非回环已配对会话仅可保持原状或关闭。
+地址前缀为 `/api/notifications/qq/botkey/`，均为 POST。Web 请求要求本机回环管理权限，非回环或带转发头的请求返回 HTTP 403。开始配对时桌面端用自己的命令 `qq_botkey_start`，参数相同；其余两个桌面端的页面也按地址问。通过 Web 开启 `botCommands` 或 `botControl` 同样要求本机回环管理权限，非回环已配对会话仅可保持原状或关闭。
 
-| 桌面命令 | Web 后缀 | 参数和响应 |
+| 桌面端 | 地址后缀 | 参数和响应 |
 | --- | --- | --- |
 | `qq_botkey_start` | `start` | 提交 `credentials` 对象，含 `appId`、`appSecret`。`state=connecting` 时返回随机 `sessionId` 和 8 位字符串 `code`，其他状态为 `invalid`、`conflict`、`busy` |
-| `qq_botkey_poll` | `poll` | 提交 `sessionId`。`connecting` 等待连接，`waiting` 带 `remainingMs`，此时显示配对码。`bound` 仅附带一次性领取的 `userOpenid`。失败状态为 `auth`、`network`、`conflict`、`expired` |
-| `qq_botkey_cancel` | `cancel` | 提交 `sessionId`，幂等返回 `cancelled`，撤销对应连接和未领取结果 |
+| 同一地址 | `poll` | 提交 `sessionId`。`connecting` 等待连接，`waiting` 带 `remainingMs`，此时显示配对码。`bound` 仅附带一次性领取的 `userOpenid`。失败状态为 `auth`、`network`、`conflict`、`expired` |
+| 同一地址 | `cancel` | 提交 `sessionId`，幂等返回 `cancelled`，撤销对应连接和未领取结果 |
 
 连接限时 40 秒，网关就绪后配对码有效 5 分钟，终态最多保留 30 秒。未知或已领取的会话返回 `expired`。
 
@@ -63,7 +63,7 @@
 | `clawbotLive` | 自动投递使用宿主捕获的绑定与授权代次，测试使用当前绑定 ID。令牌保存在本机凭据库 | 候选成功仍需用户确认。超时、响应中断或无法解析时保留未知状态 |
 | `systemNotification` | 宿主生成的桌面许可，标识为 `desktop`，无法通过 JSON 构造 | 由 Windows 接受显示请求后记录受理。无法确认时保留未知，横幅可见性另验 |
 
-Bark 的 `level` 省略、为空字符串或为 `active` 时使用同一默认级别。局域网配置保存允许这三种形式互换。其他级别的变更须通过宿主管理入口。配置权限校验见 `client/src-tauri/crates/gameptagent-config/src/web/access.rs`。
+Bark 的 `level` 省略、为空字符串或为 `active` 时使用同一默认级别。局域网配置保存允许这三种形式互换。其他级别的变更须通过宿主管理入口。配置权限校验见 `client/src-tauri/crates/maapetit-config/src/web/access.rs`。
 
 QQ 受理要求 HTTP 2xx 和有效的 UTF-8 JSON 对象。`id` 必须是非空字符串，`timestamp` 必须是非空字符串或有符号 64 位整数。`code`、`retcode`、`errcode`、`errno` 可省略，存在时必须是整数 `0` 或字符串 `"0"`。回执关键字段重复会导致结果无法确认。QQ 令牌与网关响应读取上限为 16 KiB，消息回执与扫码绑定响应读取上限为 64 KiB；超限的消息回执保留未知状态而不重试。QQ WebSocket 网关地址仅允许 `wss://` 协议、443 端口且主机属于 `sgroup.qq.com` 或 `bots.qq.com` 官方域名后缀（拒绝 IP 字面量与用户信息段）。
 
@@ -118,7 +118,7 @@ HTTP 400、401、403 表示明确拒绝。429 按 `Retry-After` 整数秒提示�
 | 微信待核对 | `weixin_candidate` 表示候选成功，`weixin_unconfirmed` 表示无法确认响应，两者均为 `unknown` |
 | 微信授权或拒收 | `weixin_changed` 表示绑定或授权变化，`weixin_revoked` 表示授权失效，`weixin_rejected` 表示明确拒收 |
 
-Bark 限流会把当前段记为 `rejected`。已有受理段时渠道状态为 `partial`，否则为 `failed`。错误提示区分 HTTP 状态码与业务码，并在 `Retry-After` 为正整数秒时提示等待时长。Bark 回执校验见 `client/src-tauri/crates/gameptagent-notification/src/bark.rs`，渠道结果汇总见 `client/src-tauri/crates/gameptagent-notification/src/submission.rs`。
+Bark 限流会把当前段记为 `rejected`。已有受理段时渠道状态为 `partial`，否则为 `failed`。错误提示区分 HTTP 状态码与业务码，并在 `Retry-After` 为正整数秒时提示等待时长。Bark 回执校验见 `client/src-tauri/crates/maapetit-notification/src/bark.rs`，渠道结果汇总见 `client/src-tauri/crates/maapetit-notification/src/submission.rs`。
 
 ### 截止时间
 
@@ -150,7 +150,7 @@ Bark 限流会把当前段记为 `rejected`。已有受理段时渠道状态为 
 | 当前客户端显示的信息少于预期 | `useNotificationHistory.ts` 在页面可见时每 15 秒刷新。主机缺少命令或返回 404 时才回退到 `LatestDelivery`，旧视图不含宿主自动报告。401 或 403 时检查授权 |
 | 提示已受理，设备未显示 | 核对渠道、分段计数和接收端。微信若返回候选成功，仍按待确认处理 |
 
-实现见 `gameptagent-notification/src/lib.rs`、`executor.rs`、`submission.rs`、`serverchan_max.rs`、`telegram.rs`、`bark.rs` 和 `gameptagent-app/src/delivery_history.rs`。前端类型见 `client/src/notifications/delivery.ts`。
+实现见 `maapetit-notification/src/lib.rs`、`executor.rs`、`submission.rs`、`serverchan_max.rs`、`telegram.rs`、`bark.rs` 和 `maapetit-app/src/delivery_history.rs`。前端类型见 `client/src/notifications/delivery.ts`。
 
 ## 投递证据和诊断
 

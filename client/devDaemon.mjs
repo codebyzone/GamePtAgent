@@ -8,7 +8,7 @@ try {
   await vite?.listen();
   const daemon = spawn('cargo', [
     'run', '--locked', '--manifest-path', 'src-tauri/Cargo.toml',
-    '-p', 'gameptagent-daemon', '--', ...args,
+    '-p', 'maapetit-daemon', '--', ...args,
   ], { stdio: 'inherit' });
   // A terminal interrupt reaches the entire foreground process group.
   process.once('SIGINT', () => {});

@@ -10,12 +10,12 @@ from unittest.mock import patch
 
 import numpy as np
 
-from gameptagent.agent.tree_chopping import side as sv
-from gameptagent.agent.action import tree_chopping_side as side
-from gameptagent.agent.action.tree_chopping import TreeChoppingAction, TreeChoppingResult, run_tree_chopping_loop
-from gameptagent.agent.daily.exploration import Exploration, PickupDetector, PickupHit
-from gameptagent.agent.game_keys import GameKeys
-from gameptagent.agent.tree_chopping.vision import TreeChoppingVision
+from maapetit.agent.action import tree_chopping_side as side
+from maapetit.agent.action.assist.pickup_prompt import HOLD_SECONDS, PickupDetector, PickupHit
+from maapetit.agent.action.tree_chopping import TreeChoppingAction, TreeChoppingResult, run_tree_chopping_loop
+from maapetit.agent.game_keys import GameKeys
+from maapetit.agent.tree_chopping import side as sv
+from maapetit.agent.tree_chopping.vision import TreeChoppingVision
 
 from .test_tree_chopping import _VirtualTileWorld, _install_swing_recorder
 from .test_tree_chopping_line import _line_world, _patched_camera
@@ -388,7 +388,7 @@ class SideRouteLoopTests(unittest.TestCase):
                 result = self._run(world, "left", pickup_on_move=enabled, pickup_detector=detector)
             self.assertEqual(result.stop_reason, "route_end", world.logs[-8:])
             _assert_each_spot_chopped_once_facing_up(self, records, spurs)
-            self.assertEqual(world.interact_holds, [Exploration.PICKUP_HOLD_SECONDS] * enabled + [1.0] * 3)
+            self.assertEqual(world.interact_holds, [HOLD_SECONDS] * enabled + [1.0] * 3)
             return [key for key in world.key_holds if key[0] != ord("F")], records, world._captures
 
         self.assertEqual(run(True), run(False))
@@ -705,7 +705,7 @@ class SunHoursWarningTests(unittest.TestCase):
             tasker=SimpleNamespace(controller=SimpleNamespace(info={"type": "linux"})),
             get_node_data=lambda name: {},
         )
-        argv = SimpleNamespace(node_name="GamePtAgent_TreeChopping", custom_action_param=json.dumps(
+        argv = SimpleNamespace(node_name="MaaPetit_TreeChopping", custom_action_param=json.dumps(
             {"route_style": "line", "line_walk": line_walk, "sunrise": "18:00", "sunset": "06:00"}))
         runtime = SimpleNamespace(
             log=lambda msg, *a, **k: logs.append(msg), context=ctx, controller=SimpleNamespace(info={"type": "linux"}),
@@ -717,8 +717,8 @@ class SunHoursWarningTests(unittest.TestCase):
             return SimpleNamespace(succeeded=True)
 
         with (
-            patch("gameptagent.agent.action.tree_chopping.Runtime", return_value=runtime),
-            patch("gameptagent.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=loop),
+            patch("maapetit.agent.action.tree_chopping.Runtime", return_value=runtime),
+            patch("maapetit.agent.action.tree_chopping.run_tree_chopping_loop", side_effect=loop),
         ):
             TreeChoppingAction.run.__wrapped__(TreeChoppingAction(), ctx, argv)
         return logs, captured
@@ -1050,7 +1050,7 @@ def _side_sim_with_ppd(world: _VirtualTileWorld, ppd: float):
         return float(seconds), False
 
     with (
-        patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+        patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
         patch.object(world, "capture", side_effect=_capture),
         patch.object(side, "_hold_watch", side_effect=_hold_watch),
         patch.object(side, "ensure_axe_equipped", return_value=True),

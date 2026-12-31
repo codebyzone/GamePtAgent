@@ -40,7 +40,7 @@ SOURCE_FILES = ("interface.json", ".gitignore", ".gitattributes", ".node-version
                 "README.md", "README.en.md", "CHANGELOG.md",
                 "THIRD_PARTY_NOTICES.md", "LICENSE", "LICENSE.md")
 RUNTIME_DIRS = ("ai", "resource", "tasks", "options")
-UPGRADE_STASH_PREFIX = ".gameptagent-upgrade-old"
+UPGRADE_STASH_PREFIX = ".maapetit-upgrade-old"
 FORBIDDEN_MANAGED_DIRS = USER_DATA_DIRS | {"dist"}
 GENERATED_DIRS = {"node_modules", "target", "dist", "__pycache__", ".git", "schemas", ".cloudflare", ".wrangler"}
 GENERATED_SUFFIXES = {".pyc", ".pyo", ".pdb"}
@@ -182,7 +182,7 @@ def download(artifact: dict[str, str]) -> Path:
     for attempt in range(3):
         try:
             print(f"Downloading {artifact['name']}", flush=True)
-            request = urllib.request.Request(artifact["url"], headers={"User-Agent": "GamePtAgent-build"})
+            request = urllib.request.Request(artifact["url"], headers={"User-Agent": "MaaPetit-build"})
             with urllib.request.urlopen(request, timeout=180) as response, temporary.open("wb") as out:
                 shutil.copyfileobj(response, out)
             if sha256(temporary) != artifact["sha256"]:
@@ -268,7 +268,7 @@ def install_locked_wheels(site_packages: Path, python_version: str, platform_tag
         raise FileNotFoundError("uv is required to install locked Python wheels; install uv from https://docs.astral.sh/uv/")
     site_packages.mkdir(parents=True, exist_ok=True)
     py_major_minor = ".".join(python_version.split(".")[:2])
-    with tempfile.TemporaryDirectory(prefix="gameptagent-uv-export-") as temp:
+    with tempfile.TemporaryDirectory(prefix="maapetit-uv-export-") as temp:
         exported = Path(temp) / "requirements.lock"
         subprocess.run(
             [
@@ -396,7 +396,7 @@ print('Runtime verified: native imports, OCR and pipeline resource loading.')
     env["MAAFW_BINARY_PATH"] = str(output / "maafw")
     env["PYTHONUTF8"] = "1"
     checks = [check,
-              "import gameptagent.agent.main, gameptagent.mcp; "
+              "import maapetit.agent.main, maapetit.mcp; "
               "print('Agent imports and action/recognition registrations verified.')"]
     # Resource/client and agent/server bindings require separate native library contexts.
     for code in checks:
@@ -518,11 +518,20 @@ def collect_dependency_licenses(output: Path):
     print(f"Preserved license files for {len(index)} installed JS/Rust dependencies.", flush=True)
 
 
-# Repo files outside client/ embedded into gameptagent.exe via Rust include_str!() at build time.
+# Repo files outside client/ embedded into mxu.exe at build time, by Rust's include_str!() or with its pages.
 CLIENT_EMBEDDED_INPUTS = (
+    "build/resource-packs/living-icons.json",
     "build/update-mirrors.json",
+    "resource/data/bag_items.json",
+    "resource/data/cuisine_proficiency.json",
+    "resource/data/cuisine_recipes.json",
+    "resource/data/cuisine_renamed.json",
     "resource/data/diagnostic_images.json",
-    "src/gameptagent/agent/no_catch_minutes.json",
+    "resource/data/ingredient_kinds.json",
+    "resource/data/item_places.json",
+    "resource/data/living_items.json",
+    "resource/data/material_prices.json",
+    "src/maapetit/agent/no_catch_minutes.json",
 )
 
 
@@ -570,10 +579,10 @@ def client_embedded_input_hashes() -> dict[str, str]:
 
 def validate_client_cache(cache_dir: Path) -> tuple[Path, Path]:
     cache_dir = cache_dir.resolve()
-    exe_path = cache_dir / "gameptagent.exe"
+    exe_path = cache_dir / "mxu.exe"
     licenses_dir = cache_dir / "licenses/dependencies"
     meta_path = cache_dir / "meta.json"
-    for required in (exe_path, cache_dir / "gameptagentd.exe", licenses_dir / "index.json", meta_path):
+    for required in (exe_path, cache_dir / "maapetitd.exe", licenses_dir / "index.json", meta_path):
         if not required.is_file():
             raise ValueError(f"Client cache missing {required.name}: {required}")
     meta = read_json(meta_path)
@@ -590,8 +599,8 @@ def save_client_cache(cache_dir: Path, executable: Path, licenses_dir: Path) -> 
     if cache_dir.exists():
         shutil.rmtree(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(executable, cache_dir / "gameptagent.exe")
-    shutil.copy2(executable.with_name("gameptagentd.exe"), cache_dir / "gameptagentd.exe")
+    shutil.copy2(executable, cache_dir / "mxu.exe")
+    shutil.copy2(executable.with_name("maapetitd.exe"), cache_dir / "maapetitd.exe")
     shutil.copytree(licenses_dir, cache_dir / "licenses/dependencies")
     meta = {
         "client_version": expected_client_version(),
@@ -601,7 +610,7 @@ def save_client_cache(cache_dir: Path, executable: Path, licenses_dir: Path) -> 
 
 
 def find_makensis() -> Path | None:
-    candidates = [os.environ.get("GAMEPTAGENT_MAKENSIS"), shutil.which("makensis.exe"), shutil.which("makensis")]
+    candidates = [os.environ.get("MAAPETIT_MAKENSIS"), shutil.which("makensis.exe"), shutil.which("makensis")]
     if nsisdir := os.environ.get("NSISDIR"):
         candidates.append(str(Path(nsisdir) / "makensis.exe"))
     candidates.extend([r"C:\Program Files (x86)\NSIS\makensis.exe", r"C:\Program Files\NSIS\makensis.exe"])
@@ -636,6 +645,27 @@ def nsis_string(value: str) -> str:
     return value.replace("$", "$$").replace('"', '$\\"')
 
 
+_FORBIDDEN_WIN_NAME_CHARS = {'"', "'", "`", "\\", "/", ":", "*", "?", "<", ">", "|"}
+_RESERVED_EXE_NAMES_LOWER = {"maapetitd.exe", "uninstall.exe"}
+
+
+def validate_exe_name(exe_name: str) -> str:
+    if (
+        not isinstance(exe_name, str)
+        or not exe_name
+        or exe_name != exe_name.strip()
+        or exe_name.endswith(".")
+        or ".." in exe_name
+        or any(ord(c) < 32 or ord(c) == 127 or c in _FORBIDDEN_WIN_NAME_CHARS for c in exe_name)
+        or not exe_name.lower().endswith(".exe")
+        or len(exe_name) <= 4
+        or exe_name[:-4].endswith((" ", "."))
+        or exe_name.lower() in _RESERVED_EXE_NAMES_LOWER
+    ):
+        raise ValueError(f"Invalid executable filename: {exe_name!r}")
+    return exe_name
+
+
 def resolve_installer_project(stage_dir: Path, project: str | None = None) -> str:
     candidate: str | None = project
     if candidate is None:
@@ -644,11 +674,17 @@ def resolve_installer_project(stage_dir: Path, project: str | None = None) -> st
             raw_name = read_json(interface_path).get("name")
             if isinstance(raw_name, str) and raw_name != "":
                 candidate = raw_name
-    if isinstance(candidate, str) and any(
-        ord(c) < 32 or ord(c) == 127 or c in {'"', "'", "`", "\\"} for c in candidate
-    ):
-        raise ValueError(f"Invalid installer project name: {candidate!r}")
-    return candidate.strip() if isinstance(candidate, str) and candidate.strip() else "GamePtAgent"
+    if isinstance(candidate, str):
+        if (
+            candidate != candidate.strip()
+            or not candidate
+            or candidate.endswith(".")
+            or ".." in candidate
+            or any(ord(c) < 32 or ord(c) == 127 or c in _FORBIDDEN_WIN_NAME_CHARS for c in candidate)
+        ):
+            raise ValueError(f"Invalid installer project name: {candidate!r}")
+        return candidate
+    return "MaaPetit"
 
 
 class InstallerIncludes(NamedTuple):
@@ -717,10 +753,11 @@ def write_installer_includes(stage_dir: Path, include_dir: Path) -> InstallerInc
 
 def build_installer(stage_dir: Path, version: str, output_exe: Path, *,
                     makensis_path: Path | None = None, project: str | None = None,
-                    exe_name: str = "GamePtAgent.exe") -> Path:
+                    exe_name: str = "MaaPetit.exe") -> Path:
+    exe_name = validate_exe_name(exe_name)
     compiler = makensis_path or find_makensis()
     if compiler is None:
-        raise FileNotFoundError("NSIS 3 makensis.exe not found; set GAMEPTAGENT_MAKENSIS or use --installer skip")
+        raise FileNotFoundError("NSIS 3 makensis.exe not found; set MAAPETIT_MAKENSIS or use --installer skip")
     if not re_version(version):
         raise ValueError("Invalid installer version")
     stage_dir = stage_dir.resolve()
@@ -729,7 +766,7 @@ def build_installer(stage_dir: Path, version: str, output_exe: Path, *,
     app_project = resolve_installer_project(stage_dir, project)
     output_exe = output_exe.resolve()
     output_exe.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="gameptagent-installer-") as temp:
+    with tempfile.TemporaryDirectory(prefix="maapetit-installer-") as temp:
         includes = write_installer_includes(stage_dir, Path(temp))
         command = [str(compiler), "/INPUTCHARSET", "UTF8", f"/DAPP_VERSION={version}",
                    f"/DAPP_PROJECT={nsis_string(app_project)}",
@@ -741,7 +778,7 @@ def build_installer(stage_dir: Path, version: str, output_exe: Path, *,
                    f"/DRESTORE_MANAGED_ENTRIES={includes.restore}",
                    f"/DAPP_ICON={ROOT / 'client/src-tauri/icons/icon.ico'}",
                    f"/DAPP_SIZE_KIB={includes.size_kib}",
-                   str(ROOT / "build/installer/gameptagent.nsi")]
+                   str(ROOT / "build/installer/maapetit.nsi")]
         subprocess.run(command, cwd=ROOT, check=True)
     if not output_exe.is_file() or not output_exe.stat().st_size:
         raise ValueError("NSIS did not produce an installer")
@@ -753,8 +790,8 @@ def re_version(version: str) -> bool:
     return re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?", version) is not None
 
 
-def installer_from_input(input_path: Path, output: Path | None = None) -> Path:
-    with tempfile.TemporaryDirectory(prefix="gameptagent-installer-input-") as temp:
+def installer_from_input(input_path: Path, output: Path | None = None, *, exe_name: str | None = None) -> Path:
+    with tempfile.TemporaryDirectory(prefix="maapetit-installer-input-") as temp:
         if input_path.is_dir():
             stage = input_path.resolve()
         elif zipfile.is_zipfile(input_path):
@@ -765,24 +802,39 @@ def installer_from_input(input_path: Path, output: Path | None = None) -> Path:
                     if relative.is_absolute() or ".." in relative.parts or any(":" in p for p in relative.parts):
                         raise ValueError("Unsafe installer ZIP path")
                     archive.extract(entry, stage)
-            if not (stage / "GamePtAgent.exe").is_file():
-                roots = [p.parent for p in stage.glob("*/GamePtAgent.exe")]
+            if not (stage / "interface.json").is_file():
+                roots = [p.parent for p in stage.glob("*/interface.json") if p.is_file()]
                 if len(roots) != 1:
-                    raise ValueError("ZIP must contain one GamePtAgent runtime")
+                    raise ValueError("ZIP must contain one MaaPetit runtime")
                 stage = roots[0]
         else:
             raise ValueError("Installer --input must be a portable ZIP or runtime directory")
-        version = read_json(stage / "interface.json")["version"]
-        exe_name = next(
-            (f.name for f in stage.glob("*.exe") if f.name.lower() != "gameptagentd.exe"),
-            "GamePtAgent.exe",
+        interface = read_json(stage / "interface.json")
+        version = interface["version"]
+        project_name = resolve_installer_project(stage)
+        if exe_name is not None:
+            resolved_exe = validate_exe_name(exe_name)
+        else:
+            candidates = sorted(
+                f.name for f in stage.glob("*.exe")
+                if f.is_file() and f.name.lower() not in _RESERVED_EXE_NAMES_LOWER
+            )
+            if len(candidates) != 1:
+                raise ValueError(f"Expected exactly one main executable in {stage}, found {candidates}")
+            resolved_exe = validate_exe_name(candidates[0])
+        return build_installer(
+            stage,
+            version,
+            output or ROOT / "artifacts" / f"{project_name}-v{version}-win-x86_64-setup.exe",
+            project=project_name,
+            exe_name=resolved_exe,
         )
-        return build_installer(stage, version, output or ROOT / "artifacts" / f"GamePtAgent-v{version}-win-x86_64-setup.exe", exe_name=exe_name)
 
 
 def package(executable: Path, *, client_cache: Path | None = None, save_cache: Path | None = None,
             installer_mode: Literal["auto", "required", "skip"] = "auto",
-            signing_key_pem: str | None = None, exe_name: str = "GamePtAgent.exe") -> None:
+            signing_key_pem: str | None = None, exe_name: str = "MaaPetit.exe") -> None:
+    exe_name = validate_exe_name(exe_name)
     signing_key = signing_key_pem if signing_key_pem is not None else os.environ.get("INTEGRITY_SIGNING_KEY", "")
     if installer_mode not in {"auto", "required", "skip"}:
         raise ValueError("Invalid installer mode")
@@ -795,13 +847,15 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
     elif not executable.is_file():
         raise FileNotFoundError(f"Build the desktop client first: {executable}")
     files = verify_source()
-    version = read_json(ROOT / "interface.json")["version"]
-    project_name = read_json(ROOT / "interface.json").get("name") or "GamePtAgent"
+    interface = read_json(ROOT / "interface.json")
+    version = interface["version"]
+    raw_project = interface.get("name")
+    project_name = resolve_installer_project(ROOT, raw_project if isinstance(raw_project, str) and raw_project != "" else None)
     stage = ROOT / ".build/staging" / uuid.uuid4().hex
     try:
         stage = prepare(stage, verify=False)
         shutil.copy2(executable, stage / exe_name)
-        shutil.copy2(executable.with_name("gameptagentd.exe"), stage / "gameptagentd.exe")
+        shutil.copy2(executable.with_name("maapetitd.exe"), stage / "maapetitd.exe")
         if cached_licenses is not None:
             shutil.copytree(cached_licenses, stage / "licenses/dependencies", dirs_exist_ok=True)
             print(f"Reused verified prebuilt desktop client cache: {client_cache}", flush=True)
@@ -816,6 +870,7 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
             version=version,
             client_version=expected_client_version(ROOT),
             signing_key_pem=signing_key,
+            exe_name=exe_name,
         )
         # Runtime checks produce logs; only selected release files enter the archive.
         release_files = staged_release_files(stage)
@@ -837,7 +892,7 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
             print("Installer skipped (--installer skip or NSIS unavailable); portable and source archives are unchanged.", flush=True)
             # Do not accidentally upload a stale installer from a prior package run.
             installer_exe.unlink(missing_ok=True)
-        checksum_path = out / f"GamePtAgent-v{version}-SHA256SUMS.txt"
+        checksum_path = out / f"{project_name}-v{version}-SHA256SUMS.txt"
         checksum_path.write_text("".join(f"{sha256(path)}  {path.name}\n" for path in packages), encoding="utf-8")
         print(f"Release package: {binary_zip}\nCorresponding source: {source_zip}\nChecksums: {checksum_path}", flush=True)
     finally:
@@ -855,15 +910,19 @@ def main():
     verify = sub.add_parser("verify-runtime", help="Verify an already prepared runtime")
     verify.add_argument("--output", type=Path, required=True)
     release = sub.add_parser("package", help="Package a newly built executable with a clean runtime")
-    release.add_argument("--executable", type=Path, default=ROOT / "client/src-tauri/target/release/gameptagent.exe")
+    release.add_argument("--executable", type=Path, default=ROOT / "client/src-tauri/target/release/mxu.exe")
     release.add_argument("--installer", choices=("auto", "required", "skip"), default="auto")
     installer = sub.add_parser("installer", help="Build an NSIS installer from a portable ZIP or clean staged runtime")
     installer.add_argument("--input", type=Path, required=True)
     installer.add_argument("--output", type=Path)
+    installer.add_argument("--exe-name", default=None,
+                           help="Main executable filename inside --input when auto-detection would be ambiguous")
     release.add_argument("--client-cache", type=Path, default=None,
-                         help="Reuse a verified prebuilt client cache directory (gameptagent.exe + dependency licenses)")
+                         help="Reuse a verified prebuilt client cache directory (mxu.exe + dependency licenses)")
     release.add_argument("--save-client-cache", type=Path, default=None,
-                         help="Save freshly built gameptagent.exe and dependency licenses to a cache directory")
+                         help="Save freshly built mxu.exe and dependency licenses to a cache directory")
+    release.add_argument("--exe-name", default="MaaPetit.exe",
+                         help="Filename for the staged main executable inside the package and installer")
     args = parser.parse_args()
     if args.command == "check":
         files = verify_source()
@@ -876,7 +935,7 @@ def main():
     elif args.command == "verify-runtime":
         verify_runtime(args.output)
     elif args.command == "installer":
-        print(f"Installer: {installer_from_input(args.input, args.output)}", flush=True)
+        print(f"Installer: {installer_from_input(args.input, args.output, exe_name=args.exe_name)}", flush=True)
     else:
         signing_key = os.environ.pop("INTEGRITY_SIGNING_KEY", "")
         package(

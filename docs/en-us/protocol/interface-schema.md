@@ -1,6 +1,6 @@
 # Interface & Task Schema
 
-GamePtAgent implements the MaaFramework ProjectInterface v2 contract split across a root `interface.json` manifest and ten modular fragments under `options/` and `tasks/` at the repository root.
+MaaPetit implements the MaaFramework ProjectInterface v2 contract split across a root `interface.json` manifest and ten modular fragments under `options/` and `tasks/` at the repository root.
 
 > [!IMPORTANT]
 > `tasks/*.json` and `options/*.json` sit at the repository root alongside `interface.json`, not inside `resource/`. Only `resource/i18n/*.json`, `resource/pipeline/*.json`, `resource/model/**`, and `resource/image/**` live under `resource/`.
@@ -12,12 +12,12 @@ GamePtAgent implements the MaaFramework ProjectInterface v2 contract split acros
 | Field | Type | Value in `interface.json` | Purpose |
 | --- | --- | --- | --- |
 | `interface_version` | `number` | `2` | ProjectInterface schema version |
-| `name` / `label` | `string` | `"GamePtAgent"` | Project identifier and display name |
+| `name` / `label` | `string` | `"MaaPetit"` | Project identifier and display name |
 | `version` | `string` | `"0.1.19-beta.1"` (or current release) | Project & resource version used for release packages and delta patches |
 | `welcome` / `description` / `contact` | `string` | `"$interface.welcome"`, etc. | Localized onboarding strings resolved from `languages` |
 | `license` | `string` | `"AGPL-3.0-only AND LGPL-3.0-only AND Apache-2.0 AND MIT"` | Combined SPDX expression for bundled components |
-| `github` | `string` | `"https://github.com/architect9331/GamePtAgent"` | Upstream repository URL |
-| `mirrorchyan_rid` | `string` | `"GamePtAgent"` | MirrorChyan project identifier (`mirrorchyan_multiplatform: true`) |
+| `github` | `string` | `"https://github.com/architect9331/MaaPetit"` | Upstream repository URL |
+| `mirrorchyan_rid` | `string` | `"MaaPetit"` | MirrorChyan project identifier (`mirrorchyan_multiplatform: true`) |
 | `auto_update_ui` / `auto_update_maafw` | `boolean` | `true` | Enables client UI and MaaFramework update checks |
 | `icon` | `string` | `"resource/icon.png"` | Application icon relative to repository root |
 | `agent_OS` | `string[]` | `["win", "linux"]` | Supported operating system targets |
@@ -84,7 +84,7 @@ GamePtAgent implements the MaaFramework ProjectInterface v2 contract split acros
 - `display_short_side: 720` instructs MaaFramework to scale captured frames so the shorter dimension equals `720` pixels (`1280x720` on `16:9` windows).
 - On Windows, `permission_required: true` prompts elevation checks when the game runs as Administrator. When HDR capture (`hdrCaptureMode = auto` on an active HDR display, or `force`) is enabled in the desktop client, Rust wraps the underlying `Win32` controller with a `MaaCustomControllerCreate` proxy that replaces 8-bit `FramePool` capture with WGC FP16 + GPU tone mapping while forwarding `Seize` mouse and keyboard calls unchanged.
 - On Linux, both controllers set `use_win32_vk_code: true` so MaaFramework translates Win32 virtual-key codes to Linux `evdev` keycodes; `petit_linux_gamescope` discovers Gamescope PipeWire + `libei` EIS sockets automatically, while `petit_linux_portal` opens an `xdg-desktop-portal` ScreenCast stream and sends input via `/dev/uinput`.
-- On non-Windows hosts, when `agent.child_exec` (`"./python/python.exe"`) does not exist on disk, `crates/gameptagent-maa/src/agent.rs` resolves the interpreter in order: `GAMEPTAGENT_PYTHON` -> `./python/bin/python3` -> `./python/bin/python` -> `./.venv/bin/python3` -> `./venv/bin/python3` -> `python3` on `PATH`, preserving the Windows portable layout and HTTP trusted-agent allowlist.
+- On non-Windows hosts, when `agent.child_exec` (`"./python/python.exe"`) does not exist on disk, `crates/maapetit-maa/src/agent.rs` resolves the interpreter in order: `MAAPETIT_PYTHON` -> `./python/bin/python3` -> `./python/bin/python` -> `./.venv/bin/python3` -> `./venv/bin/python3` -> `python3` on `PATH`, preserving the Windows portable layout and HTTP trusted-agent allowlist.
 
 ### Localization (`$i18n_key`) Resolution
 
@@ -109,7 +109,7 @@ Any UI text field (`label`, `description`, `welcome`, `contact`, or `pattern_msg
 | `daily` | Daily Placeholders | `Calendar` | Development placeholders (`tasks/Daily.json`) |
 | `developer` | Developer Diagnostics | `Wrench` | Hidden (`HIDDEN_GROUPS`) |
 
-Both the client task picker and `src/gameptagent/mcp/` exclude tasks marked `developer_only: true`, `entry == "GamePtAgent_RouteTest"`, or whose `group` intersects:
+Both the client task picker and `src/maapetit/mcp/` exclude tasks marked `developer_only: true`, `entry == "MaaPetit_RouteTest"`, or whose `group` intersects:
 
 ```python
 HIDDEN_GROUPS = {"developer", "developer_zhaoxi", "developer_xinghai"}
@@ -153,37 +153,37 @@ Hidden/developer tasks exist for developer testing and manual UI snapshot calibr
 ## Tasks Reference
 
 > [!NOTE]
-> `start_game` is declared under `task` in `tasks/StartGame.json` so it can be placed anywhere in the queue (including after `close_game` for mid-queue restarts). Legacy config entries named `__MXU_PRETASK__start_game` or `__MXU_PRETASK__start_game_macos` are automatically migrated to `start_game`. When a segment starts at `start_game`, the host runs `gameptagent.agent.start_game` and reconnects the controller before continuing subsequent tasks. Resident Assist (`GamePtAgent_Exploration`) runs from its dedicated sidebar toggle rather than a queue `task` entry, reading its 13 switches from `tasks/Exploration.json`.
+> `start_game` is declared under `task` in `tasks/StartGame.json` so it can be placed anywhere in the queue (including after `close_game` for mid-queue restarts). Legacy config entries named `__MXU_PRETASK__start_game` or `__MXU_PRETASK__start_game_macos` are automatically migrated to `start_game`. When a segment starts at `start_game`, the host runs `maapetit.agent.start_game` and reconnects the controller before continuing subsequent tasks. Resident Assist (`MaaPetit_Exploration`) runs from its dedicated sidebar toggle rather than a queue `task` entry, reading its 13 switches from `tasks/Exploration.json`.
 
 | Name | Source File | Pipeline `entry` | Group | Default Check | Options |
 | --- | --- | --- | --- | --- | --- |
-| `start_game` | `tasks/StartGame.json` | `GamePtAgent_StartGame` | `game_control` | `true` | `StartGameProgram`, `StartGameTimeout` |
-| `claim_mail` | `tasks/Routine.json` | `GamePtAgent_ClaimMail` | `routine` | `true` | `Mail_DeleteRead` |
-| `claim_events` | `tasks/Routine.json` | `GamePtAgent_ClaimEvents` | `routine` | `true` | None |
-| `claim_footprints` | `tasks/Routine.json` | `GamePtAgent_ClaimFootprints` | `routine` | `true` | None |
-| `claim_encyclopedia` | `tasks/Routine.json` | `GamePtAgent_ClaimEncyclopedia` | `routine` | `true` | None |
-| `claim_bazaar_daily` | `tasks/Routine.json` | `GamePtAgent_ClaimBazaarDaily` | `routine` | `false` | None |
-| `auto_navigate` | `tasks/Routine.json` | `GamePtAgent_AutoNavigate` | `routine` | `false` | `Nav_Mode`, `Nav_CustomNpc` |
-| `redeem_codes` | `tasks/Routine.json` | `GamePtAgent_RedeemCodes` | `routine` | `false` | `Redeem_UseBuiltin`, `Redeem_Codes` |
-| `fishing_coastal` | `tasks/Fishing.json` | `GamePtAgent_CoastalFishing` | `periodic` | `false` | `CoastalFishing_MaxCatches`, `CoastalFishing_CustomStop`, `CoastalFishing_AutoRecover`, `CoastalFishing_TargetQuality`, `CoastalFishing_AutoEat`, `CoastalFishing_RecordHarvest` |
-| `fishing_bazaar_bridge` | `tasks/Fishing.json` | `GamePtAgent_BazaarBridgeFishing` | `periodic` | `false` | `BazaarFishing_MaxCatches`, `BazaarFishing_AvoidCompetition`, `BazaarFishing_AutoEat`, `BazaarFishing_RecordHarvest` |
-| `auto_cook` | `tasks/Cooking.json` | `GamePtAgent_AutoCook` | `periodic` | `false` | `AutoCook_Scope` (case `selected` reveals `AutoCook_MaxRounds`, case `plan` reveals `AutoCook_Plan`, `AutoCook_MaxStars`, `AutoCook_Reserve`), `AutoCook_MaxQuality`, `AutoCook_MaxBatch`, `AutoCook_StopWhenFull`, `AutoCook_MiracleFeastScreenshot` |
-| `value_cook` | `tasks/Cooking.json` | `GamePtAgent_ValueCook` | `periodic` | `false` | `ValueCook_Least`, `ValueCook_Portions`, `ValueCook_Fruit`, `ValueCook_Vegetable`, `ValueCook_Fish`, `ValueCook_Flower`, `ValueCook_MaxQuality`, `ValueCook_MaxStars`, `ValueCook_Keep`, `ValueCook_Preview` |
-| `shop_bulk_buy` | `tasks/Cooking.json` | `GamePtAgent_ShopBulkBuy` | `periodic` | `false` | `ShopBuy_Items`, `ShopBuy_Loops`, `ShopBuy_CustomLoops` |
-| `close_game` | `tasks/CloseGame.json` | `GamePtAgent_CloseGame` | `game_control` | `false` | `CloseGame_Mode` |
-| `coastal_patrol_test` | `tasks/Fishing.json` | `GamePtAgent_CoastalPatrolTest` | `developer` (hidden) | `false` | None |
-| `inspect_daily_ui` | `tasks/Fishing.json` | `GamePtAgent_InspectUI` | `developer` (hidden) | `false` | `Inspect_Tag` |
-| `auto_recovery` | `tasks/AutoRecovery.json` | `GamePtAgent_AutoRecovery` | `experimental` | `false` | `AutoRecovery_UseStarCode` (off by default) enables `AutoRecovery_StarCode` on Windows; `AutoRecovery_CustomMovement` switch with an ordered list of steps in `AutoRecovery_Movements` |
-| `custom_movement` | `tasks/CustomMovement.json` | `GamePtAgent_CustomMovement` | `experimental` | `false` | `CustomMovement_Movements` with an ordered list of movement or wait steps |
-| `daily_routine` | `tasks/Daily.json` | `GamePtAgent_DailyRoutine` | `daily` (dev placeholder) | `false` | `Daily_Modules`, `Daily_T1_Modules`, `Daily_T2_Modules`, `Daily_BuyStarAnchors`, `Daily_CropMarketMinRatio`, `Daily_StarExpressMaxOrders`, `Daily_ReturnHome`, `Daily_SkipCompletedToday`, `Daily_LittleCornerBrowseCount`, `Daily_DeleteReadMail`, `GameKey_Phone`, `GameKey_Map`, `GameKey_Backpack`, `GameKey_Interact` |
-| `crop_market_check` | `tasks/Daily.json` | `GamePtAgent_CropMarket` | `daily` (dev placeholder) | `false` | `Daily_CropMarketMinRatio`, `GameKey_Map`, `GameKey_Interact` |
-| `galactic_bazaar_daily` | `tasks/Daily.json` | `GamePtAgent_GalacticBazaar` | `daily` (dev placeholder) | `false` | `GameKey_Map`, `GameKey_Phone` |
+| `start_game` | `tasks/StartGame.json` | `MaaPetit_StartGame` | `game_control` | `true` | `StartGameProgram`, `StartGameTimeout` |
+| `claim_mail` | `tasks/Routine.json` | `MaaPetit_ClaimMail` | `routine` | `true` | `Mail_DeleteRead` |
+| `claim_events` | `tasks/Routine.json` | `MaaPetit_ClaimEvents` | `routine` | `true` | None |
+| `claim_footprints` | `tasks/Routine.json` | `MaaPetit_ClaimFootprints` | `routine` | `true` | None |
+| `claim_encyclopedia` | `tasks/Routine.json` | `MaaPetit_ClaimEncyclopedia` | `routine` | `true` | None |
+| `claim_bazaar_daily` | `tasks/Routine.json` | `MaaPetit_ClaimBazaarDaily` | `routine` | `false` | None |
+| `auto_navigate` | `tasks/Routine.json` | `MaaPetit_AutoNavigate` | `routine` | `false` | `Nav_Mode`, `Nav_CustomNpc` |
+| `redeem_codes` | `tasks/Routine.json` | `MaaPetit_RedeemCodes` | `routine` | `false` | `Redeem_UseBuiltin`, `Redeem_Codes` |
+| `fishing_coastal` | `tasks/Fishing.json` | `MaaPetit_CoastalFishing` | `periodic` | `false` | `CoastalFishing_MaxCatches`, `CoastalFishing_CustomStop`, `CoastalFishing_AutoRecover`, `CoastalFishing_TargetQuality`, `CoastalFishing_AutoEat`, `CoastalFishing_RecordHarvest` |
+| `fishing_bazaar_bridge` | `tasks/Fishing.json` | `MaaPetit_BazaarBridgeFishing` | `periodic` | `false` | `BazaarFishing_MaxCatches`, `BazaarFishing_AvoidCompetition`, `BazaarFishing_AutoEat`, `BazaarFishing_RecordHarvest` |
+| `auto_cook` | `tasks/Cooking.json` | `MaaPetit_AutoCook` | `periodic` | `false` | `AutoCook_Scope` (case `selected` reveals `AutoCook_MaxRounds`, case `plan` reveals `AutoCook_Plan`, `AutoCook_MaxStars`, `AutoCook_Reserve`), `AutoCook_MaxQuality`, `AutoCook_MaxBatch`, `AutoCook_StopWhenFull`, `AutoCook_MiracleFeastScreenshot` |
+| `value_cook` | `tasks/Cooking.json` | `MaaPetit_ValueCook` | `periodic` | `false` | `ValueCook_Least`, `ValueCook_Portions`, `ValueCook_Fruit`, `ValueCook_Vegetable`, `ValueCook_Fish`, `ValueCook_Flower`, `ValueCook_MaxQuality`, `ValueCook_MaxStars`, `ValueCook_Keep`, `ValueCook_Preview` |
+| `shop_bulk_buy` | `tasks/Cooking.json` | `MaaPetit_ShopBulkBuy` | `periodic` | `false` | `ShopBuy_Items`, `ShopBuy_Loops`, `ShopBuy_CustomLoops` |
+| `close_game` | `tasks/CloseGame.json` | `MaaPetit_CloseGame` | `game_control` | `false` | `CloseGame_Mode` |
+| `coastal_patrol_test` | `tasks/Fishing.json` | `MaaPetit_CoastalPatrolTest` | `developer` (hidden) | `false` | None |
+| `inspect_daily_ui` | `tasks/Fishing.json` | `MaaPetit_InspectUI` | `developer` (hidden) | `false` | `Inspect_Tag` |
+| `auto_recovery` | `tasks/AutoRecovery.json` | `MaaPetit_AutoRecovery` | `experimental` | `false` | `AutoRecovery_UseStarCode` (off by default) enables `AutoRecovery_StarCode` on Windows; `AutoRecovery_CustomMovement` switch with an ordered list of steps in `AutoRecovery_Movements` |
+| `custom_movement` | `tasks/CustomMovement.json` | `MaaPetit_CustomMovement` | `experimental` | `false` | `CustomMovement_Movements` with an ordered list of movement or wait steps |
+| `daily_routine` | `tasks/Daily.json` | `MaaPetit_DailyRoutine` | `daily` (dev placeholder) | `false` | `Daily_Modules`, `Daily_T1_Modules`, `Daily_T2_Modules`, `Daily_BuyStarAnchors`, `Daily_CropMarketMinRatio`, `Daily_StarExpressMaxOrders`, `Daily_ReturnHome`, `Daily_SkipCompletedToday`, `Daily_LittleCornerBrowseCount`, `Daily_DeleteReadMail`, `GameKey_Phone`, `GameKey_Map`, `GameKey_Backpack`, `GameKey_Interact` |
+| `crop_market_check` | `tasks/Daily.json` | `MaaPetit_CropMarket` | `daily` (dev placeholder) | `false` | `Daily_CropMarketMinRatio`, `GameKey_Map`, `GameKey_Interact` |
+| `galactic_bazaar_daily` | `tasks/Daily.json` | `MaaPetit_GalacticBazaar` | `daily` (dev placeholder) | `false` | `GameKey_Map`, `GameKey_Phone` |
 
 ## Option Types & Stored Config Representation
 
-Each entry in an `option` map uses one of four schema types (`select` is assumed if `type` is omitted; the MCP server (`src/gameptagent/mcp/task_schema.py`) also accepts `hotkey` objects following the `input` field layout):
+Each entry in an `option` map uses one of four schema types (`select` is assumed if `type` is omitted; the MCP server (`src/maapetit/mcp/task_schema.py`) also accepts `hotkey` objects following the `input` field layout):
 
-| Schema `type` | Schema Fields | Stored Shape in `config/gameptagent-GamePtAgent.json` | `pipeline_override` Mechanism |
+| Schema `type` | Schema Fields | Stored Shape in `config/mxu-MaaPetit.json` | `pipeline_override` Mechanism |
 | --- | --- | --- | --- |
 | `select` | `default_case` (`string`), `cases[]` (`name`, `label`, optional `description` and `caution`, optional child `option[]`, `pipeline_override`) | `{"type": "select", "caseName": "<case>"}` | Applies the selected case's `pipeline_override`; the selected case's `description`, when it has one, shows below the select, in red as a caution when the case has `caution: true` |
 | `switch` | `default_case` (`"Yes"` or `"No"`), `cases[]` (`Yes` / `No` with `pipeline_override`) | `{"type": "switch", "value": true \| false}` | UI & MCP store boolean `value` and map `true -> "Yes"`, `false -> "No"` when applying case overrides |
@@ -196,50 +196,56 @@ Cases on `select` and `switch` options can declare nested `option: ["ChildOption
 
 ### Global Settings Panels (`global_option` & `setting`)
 
-Runtime & Hotkeys contains the `game_keys`, `pickup_assist` and `rhythm_assist` groups, including `AssistPickupMode` and `AssistRhythmAudio`. They remain in `globalOptionValues`. The `game_engine` group also includes `DirectMLAcceleration` and `PlayerPositionCalibration`. The `task_behavior` group includes `NetworkReconnect` with its nested limits. The `petit_macos` controller adds the collapsed `macos_host` group for `MacOSHost`.
+Runtime & Hotkeys contains the `game_keys`, `pickup_assist` and `rhythm_assist` groups, including `AssistPickupMode`, `AssistRhythmAudio` and `AssistRhythmFreePress`. They remain in `globalOptionValues`. The `game_engine` group also includes `DirectMLAcceleration` and `PlayerPositionCalibration`. The `task_behavior` group includes `NetworkReconnect` with its nested limits. The `petit_macos` controller adds the collapsed `macos_host` group for `MacOSHost`.
 
 | Option Key | File & Setting Panel | Type | Allowed Values / Fields | Default | Target Override Node |
 | --- | --- | --- | --- | --- | --- |
-| `GameKey_Skip` | `options/GameKeys.json` (`game_keys`) | `select` | `f`, `space`, `mouse_left` | `"f"` | `GamePtAgent_Key_Skip` |
-| `AssistDialogueChoice` | `options/GameKeys.json` (`game_keys`) | `select` | `first`, `single`, `pause` | `"first"` | `GamePtAgent_Assist_DialogueChoice` |
-| `AssistDialogueChoiceSkipNpc` | `options/GameKeys.json` (`game_keys`) | `switch` | `Yes`, `No` | `"Yes"` | `GamePtAgent_Assist_DialogueChoice` |
-| `AssistDialogueChoiceBlacklist` | `options/GameKeys.json` (`game_keys`) | `input` | `keywords` (string) | `""` | `GamePtAgent_Assist_DialogueChoice` |
-| `FocusLostBehavior` | `options/Runtime.json` (`task_behavior`) | `select` | `Pause`, `Return`, `Background` | `"Pause"` | `GamePtAgent_FocusLost` |
+| `GameKey_Skip` | `options/GameKeys.json` (`game_keys`) | `select` | `f`, `space`, `mouse_left` | `"f"` | `MaaPetit_Key_Skip` |
+| `AssistDialogueChoice` | `options/GameKeys.json` (`game_keys`) | `select` | `first`, `single`, `pause` | `"first"` | `MaaPetit_Assist_DialogueChoice` |
+| `AssistDialogueChoiceSkipNpc` | `options/GameKeys.json` (`game_keys`) | `switch` | `Yes`, `No` | `"Yes"` | `MaaPetit_Assist_DialogueChoice` |
+| `AssistDialogueChoiceBlacklist` | `options/GameKeys.json` (`game_keys`) | `input` | `keywords` (string) | `""` | `MaaPetit_Assist_DialogueChoice` |
+| `FocusLostBehavior` | `options/Runtime.json` (`task_behavior`) | `select` | `Pause`, `Return`, `Background` | `"Pause"` | `MaaPetit_FocusLost` |
 | `TaskKeepAwake` | `options/Runtime.json` (`task_behavior`, Windows only) | `select` | `Off`, `System`, `Display` | `"System"` | — |
 | `TaskUidMask` | `options/Runtime.json` (`uid_cover`, Windows only) | `switch` | `Yes` (sub-option `TaskUidMaskStyle`), `No` | `"Yes"` | — |
 | `TaskUidMaskStyle` | `options/Runtime.json` (sub-option of `TaskUidMask`, Windows only) | `select` | `black`, `white`, `custom` (sub-option `TaskUidMaskColor`), `mosaic` (its `description`, the risk of a mode other than a solid color, shows below the select in red while chosen, as `caution: true` asks) | `"black"` | — |
 | `TaskUidMaskColor` | `options/Runtime.json` (sub-option of `TaskUidMaskStyle`, Windows only) | `input` | `color` (`input_type: "color"`; `#RRGGBB` or `#RGB`, the `#` optional) | `"#808080"` | — |
-| `GameDisplayProfile` | `options/Runtime.json` (`game_engine`) | `select` | `Windowed16x9`, `Fullscreen16x10` | `"Windowed16x9"` | `GamePtAgent_DisplayProfile` |
-| `MouseMotionSpeed` | `options/Runtime.json` (`task_behavior`) | `select` | `Instant`, `Brisk`, `Natural`, `Relaxed` | `"Instant"` | `GamePtAgent_MouseMotion` |
-| `AssistPickupAllowPick` | `tasks/Exploration.json` (`pickup_assist`) | `switch` | `Yes`, `No` | `"Yes"` | `GamePtAgent_Assist_PickupFilter` |
-| `AssistPickupAllowHarvest` | `tasks/Exploration.json` (`pickup_assist`) | `switch` | `Yes`, `No` | `"No"` | `GamePtAgent_Assist_PickupFilter` |
-| `AssistPickupAllowSnowball` | `tasks/Exploration.json` (`pickup_assist`) | `switch` | `Yes`, `No` | `"No"` | `GamePtAgent_Assist_PickupFilter` |
-| `AssistPickupAllowOpen` | `tasks/Exploration.json` (`pickup_assist`) | `switch` | `Yes`, `No` | `"No"` | `GamePtAgent_Assist_PickupFilter` |
-| `AssistPickupWhitelist` | `tasks/Exploration.json` (`pickup_assist`) | `input` | `keywords` (string) | `""` | `GamePtAgent_Assist_PickupFilter` |
-| `AssistPickupBlacklist` | `tasks/Exploration.json` (`pickup_assist`) | `input` | `keywords` (string) | `""` | `GamePtAgent_Assist_PickupFilter` |
-| `AssistRhythmAudio` | `tasks/Exploration.json` (`rhythm_assist`) | `switch` | `Yes`, `No` | `"Yes"` | `GamePtAgent_Assist_Rhythm_Audio` |
+| `GameDisplayProfile` | `options/Runtime.json` (`game_engine`) | `select` | `Windowed16x9`, `Fullscreen16x10` | `"Windowed16x9"` | `MaaPetit_DisplayProfile` |
+| `MouseMotionSpeed` | `options/Runtime.json` (`task_behavior`) | `select` | `Instant`, `Brisk`, `Natural`, `Relaxed` | `"Instant"` | `MaaPetit_MouseMotion` |
+| `AssistPickupAllowPick` | `tasks/Exploration.json` (`pickup_assist`) | `switch` | `Yes`, `No` | `"Yes"` | `MaaPetit_Assist_PickupFilter` |
+| `AssistPickupAllowHarvest` | `tasks/Exploration.json` (`pickup_assist`) | `switch` | `Yes`, `No` | `"No"` | `MaaPetit_Assist_PickupFilter` |
+| `AssistPickupAllowSnowball` | `tasks/Exploration.json` (`pickup_assist`) | `switch` | `Yes`, `No` | `"No"` | `MaaPetit_Assist_PickupFilter` |
+| `AssistPickupAllowOpen` | `tasks/Exploration.json` (`pickup_assist`) | `switch` | `Yes`, `No` | `"No"` | `MaaPetit_Assist_PickupFilter` |
+| `AssistPickupWhitelist` | `tasks/Exploration.json` (`pickup_assist`) | `input` | `keywords` (string) | `""` | `MaaPetit_Assist_PickupFilter` |
+| `AssistPickupBlacklist` | `tasks/Exploration.json` (`pickup_assist`) | `input` | `keywords` (string) | `""` | `MaaPetit_Assist_PickupFilter` |
+| `AssistRhythmAudio` | `tasks/Exploration.json` (`rhythm_assist`) | `switch` | `Yes`, `No` | `"Yes"` | `MaaPetit_Assist_Rhythm_Audio` |
+| `AssistRhythmFreePress` | `tasks/Exploration.json` (`rhythm_assist`) | `switch` | `Yes`, `No` | `"No"` | `MaaPetit_Assist_Rhythm_FreePress` |
 
-`options/GameKeys.json` also defines four per-task keybind selectors (`GameKey_Phone` default `"esc"` with `esc|tab|p|f1`; `GameKey_Map` default `"m"` with `m|tab|g`; `GameKey_Backpack` default `"e"` with `e|b|i|tab`; `GameKey_Interact` default `"f"` with `f|e`). Note that `set_game_keys` in `src/gameptagent/mcp/mutations.py` only modifies keys present in `global_option` that start with `GameKey` (currently `GameKey_Skip`, `GameKey_Phone`, `GameKey_Map`, `GameKey_Backpack`, and `GameKey_Interact`).
+`options/GameKeys.json` also defines four per-task keybind selectors (`GameKey_Phone` default `"esc"` with `esc|tab|p|f1`; `GameKey_Map` default `"m"` with `m|tab|g`; `GameKey_Backpack` default `"e"` with `e|b|i|tab`; `GameKey_Interact` default `"f"` with `f|e`). Note that `set_game_keys` in `src/maapetit/mcp/mutations.py` only modifies keys present in `global_option` that start with `GameKey` (currently `GameKey_Skip`, `GameKey_Phone`, `GameKey_Map`, `GameKey_Backpack`, and `GameKey_Interact`).
 
 ### Resident Assist Switches (`tasks/Exploration.json`)
 
-All 13 Resident Assist items are `switch` options (`Yes` / `No`) overriding their corresponding `GamePtAgent_Assist_*` settings carrier node in `resource/pipeline/exploration.json`:
+Resident Assist items are `switch` options (`Yes` / `No`), each overriding its `MaaPetit_Assist_*` settings carrier node in `resource/pipeline/exploration.json`:
 
 | Option Key | English Label | Default | Target Override Node |
 | --- | --- | --- | --- |
-| `AssistDialogue` | Auto-Dialogue | `"Yes"` | `GamePtAgent_Assist_Dialogue` |
-| `AssistPickup` | Auto-Pickup | `"No"` | `GamePtAgent_Assist_Pickup` |
-| `AssistFishing` | Auto-Reel Fishing | `"No"` | `GamePtAgent_Assist_Fishing` |
-| `AssistAutoEat` | Auto-Eat Food | `"No"` | `GamePtAgent_Assist_AutoEat` |
-| `AssistAutoJump` | Auto-Jump | `"No"` | `GamePtAgent_Assist_AutoJump` |
-| `AssistAutoCatch` | Auto-Clamming | `"No"` | `GamePtAgent_Assist_AutoCatch` |
-| `AssistAutoBug` | Auto-Bug Catching | `"No"` | `GamePtAgent_Assist_AutoBug` |
-| `AssistHarvestStats` | Resident Harvest Stats | `"Yes"` | `GamePtAgent_Assist_HarvestStats` |
-| `AssistRhythm` | Auto-Rhythm Challenge | `"No"` | `GamePtAgent_Assist_Rhythm` |
-| `AssistCooking` | Cooking Assist | `"No"` | `GamePtAgent_Assist_Cooking` |
-| `AssistCrafting` | Crafting Assist | `"No"` | `GamePtAgent_Assist_Crafting` |
-| `AssistFootprints` | Footprints Auto-Claim | `"No"` | `GamePtAgent_Assist_Footprints` |
-| `AssistEncyclopedia` | Auto-Claim Omnidex Rewards | `"No"` | `GamePtAgent_Assist_Encyclopedia` |
+| `AssistDialogue` | Auto-Dialogue | `"Yes"` | `MaaPetit_Assist_Dialogue` |
+| `AssistPlanetGift` | Auto gift | `"No"` | `MaaPetit_Assist_PlanetGift` |
+| `AssistPickup` | Auto-Pickup | `"No"` | `MaaPetit_Assist_Pickup` |
+| `AssistFishing` | Auto-Reel Fishing | `"No"` | `MaaPetit_Assist_Fishing` |
+| `AssistAutoEat` | Auto-Eat Food | `"No"` | `MaaPetit_Assist_AutoEat` |
+| `AssistAutoJump` | Auto-Jump | `"No"` | `MaaPetit_Assist_AutoJump` |
+| `AssistItemLabels` | Item labels | `"No"` | `MaaPetit_Assist_ItemLabels` |
+| `AssistFlowerPairs` | Flower pairs | `"No"` | `MaaPetit_Assist_FlowerPairs` |
+| `AssistAutoSprint` | Auto-Sprint | `"No"` | `MaaPetit_Assist_AutoSprint` |
+| `AssistAutoCatch` | Auto-Clamming | `"No"` | `MaaPetit_Assist_AutoCatch` |
+| `AssistAutoBug` | Auto-Bug Catching | `"No"` | `MaaPetit_Assist_AutoBug` |
+| `AssistHarvestStats` | Resident Harvest Stats | `"Yes"` | `MaaPetit_Assist_HarvestStats` |
+| `AssistRhythm` | Auto-Rhythm Challenge | `"No"` | `MaaPetit_Assist_Rhythm` |
+| `AssistCooking` | Cooking Assist | `"No"` | `MaaPetit_Assist_Cooking` |
+| `AssistCrafting` | Crafting Assist | `"No"` | `MaaPetit_Assist_Crafting` |
+| `AssistFertilizerReminder` | Fertilizer Reminder | `"No"` | `MaaPetit_Assist_FertilizerReminder` |
+| `AssistFootprints` | Footprints Auto-Claim | `"No"` | `MaaPetit_Assist_Footprints` |
+| `AssistEncyclopedia` | Auto-Claim Omnidex Rewards | `"No"` | `MaaPetit_Assist_Encyclopedia` |
 
 ## Task-Specific Options Reference
 
@@ -272,7 +278,7 @@ All 13 Resident Assist items are `switch` options (`Yes` / `No`) overriding thei
 | `AutoCook_SelectedPortions` | `auto_cook` | `input` | `portions` (`pipeline_type: "int"`, `^[1-9][0-9]{0,2}$`), sent as `max_portions`: how many portions of the selected dish to cook; shown only with `AutoCook_MaxRounds` set to `portions` | `"5"` |
 | `AutoCook_Plan` | `auto_cook` | `input` | `plan` (`input_type: "cooking_plan"`) stores a JSON array as text. Each entry has a recipe ID (`recipe`) and a portion count (`portions`), with optional `materials` and `followPrevious`. See the rules below the table. | `"[]"` |
 | `AutoCook_MaxStars` | `auto_cook` | `select` | `1` (1★ only), `2` (2★ and below), `3` (any stars), sent as `max_stars`; limits only the ingredients chosen in the plan, and an ingredient with a star range of its own in `AutoCook_Reserve` follows its own | `"3"` |
-| `AutoCook_Reserve` | `auto_cook` | `input` | `reserve` (`input_type: "cooking_reserve"`) stores a JSON object as text, keyed by material ID or `all_fish`. Each entry sets `keep` by star level. An individual ingredient can also set `stars`. | `"{}"` |
+| `AutoCook_Reserve` | `auto_cook` | `input` | `reserve` (`input_type: "cooking_reserve"`) stores a JSON object as text, keyed by material ID or by a whole kind of ingredients (such as `all_fish`, see `resource/data/ingredient_kinds.json`). Each entry sets `keep` by star level. An individual ingredient can also set `stars`. | `"{}"` |
 | `AutoCook_StopWhenFull` | `auto_cook` | `switch` | `Yes`, `No` | `"No"` |
 | `ValueCook_Least` | `value_cook` | `select` | `best` (+0.4 only), `good` (+0.2 and up), `even` (0 and up), sent as `least` | `"best"` |
 | `ValueCook_Portions` | `value_cook` | `input` | `portions` (`pipeline_type: "int"`, 0–999), sent as `max_portions`; 0 means no limit | `"0"` |
@@ -293,7 +299,7 @@ All 13 Resident Assist items are `switch` options (`Yes` / `No`) overriding thei
 
 - New dishes default to 5 portions. Set `portions` to 1–999 for a fixed target. Entering 0 in the editor skips the dish and saves the string `"skip"`. Entering `-1` or `inf`, or pressing Down at 0, displays ∞ and saves the number `-1`. Cooking continues until the usable ingredients run out. Legacy numeric `0` still means ∞.
 - Each slot in `materials` accepts a material ID, an array of alternatives, or `null` for the game's choice. A group reference `"group:<group>"` can replace any ID. `followPrevious` lists the zero-based indices of slots that follow earlier choices. In `{"recipe":"时鱼汤","portions":5,"materials":["41002","41002"],"followPrevious":[1]}` the second slot follows the nearest earlier slot with the same set of candidates. The editor updates `materials` so the agent can use the resolved choices directly.
-- For example, `reserve` can be `{"all_fish":{"keep":{"1":10,"2":-1}},"41002":{"stars":[1,2],"keep":{"1":15}}}`. Each `keep` value for levels `"1"`–`"3"` is 0–999 (default 0) or `-1` for ∞ (keep all). `all_fish` takes only `keep`. At each level, the agent keeps the larger of the two amounts for each species, with ∞ taking precedence. An ingredient's `stars` overrides `max_stars`. Ingredients without star levels use only `"0"` and omit `stars`. Legacy `{"material ID":4}` still reserves a total across all levels.
+- For example, `reserve` can be `{"all_fish":{"keep":{"1":10,"2":-1}},"41002":{"stars":[1,2],"keep":{"1":15}}}`. Each `keep` value for levels `"1"`–`"3"` is 0–999 (default 0) or `-1` for ∞ (keep all). A whole kind takes only `keep`. At each level, the agent keeps the larger of the two amounts for each ingredient, with ∞ taking precedence. An ingredient's `stars` overrides `max_stars`. Ingredients without star levels use only `"0"` and omit `stars`. Legacy `{"material ID":4}` still reserves a total across all levels.
 - A target may exceed available stock. For multiple choices with complete inventory records, quality, allowed star levels and reserves determine the maximum portions. Slots count shared stock once. This limit applies to the run and leaves the saved target intact. Incomplete records defer the check to ingredient selection.
 - The Auto-Explore tab sends `target: "unlock"` with `portions: 0` and the task parameter `explore: true` to explore only. Auto-Cooking cooks learned dishes only. It skips and logs legacy `unlock` entries with zero portions and cooks those with positive counts as usual.
 
@@ -320,21 +326,21 @@ These 10 options belong to the `[daily]` placeholder tasks (`daily_routine`, `cr
 
 | Name | Label | Fragment | Type | Entry | Options |
 | --- | --- | --- | --- | --- | --- |
-| `start_game_macos` | Launch Game | `tasks/StartGame.json` | pretask | `GamePtAgent_StartGame` | `StartGameProgram`, `StartGameTimeout` |
-| `npc_chat` | Auto-Chat with Neighbor | `tasks/Routine.json` | task | `GamePtAgent_NpcChat` | `NpcChat_Target`, `NpcChat_CustomName`, `NpcChat_Rounds`, `NpcChat_CustomRounds`, `NpcChat_NavMode` |
-| `star_visit` | Visit by Star Code | `tasks/Routine.json` | task | `GamePtAgent_StarVisit` | `StarVisit_Code` |
-| `fishing_inland_lake` | Pond Auto-Fishing | `tasks/Fishing.json` | task | `GamePtAgent_InlandLakeFishing` | `InlandLakeFishing_MaxCatches`, `InlandLakeFishing_CustomStop`, `InlandLakeFishing_IntervalNotify`, `SharedFishing_NoCatchNotify`, `InlandLakeFishing_NoCatchStop`, `InlandLakeFishing_TargetQuality`, `InlandLakeFishing_PatrolStrategy`, `InlandLakeFishing_CastStrategy`, `InlandLakeFishing_LineModel`, `InlandLakeFishing_RouteEndMode`, `InlandLakeFishing_EnableSprint`, `InlandLakeFishing_SunHours`, `InlandLakeFishing_AutoEat`, `InlandLakeFishing_RecordHarvest`, `InlandLakeFishing_AutoRadiantScreenshot`, `InlandLakeFishing_AutoClaimFootprints`, `InlandLakeFishing_KnockSound`, `InlandLakeFishing_AutoAcceptVisit` |
-| `pier_bypass_test` | Wooden Pier Round-Trip Test (No Fishing) | `tasks/Fishing.json` | task | `GamePtAgent_PierBypassTest` | `PierBypassTest_Mode`, `PierBypassTest_PostPassDistance` |
-| `glen_auto_select_daily_fish` | Select Today's Catch at Glenn's Goods | `tasks/GlenSell.json` | task | `GamePtAgent_GlenAutoSelectDailyFish` | `GlenSell_QuotaMode`, `GlenSell_ExcludeUndonated`, `GlenSell_ExcludeRadiant`, `GlenSell_ReserveCount` |
-| `shop_item_scan` | Scan Items at Glenn's Goods | `tasks/ShopItemScan.json` | task | `GamePtAgent_ShopItemScan` | `ShopItemScan_PublishIdentity` |
-| `recipe_explore` | Recipe discovery and hints | `tasks/Cooking.json` | task | `GamePtAgent_RecipeExplore` | `RecipeExplore_Mode`, `RecipeExplore_MaxQuality`, `RecipeExplore_Reserve`, `RecipeExplore_MaxRuns`, `RecipeExplore_ConfirmRare`, `RecipeExplore_Rescan` |
-| `tree_chopping` | Auto Tree Chopping | `tasks/TreeChopping.json` | task | `GamePtAgent_TreeChopping` | `TreeChopping_Route`, `TreeChopping_IntervalNotify` |
-| `tree_chopping_pickup` | Pick Up Tree Drops | `tasks/TreeChopping.json` | task | `GamePtAgent_TreeChoppingPickup` | — |
-| `island_map_init` | Island Map Init / Rebuild (Automated Scan) | `tasks/Gathering.json` | task | `GamePtAgent_IslandMapInit` | `MapSource`, `FlatMapDir`, `GameCacheRoot`, `IslandMap_PreserveOverrides`, `IslandMap_ExportDiagnostic` |
-| `island_map_update` | Island Map Update (Automated Incremental Scan) | `tasks/Gathering.json` | task | `GamePtAgent_IslandMapUpdate` | `IslandMap_ExportDiagnostic` |
-| `map_player_locate` | Map Player Locator Test | `tasks/Navigation.json` | task | `GamePtAgent_MapPlayerLocate` | `MapLocate_TargetName`, `MapLocate_CloseOnFinish` |
-| `minimap_goto` | Minimap Point-to-Point Navigation Test | `tasks/Navigation.json` | task | `GamePtAgent_MinimapGoto` | — |
-| `coastal_route_test` | Auto Coastal Patrol Route & Sea-Facing Walk Test | `tasks/Navigation.json` | task | `GamePtAgent_CoastalRouteTest` | — |
+| `start_game_macos` | Launch Game | `tasks/StartGame.json` | pretask | `MaaPetit_StartGame` | `StartGameProgram`, `StartGameTimeout` |
+| `npc_chat` | Auto-Chat with Neighbor | `tasks/Routine.json` | task | `MaaPetit_NpcChat` | `NpcChat_Target`, `NpcChat_CustomName`, `NpcChat_Rounds`, `NpcChat_CustomRounds`, `NpcChat_NavMode` |
+| `star_visit` | Visit by Star Code | `tasks/Routine.json` | task | `MaaPetit_StarVisit` | `StarVisit_Code` |
+| `fishing_inland_lake` | Pond Auto-Fishing | `tasks/Fishing.json` | task | `MaaPetit_InlandLakeFishing` | `InlandLakeFishing_MaxCatches`, `InlandLakeFishing_CustomStop`, `InlandLakeFishing_IntervalNotify`, `SharedFishing_NoCatchNotify`, `InlandLakeFishing_NoCatchStop`, `InlandLakeFishing_TargetQuality`, `InlandLakeFishing_PatrolStrategy`, `InlandLakeFishing_CastStrategy`, `InlandLakeFishing_LineModel`, `InlandLakeFishing_RouteEndMode`, `InlandLakeFishing_EnableSprint`, `InlandLakeFishing_SunHours`, `InlandLakeFishing_AutoEat`, `InlandLakeFishing_RecordHarvest`, `InlandLakeFishing_AutoRadiantScreenshot`, `InlandLakeFishing_AutoClaimFootprints`, `InlandLakeFishing_KnockSound`, `InlandLakeFishing_AutoAcceptVisit` |
+| `pier_bypass_test` | Wooden Pier Round-Trip Test (No Fishing) | `tasks/Fishing.json` | task | `MaaPetit_PierBypassTest` | `PierBypassTest_Mode`, `PierBypassTest_PostPassDistance` |
+| `glen_auto_select_daily_fish` | Select Today's Catch at Glenn's Goods | `tasks/GlenSell.json` | task | `MaaPetit_GlenAutoSelectDailyFish` | `GlenSell_QuotaMode`, `GlenSell_ExcludeUndonated`, `GlenSell_ExcludeRadiant`, `GlenSell_ReserveCount` |
+| `shop_item_scan` | Scan Items at Glenn's Goods | `tasks/ShopItemScan.json` | task | `MaaPetit_ShopItemScan` | `ShopItemScan_PublishIdentity` |
+| `recipe_explore` | Recipe discovery and hints | `tasks/Cooking.json` | task | `MaaPetit_RecipeExplore` | `RecipeExplore_Mode`, `RecipeExplore_MaxQuality`, `RecipeExplore_Reserve`, `RecipeExplore_MaxRuns`, `RecipeExplore_ConfirmRare`, `RecipeExplore_Rescan` |
+| `tree_chopping` | Auto Tree Chopping | `tasks/TreeChopping.json` | task | `MaaPetit_TreeChopping` | `TreeChopping_Route`, `TreeChopping_IntervalNotify` |
+| `tree_chopping_pickup` | Pick Up Tree Drops | `tasks/TreeChopping.json` | task | `MaaPetit_TreeChoppingPickup` | — |
+| `island_map_init` | Island Map Init / Rebuild (Automated Scan) | `tasks/Gathering.json` | task | `MaaPetit_IslandMapInit` | `MapSource`, `FlatMapDir`, `GameCacheRoot`, `IslandMap_PreserveOverrides`, `IslandMap_ExportDiagnostic` |
+| `island_map_update` | Island Map Update (Automated Incremental Scan) | `tasks/Gathering.json` | task | `MaaPetit_IslandMapUpdate` | `IslandMap_ExportDiagnostic` |
+| `map_player_locate` | Map Player Locator Test | `tasks/Navigation.json` | task | `MaaPetit_MapPlayerLocate` | `MapLocate_TargetName`, `MapLocate_CloseOnFinish` |
+| `minimap_goto` | Minimap Point-to-Point Navigation Test | `tasks/Navigation.json` | task | `MaaPetit_MinimapGoto` | — |
+| `coastal_route_test` | Auto Coastal Patrol Route & Sea-Facing Walk Test | `tasks/Navigation.json` | task | `MaaPetit_CoastalRouteTest` | — |
 
 | Section | Label | Options |
 | --- | --- | --- |

@@ -2,8 +2,8 @@
 //! can only refresh that scene within the selected run and instance.
 use super::super::fishing::FishingOverlayOptions;
 use chrono::{DateTime, Utc};
-use gameptagent_game_time::game_day;
-use gameptagent_maa::{HarvestSessionEvent, EXPLORATION_INSTANCE_ID};
+use maapetit_game_time::game_day;
+use maapetit_maa::{HarvestSessionEvent, EXPLORATION_INSTANCE_ID};
 use serde_json::{json, Value};
 use std::{
     collections::VecDeque,
@@ -97,7 +97,7 @@ impl Resident {
         let Some(at) = v["at"].as_i64() else { return };
         if at <= self.at
             || at > now + 5_000_000
-            || now - at >= 30_000_000
+            || at <= now - 30_000_000
             || v.get("runId").is_some_and(|id| *id != self.run)
             || v.get("dayKey").is_some_and(|d| *d != self.day)
         {
@@ -163,7 +163,10 @@ impl Resident {
             let (Some(rev), Some(id)) = (rev.as_u64(), v["sessionId"].as_str()) else {
                 return;
             };
-            if rev == 0 || id.is_empty() || id.len() > 160 || rev < self.previous(id) {
+            let previous = self.previous(id);
+            let current = self.target.as_ref().is_some_and(|t| t.id == id && t.scene == scene);
+            if rev == 0 || id.is_empty() || id.len() > 160 || rev < previous
+                || (rev == previous && !current) {
                 return;
             }
             self.remember(id, rev);
@@ -246,6 +249,7 @@ impl Resident {
             return;
         }
         if row.is_null() {
+            self.remember(&t.id, t.revision);
             self.reset();
             return;
         }
@@ -312,7 +316,7 @@ impl Resident {
                 self.next = now + 2_000_000;
                 let preferred = self.account.clone();
                 tauri::async_runtime::spawn_blocking(move || {
-                    let result = gameptagent_account::island_harvest_session(
+                    let result = maapetit_account::island_harvest_session(
                         preferred.as_deref(),
                         &t.scene,
                         &t.day,
@@ -483,7 +487,7 @@ fn summary(v: &Value, c: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gameptagent_maa::HarvestSessionData;
+    use maapetit_maa::HarvestSessionData;
     // Each listening update drains the process-wide event queue.
     static QUEUE_TEST: Mutex<()> = Mutex::new(());
     const NOW: i64 = 1_800_000_000_000_000;
@@ -735,6 +739,19 @@ mod tests {
         assert!(r.current.is_null());
     }
     #[test]
+    fn cleared_revision_cannot_be_replayed_but_a_new_catch_is_accepted() {
+        let mut r = fixture();
+        r.packet(packet(NOW, 3), NOW);
+        r.accept(r.target.clone().unwrap(), Value::Null);
+        r.packet(packet(NOW + 1, 3), NOW + 1);
+        assert!(r.current.is_null());
+        r.packet(packet(NOW + 2, 4), NOW + 2);
+        assert_eq!(r.current["catches"], 4);
+        r.packet(packet(NOW + 3, 4), NOW + 3);
+        assert_eq!(r.at, NOW + 3);
+    }
+
+    #[test]
     fn recovery_cannot_steal_new_scene_or_revive_idle() {
         let mut r = fixture();
         r.committed(&commit(NOW, 2), NOW);
@@ -805,7 +822,7 @@ fn attempt_is_a_complete_capsule() {
     let config = json!({"attempt":"attempt","harvestBase":{"width":484,"height":115,"theme":"dark","opacity":0.9,"today":false,"locked":false,"show_dot":false,"danger":false,"version":"","delta":"","labels":["","","",""],"values":["","","",""],"detail":"","progress":0,"accent":0}});
     for scene in ["shore", "insect"] {
         let v = summary(&json!({"scene":scene,"caught":false}), &config);
-        let frame: gameptagent_island::Capsule = serde_json::from_value(v).unwrap();
+        let frame: maapetit_island::Capsule = serde_json::from_value(v).unwrap();
         assert_eq!(frame.status, "");
         assert!(frame.session.contains("attempt"));
     }

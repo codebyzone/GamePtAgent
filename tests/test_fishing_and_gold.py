@@ -9,8 +9,8 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from gameptagent.agent.action import coastal_fishing as cf_mod
-from gameptagent.agent.action.coastal_patrol import (
+from maapetit.agent.action import coastal_fishing as cf_mod
+from maapetit.agent.action.coastal_patrol import (
     casting as casting_mod,
     movement as movement_mod,
     recovery as recovery_mod,
@@ -18,8 +18,8 @@ from gameptagent.agent.action.coastal_patrol import (
     steering as steering_mod,
     turn as turn_mod,
 )
-from gameptagent.agent import coastal_vision as cv_mod
-from gameptagent.agent.coastal_vision import (
+from maapetit.agent import coastal_vision as cv_mod
+from maapetit.agent.coastal_vision import (
     COASTAL_CAST_STRATEGY_SPECS,
     DEFAULT_COASTAL_CAST_STRATEGY,
     CastReticle,
@@ -29,9 +29,9 @@ from gameptagent.agent.coastal_vision import (
     resolve_coastal_cast_strategy,
     select_fish_shadows,
 )
-from gameptagent.agent import fishing_vision as fv_mod
-from gameptagent.agent.game_keys import Binding, GameKeys
-from gameptagent.agent.navigation import controller as nav_ctrl
+from maapetit.agent import fishing_vision as fv_mod
+from maapetit.agent.game_keys import Binding, GameKeys
+from maapetit.agent.navigation import controller as nav_ctrl
 
 
 def _fish(
@@ -171,7 +171,7 @@ class TestFishingHarvestAndRodEquip(unittest.TestCase):
             is_wheel_slot_highlighted=lambda _frame, _xy: True,
         )
 
-        with patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True):
+        with patch("maapetit.agent.navigation.controller.relative_camera", return_value=True):
             ok = fv_mod.ensure_fishing_rod_equipped(_FakeRuntime(), adapter, vision)
         self.assertTrue(ok)
         self.assertEqual(ctrl.downs, [custom_vk])
@@ -395,7 +395,7 @@ class TestFishingHarvestAndRodEquip(unittest.TestCase):
             is_wheel_slot_highlighted=lambda _f, _xy: True,
         )
 
-        with patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True):
+        with patch("maapetit.agent.navigation.controller.relative_camera", return_value=True):
             ok = fv_mod.ensure_fishing_rod_equipped(_ToggleRuntime(), adapter, vision)
         self.assertTrue(ok)
         self.assertEqual(clicks, [(579, 528)])
@@ -448,7 +448,7 @@ class TestFishingHarvestAndRodEquip(unittest.TestCase):
         from pathlib import Path
         import re
 
-        root = Path(__file__).resolve().parents[1] / "src" / "gameptagent" / "agent" / "action"
+        root = Path(__file__).resolve().parents[1] / "src" / "maapetit" / "agent" / "action"
         for rel in ("inland_lake_fishing.py", "coastal_fishing.py", "bazaar_bridge_fishing.py"):
             src = (root / rel).read_text(encoding="utf-8")
             if rel == "inland_lake_fishing.py":
@@ -520,7 +520,7 @@ class TestCoastalCastStrategyOption(unittest.TestCase):
             name = case["name"]
             case_names.append(name)
             self.assertIn(name, COASTAL_CAST_STRATEGY_SPECS)
-            override = case["pipeline_override"]["GamePtAgent_CoastalFishing"]["custom_action_param"]
+            override = case["pipeline_override"]["MaaPetit_CoastalFishing"]["custom_action_param"]
             self.assertEqual(override["cast_strategy"], name)
             i18n_refs.append(case["label"])
         self.assertEqual(case_names, list(COASTAL_CAST_STRATEGY_SPECS))
@@ -531,7 +531,7 @@ class TestCoastalCastStrategyOption(unittest.TestCase):
             self.assertTrue(zh_i18n.get(key), f"Missing zh_cn i18n key: {key}")
             self.assertTrue(en_i18n.get(key), f"Missing en_us i18n key: {key}")
 
-        default_param = pipeline_cfg["GamePtAgent_CoastalFishing"]["custom_action_param"]
+        default_param = pipeline_cfg["MaaPetit_CoastalFishing"]["custom_action_param"]
         self.assertEqual(default_param["cast_strategy"], DEFAULT_COASTAL_CAST_STRATEGY)
 
     def test_fishing_select_cases_override_only_their_own_parameter(self) -> None:
@@ -675,7 +675,7 @@ class TestGoldFishTargetFiltering(unittest.TestCase):
         moves: list[tuple[int, int]] = []
 
         with (
-            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
+            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "segment_open_ocean", return_value=np.ones((720, 1280), dtype=np.uint8) * 255),
             patch.object(cv_mod, "detect_fish_shadows", side_effect=lambda _f, **kw: next(fish_seq, [gold_target])),
@@ -721,7 +721,7 @@ class TestGoldFishTargetFiltering(unittest.TestCase):
         moves: list[tuple[int, int]] = []
 
         with (
-            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
+            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "segment_open_ocean", return_value=np.ones((720, 1280), dtype=np.uint8) * 255),
             patch.object(cv_mod, "detect_fish_shadows", return_value=[shifted_center]),
@@ -772,7 +772,7 @@ class TestGoldFishTargetFiltering(unittest.TestCase):
         moves: list[tuple[int, int]] = []
 
         with (
-            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
+            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "segment_open_ocean", return_value=np.ones((720, 1280), dtype=np.uint8) * 255),
             patch.object(cv_mod, "detect_fish_shadows", return_value=[shifted_ordinary]),
@@ -1009,11 +1009,11 @@ class TestCoastalOnlineAdaptation(unittest.TestCase):
         ])
         coastal_miss = SimpleNamespace(detect_cast_reticle=lambda _f, **_kw: next(ret_miss, None))
         with (
-            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True),
+            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "segment_open_ocean", return_value=np.ones((720, 1280), dtype=np.uint8) * 255),
             patch.object(cv_mod, "detect_fish_shadows", return_value=[fake_fish]),
-            patch("gameptagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
         ):
             res_miss = cv_mod.aim_and_cast_reticle(
                 rt,
@@ -1039,11 +1039,11 @@ class TestCoastalOnlineAdaptation(unittest.TestCase):
         ])
         coastal_clamp = SimpleNamespace(detect_cast_reticle=lambda _f, **_kw: next(ret_clamp, None))
         with (
-            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True),
+            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "segment_open_ocean", return_value=np.ones((720, 1280), dtype=np.uint8) * 255),
             patch.object(cv_mod, "detect_fish_shadows", return_value=[far_fish]),
-            patch("gameptagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
         ):
             res_clamp = cv_mod.aim_and_cast_reticle(
                 rt,
@@ -1218,7 +1218,7 @@ class TestFishingPerformanceAndReliability(unittest.TestCase):
         self.assertEqual(clicks, [0])
 
     def test_unfocused_release_mouse_posts_background_left_up(self) -> None:
-        from gameptagent.agent.navigation.controller import Win32ForegroundInput, _WM_LBUTTONUP
+        from maapetit.agent.navigation.controller import Win32ForegroundInput, _WM_LBUTTONUP
 
         posted: list[tuple[int, int, int, int]] = []
         forced: list[int] = []
@@ -1356,8 +1356,8 @@ class TestFishingPerformanceAndReliability(unittest.TestCase):
             return True
 
         with (
-            patch("gameptagent.agent.navigation.controller.relative_camera", return_value=True),
-            patch("gameptagent.agent.task_control.task_time.monotonic", side_effect=lambda: fake_clock[0]),
+            patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
+            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: fake_clock[0]),
             patch.object(fv_mod, "set_left_hold", side_effect=_set_hold),
             patch.object(cv_mod, "segment_open_ocean", return_value=np.ones((720, 1280), dtype=np.uint8) * 255),
             patch.object(cv_mod, "detect_fish_shadows", return_value=[far_fish]),
@@ -1531,8 +1531,8 @@ class TestFishingPerformanceAndReliability(unittest.TestCase):
             return [_fish(480, 340, dist=180)]
 
         with (
-            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
-            patch("gameptagent.agent.task_control.task_time.monotonic", side_effect=lambda: fake_clock[0]),
+            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
+            patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: fake_clock[0]),
             patch.object(fv_mod, "set_left_hold", return_value=True),
             patch.object(cv_mod, "segment_open_ocean", return_value=oc),
             patch.object(cv_mod, "detect_fish_shadows", side_effect=_count_fish),
@@ -1557,7 +1557,7 @@ class TestFishingPerformanceAndReliability(unittest.TestCase):
     def test_coastal_sample_jpeg_metadata_roundtrip_and_ground_truth_events(self) -> None:
         if not hasattr(cv_mod.cv2, "imencode"):
             self.skipTest("requires real OpenCV runtime")
-        from gameptagent.agent import coastal_samples as cs_mod
+        from maapetit.agent import coastal_samples as cs_mod
 
         img = np.full((120, 160, 3), (90, 60, 20), dtype=np.uint8)
         ok, buf = cv_mod.cv2.imencode(".jpg", img, [int(cv_mod.cv2.IMWRITE_JPEG_QUALITY), 85])
@@ -1679,7 +1679,7 @@ class TestBazaarCompetitionAvoidance(unittest.TestCase):
     def test_detect_bazaar_other_player_cast_vision_invariants(self) -> None:
         if not hasattr(cv_mod.cv2, "cvtColor"):
             self.skipTest("requires real OpenCV runtime")
-        from gameptagent.agent import bazaar_fishing_vision as bv_mod
+        from maapetit.agent import bazaar_fishing_vision as bv_mod
 
         base = self._make_bazaar_scene()
         # 1. Clean canal with floating white nickname glyphs + dark UI toast must NOT trigger.
@@ -1790,7 +1790,7 @@ class TestBazaarCompetitionAvoidance(unittest.TestCase):
         holds: list[bool] = []
 
         with (
-            patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
+            patch("maapetit.agent.navigation.controller.relative_camera", side_effect=lambda _c, dx, dy, **_kw: (moves.append((dx, dy)), True)[1]),
             patch.object(fv_mod, "set_left_hold", side_effect=lambda _a, h, **_kw: (holds.append(h), True)[1]),
         ):
             res = cv_mod.aim_and_cast_reticle(
@@ -1811,8 +1811,8 @@ class TestBazaarCompetitionAvoidance(unittest.TestCase):
         self.assertEqual(holds, [True, False])
 
     def test_bazaar_spot_abandons_before_and_during_aim_on_other_player_cast(self) -> None:
-        from gameptagent.agent.action import bazaar_bridge_fishing as bf_mod
-        from gameptagent.agent.bazaar_fishing_vision import BazaarOtherCastHit
+        from maapetit.agent.action import bazaar_bridge_fishing as bf_mod
+        from maapetit.agent.bazaar_fishing_vision import BazaarOtherCastHit
 
         action = bf_mod.BazaarBridgeFishingAction()
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -2268,8 +2268,8 @@ class TestCoastalEndRecoveryAndNavigation(unittest.TestCase):
         self.assertEqual(int(np.count_nonzero(ext[:, 300:700])), 0)
 
     def test_strict_solid_releases_without_lead_nudge_and_graded_cancel_cooldown(self) -> None:
-        from gameptagent.agent.navigation import controller as nav_ctrl
-        from gameptagent.agent import task_control as tc_mod
+        from maapetit.agent.navigation import controller as nav_ctrl
+        from maapetit.agent import task_control as tc_mod
 
         self.assertEqual(cf_mod._cancel_fish_cooldown_s("no_reticle"), 0.35)
         self.assertEqual(cf_mod._cancel_fish_cooldown_s("on_target_miss"), 1.5)
@@ -2495,6 +2495,57 @@ class TestReelLoopOptimalStrategy(unittest.TestCase):
         self.assertEqual(res.outcome, "caught")
         self.assertTrue(res.toast_detected)
         self.assertNotIn(0, adapter.buttons)
+
+    def test_reel_popup_cue_rechecks_state_before_pressing_again(self) -> None:
+        # #1756: the first idle frame may coincide with the cue, or arrive
+        # while the popup handler is checking text with the mouse released.
+        for scenario in ("idle_at_cue", "idle_during_ocr", "stopped_during_ocr", "still_reeling"):
+            with self.subTest(scenario=scenario):
+                adapter = self._FakeClockAdapter()
+                checks = []
+                frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+
+                def sleep(_seconds):
+                    # Align the 1 s visual probe with the first idle frame.
+                    adapter.now += 0.5
+                    return True
+
+                def dismiss(_frame):
+                    self.assertNotIn(0, adapter.buttons)
+                    checks.append(adapter.now)
+                    adapter.now += 0.25
+                    return False
+
+                def idle(_frame):
+                    if scenario == "idle_at_cue":
+                        return adapter.now >= 3.0
+                    if scenario == "idle_during_ocr":
+                        return bool(checks)
+                    return adapter.now >= 4.0
+
+                vision = SimpleNamespace(
+                    tool_tab_ready=True,
+                    rod_action_ready=False,
+                    is_tool_visible=idle,
+                    detect_red_line=lambda *_a, **_kw: None,
+                )
+                with (
+                    patch.object(fv_mod, "has_fishing_blocking_popup_cue", side_effect=lambda _f: adapter.now >= 3.0),
+                    patch.object(
+                        fv_mod, "score_catch_toast_frame",
+                        side_effect=lambda *_a, **_kw: 100.0 if adapter.now >= 1.5 else 0.0,
+                    ),
+                ):
+                    res = fv_mod.run_reel_loop(
+                        adapter, vision, capture_frame=lambda: frame, sleep_fn=sleep,
+                        is_stopped=lambda: scenario == "stopped_during_ocr" and bool(checks),
+                        now_fn=lambda: adapter.now, reel_timeout=10,
+                        hdr_guard=False, dismiss_blocking_popup=dismiss, require_catch_evidence=True,
+                    )
+                self.assertEqual(res.outcome, "stopped" if scenario == "stopped_during_ocr" else "caught")
+                expected = ["down", "up"] * (2 if scenario == "still_reeling" else 1)
+                self.assertEqual([event for _, event in adapter.events], expected)
+                self.assertEqual(len(checks), 0 if scenario == "idle_at_cue" else 1)
 
     def test_pond_reel_accepts_a_delayed_catch_toast_during_idle_grace(self) -> None:
         adapter = self._FakeClockAdapter()
@@ -3564,7 +3615,7 @@ class TestCoastalInlandEdgeNudge(unittest.TestCase):
             )
 
         argv = SimpleNamespace(
-            node_name="GamePtAgent_CoastalPatrolTest",
+            node_name="MaaPetit_CoastalPatrolTest",
             custom_action_param='{"patrol_only": true, "coast_offset_px": 140}',
         )
         with (
@@ -3909,9 +3960,9 @@ class TestCoastalInlandEdgeNudge(unittest.TestCase):
                 )
 
             # Simulate MaaFramework pipeline_override replacing custom_action_param with only patrol_profile:
-            # GamePtAgent_CoastalPatrolTest must STILL stay patrol_only=True (no rod/fish) and use 45px offset.
+            # MaaPetit_CoastalPatrolTest must STILL stay patrol_only=True (no rod/fish) and use 45px offset.
             argv = SimpleNamespace(
-                node_name="GamePtAgent_CoastalPatrolTest",
+                node_name="MaaPetit_CoastalPatrolTest",
                 custom_action_param=f'{{"patrol_profile": "{profile}"}}',
             )
             with (

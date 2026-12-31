@@ -13,7 +13,7 @@ import uuid
 
 import numpy as np
 
-from gameptagent.agent import game_audio as ga
+from maapetit.agent import game_audio as ga
 
 SR = ga.SAMPLE_RATE
 HOP = ga.BLOCK_SAMPLES

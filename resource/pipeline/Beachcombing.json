@@ -1,8 +1,8 @@
 {
-  "GamePtAgent_Beachcombing": {
+  "MaaPetit_Beachcombing": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gameptagent.beachcombing",
+    "custom_action": "maapetit.beachcombing",
     "custom_action_param": {
       "max_catches": 20,
       "patrol_direction": "auto",

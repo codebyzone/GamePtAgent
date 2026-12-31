@@ -5,7 +5,7 @@ import unittest
 import cv2
 import numpy as np
 
-from gameptagent.agent.navigation.pitch_control import (
+from maapetit.agent.navigation.pitch_control import (
     PitchCalibration,
     PitchControlConfig,
     PitchController,

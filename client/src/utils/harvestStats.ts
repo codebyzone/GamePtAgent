@@ -13,7 +13,7 @@ import {
   calcWeightedUnitPrice,
   type FishingProfitSettings,
 } from './fishingProfit';
-import { MATERIAL_PRICES, type MaterialPriceEntry } from './materialPrices';
+import { MATERIAL_PRICES, type MaterialPriceEntry } from '@/catalog/materialPrices';
 
 export type HarvestKind = 'shore' | 'insect';
 export type StatsReportKind = 'fish' | 'shore' | 'insect';
@@ -344,9 +344,9 @@ export function buildHarvestStatsExportFilename(
   const key = accountKey?.trim();
   if (key && key !== 'default') {
     const safe = key.replace(/[^A-Za-z0-9_-]/g, '-');
-    return `gameptagent-${kind}-stats-${safe}-${todayKey}.json`;
+    return `maapetit-${kind}-stats-${safe}-${todayKey}.json`;
   }
-  return `gameptagent-${kind}-stats-${todayKey}.json`;
+  return `maapetit-${kind}-stats-${todayKey}.json`;
 }
 
 /** 合并钓鱼账本与赶海/捕虫账本发现的账号列表（按 key 去重并取最大更新时间与天数）。 */

@@ -44,6 +44,8 @@ CI 的 Python 作业用 `uv run --frozen pytest -n auto --dist worksteal --durat
 
 `tests/` 按业务领域归并用例，主要包括视觉与钓鱼寻路、节奏挑战音频、前后台与画面兼容、游戏音频采集，以及多语言、文档导航与发布链路。新增用例优先补到已有领域文件。
 
+常驻辅助的 `test_assist_stories.py` 写的是玩家看得到的：画面上有什么，什么时候按了什么。它给整个常驻辅助放一个编出来的游戏（`tests/assist_stories/`），所以只跟着它做的事变，不跟着代码的写法变。改了代码又不想改它做的事，就跑 `uv run --frozen python -m tests.assist_stories --against upstream/main`：给改前和改后各放 3000 段画面，哪里先不一样就列出来。`test_assist_kinds.py` 看着各样帮忙互不牵连，新添一样漏了什么它会说。
+
 ### 3. 前端类型检查与生产构建
 
 ```powershell
@@ -52,7 +54,7 @@ pnpm --dir client run build
 pnpm --dir client test
 ```
 
-`pnpm run build` 先运行 `tsc` 做 TypeScript 类型检查，再运行 `vite build`。`pnpm test` 按 `client/vitest.config.ts` 运行匹配 `tests/**/*.test.ts` 的测试。
+`pnpm run build` 先运行 `tsc` 检查 `client/src` 的类型，再运行 `vite build`。`pnpm test` 先检查图鉴和料理的测试的类型（`client/tests/tsconfig.json` 里列出的，别的测试还没有查），再按 `client/vitest.config.ts` 运行匹配 `tests/**/*.test.ts` 的测试；只跑一个文件时用 `pnpm vitest run tests/<文件>`。
 
 ### 4. Rust 宿主编译检查与单测
 
@@ -68,11 +70,11 @@ cargo build --workspace --all-targets --locked
 cargo test --workspace --locked
 ```
 
-`client/src-tauri/crates/system/hdr/src/` 中的色调映射参数计算、客户区裁剪和四级错误退避状态机均提供脱离窗口环境的纯 Rust 单元测试。CI 的 `client-checks` 运行前端测试与构建，`python-checks` 运行 `ty check`、条件警告报告和 pytest。文档改动还会在 `preflight` 运行 `tests/test_docs_and_mcp.py`，核对双语文档的导航、链接与锚点。
+`client/src-tauri/crates/system/hdr/src/` 中的色调映射参数计算、客户区裁剪和四级错误退避状态机均提供脱离窗口环境的纯 Rust 单元测试。CI 的 `client-checks` 运行前端测试与构建，`python-checks` 运行 `ty check`、条件警告报告和 pytest。`preflight` 每次都运行 `test_ci_filters.py` 和 `test_framework_docs.py`：一种语言的代码或测试读到的文件改了，它的检查也要跑；框架文档里写的名字，代码里要找得到。文档改动还会在 `preflight` 运行 `tests/test_docs_and_mcp.py`，核对双语文档的导航、链接与锚点。
 
 ### 灵动岛时间线与 Windows 基线
 
-诊断默认关闭。在启动桌面宿主前设置 `$env:GAMEPTAGENT_ISLAND_DIAGNOSTICS = '1'`，退出后用 `Remove-Item Env:GAMEPTAGENT_ISLAND_DIAGNOSTICS` 清除再重启即可关闭。诊断开启时，在数据目录的 `debug/island-timeline.jsonl` 写入时间线，启动时覆盖，单文件 4 MiB，保留一份轮转文件。队列上限 1024 条，满时丢弃，不等待写盘。仅在本机分析，分享前复核脱敏。按实际位置执行 `uv run --no-project python scripts/island_baseline.py --timeline debug/island-timeline.jsonl --source island`；统计页使用 `--source stats`。
+诊断默认关闭。在启动桌面宿主前设置 `$env:MAAPETIT_ISLAND_DIAGNOSTICS = '1'`，退出后用 `Remove-Item Env:MAAPETIT_ISLAND_DIAGNOSTICS` 清除再重启即可关闭。诊断开启时，在数据目录的 `debug/island-timeline.jsonl` 写入时间线，启动时覆盖，单文件 4 MiB，保留一份轮转文件。队列上限 1024 条，满时丢弃，不等待写盘。仅在本机分析，分享前复核脱敏。按实际位置执行 `uv run --no-project python scripts/island_baseline.py --timeline debug/island-timeline.jsonl --source island`；统计页使用 `--source stats`。
 
 使用同机 UTC 微秒时间戳，按进程内匿名场次和版本关联。`recognition` 为收获识别阶段入口（可能含对话等待），`confirmed` 为确认点，`written` 为成功提交后返回，`sent` 为准备序列化发送，`receive` 为 Rust 取到消息，`commit` 为 React 布局提交，`frame` 为下一次动画回调，不能证明 GPU 已呈现。只统计能配对的阶段；缺失阶段显示 `null`。负时差计为无效，校时跳变、丢弃、截断均应单独核查。重复与乱序合计在 `host.duplicate`；`host.gap` 包括首包版本大于 1。`recovery` 包括兜底轮询，`read` 是逻辑刷新而非文件打开次数。未匹配到界面提交可能由隐藏、切换或合并造成，不能直接当作丢包。
 
@@ -89,7 +91,7 @@ uv run --frozen --with psutil==7.2.2 --with pywin32==312 python scripts/island_b
 
 ## GitHub Actions 工作流一览
 
-工作流定义见 [`.github/workflows/`](https://github.com/architect9331/GamePtAgent/tree/main/.github/workflows)。下表列出哪些结果会让检查失败，GitHub 是否阻止合并取决于目标分支的保护规则。
+工作流定义见 [`.github/workflows/`](https://github.com/architect9331/MaaPetit/tree/main/.github/workflows)。下表列出哪些结果会让检查失败，GitHub 是否阻止合并取决于目标分支的保护规则。
 
 | 工作流文件 | 触发条件 | 用途与对 PR 的影响 |
 | --- | --- | --- |
@@ -137,12 +139,13 @@ gh workflow run build-windows.yml --ref release/0.2.5 -f version=0.2.5
 4. **未公开版本续接**：若上一次运行已完成版本定稿提交，但后续 Windows 编译或上传失败导致该版本尚未公开，下次触发工作流时会把新补充的 `changelog.d/` 碎片或 `## [待发布]` 条目按分类并入该未公开版本，不会在 `CHANGELOG.md` 中产生重复的版本标题。
 5. **哈希核验与草稿保护**：`publish` 阶段将更新说明里的 `docs/...` 相对路径重写为 GitHub blob 绝对链接，创建指向本次构建提交的 `v<版本号>` 标签，上传所有产物到草稿 Release，逐个比对 GitHub 远端附件哈希无误后才将 Release 公开（默认标为预发布）。
 6. **失败重跑边界**：若上传中途网络中断，附件不完整的 Release 会保留为草稿（Draft），维护者可直接在原工作流运行页重跑失败的 `publish` 任务以同一提交恢复上传。若同名标签或草稿已归属其他提交，发布脚本会立即拒绝覆盖，防止移动已存在的标签或混拼不同提交的二进制附件；此时应重跑原构建或递增版本号发布新提交。同一版本已公开时保留原有标签与附件。
+7. **留下这一版存的文件**：`prepare` 用 `scripts/saved_files.py` 把存档里这一版才有的写法，从用例抄进 `tests/fixtures/saved/v<版本号>/`。玩家手里从此有这样的存档，以后每一版的测试都要把它们读出来，一样不少。这个目录只增不改，改了已有版本的文件 CI 会报。不经工作流发版时，手动运行 `python scripts/saved_files.py v<版本号>`，和版本号一起提交。
 
 ## 增量补丁机制（`scripts/incremental.py`）
 
 为减少用户在线更新的下载体积，发布任务调用 `scripts/incremental.py` 基于完整运行包生成文件级差分补丁：
 
-- **生成产物**：随 Release 额外发布逐文件快照清单 `GamePtAgent-v<版本>-update.json` 与直达增量包 `GamePtAgent-v<目标>-from-v<起始>.patch.zip`。`SHA256SUMS.txt` 同时覆盖完整包、源码包、版本清单和全部增量包。
+- **生成产物**：随 Release 额外发布逐文件快照清单 `MaaPetit-v<版本>-update.json` 与直达增量包 `MaaPetit-v<目标>-from-v<起始>.patch.zip`。`SHA256SUMS.txt` 同时覆盖完整包、源码包、版本清单和全部增量包。
 - **最近 10 版单跳直达**：版本清单保留最近 `HISTORY_LIMIT = 10` 个历史版本的文件 SHA-256 快照，分别为每个起始版本打包一步直达当前版的 `.patch.zip`（内含变更/新增文件以及 `changes.json` 删除清单）。首次接入时从上一版完整运行包建立基准，后续直接复用上一版的 `-update.json`。若某个起始版本算出的增量包体积不小于完整运行包，则自动舍弃该增量包，仅保留完整包。
 - **用户目录保护与事务回滚**：`PROTECTED` 集合（`config`、`cache`、`logs`、`debug`、`.git`、`.build`、`artifacts`）被严格禁止出现在运行包和补丁路径中，确保更新绝不触碰用户的配置文件与钓获统计。客户端应用增量包前先校验本地全部基准文件哈希；替换过程中按原路径备份旧文件，一旦任意文件写入或校验失败即完整回滚，`interface.json` 中的新项目版本号固定在最后一步落盘；若本地文件曾被改动导致增量包不适用，客户端会自动切换下载完整运行包。旧版客户端继续识别原有的完整运行包，升级到支持增量更新的客户端后自动优先匹配增量包。
 

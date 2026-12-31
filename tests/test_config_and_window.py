@@ -6,10 +6,10 @@ from pathlib import Path
 import re
 import unittest
 
-from gameptagent.agent import game_keys
+from maapetit.agent import game_keys
 import incremental
 import publish_release
-from gameptagent.agent import start_game
+from maapetit.agent import start_game
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -45,7 +45,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
                 self.assertIn(option, all_options, f"{context} references unknown option {option!r}")
 
         self.assertNotIn("fishing_spot", all_tasks)
-        self.assertNotIn("GamePtAgent_Fishing", pipeline_entries)
+        self.assertNotIn("MaaPetit_Fishing", pipeline_entries)
         self.assertNotIn("Fishing", {p["name"] for p in presets})
         pond, = (p for p in presets if p["name"] == "InlandLakeFishing")
         self.assertEqual(pond["task"], [
@@ -93,7 +93,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         class _FakeContext:
             def get_node_data(self, name: str):
                 called.append(name)
-                if name == "GamePtAgent_Key_Skip":
+                if name == "MaaPetit_Key_Skip":
                     return {"action": {"param": {"custom_action_param": {"key": "space"}}}}
                 return None
 
@@ -103,7 +103,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         self.assertEqual(called, [])
 
         self.assertEqual(keys.get("skip"), game_keys.Binding("key", 32))
-        self.assertEqual(called, ["GamePtAgent_Key_Skip"])
+        self.assertEqual(called, ["MaaPetit_Key_Skip"])
 
         pipeline_nodes = game_keys._pipeline_key_nodes()
         self.assertIsNotNone(pipeline_nodes)
@@ -115,16 +115,25 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
                 for node_name in case.get("pipeline_override", {}):
                     self.assertIn(node_name, pipeline_nodes)
 
+    def test_a_cutscene_is_skipped_with_esc_whatever_goes_on_in_a_dialogue(self) -> None:
+        class _FakeContext:
+            def get_node_data(self, name: str):
+                return {"action": {"param": {"custom_action_param": {"key": "space"}}}}
+
+        keys = game_keys.GameKeys(context=_FakeContext())
+        self.assertEqual(keys.get("skip"), game_keys.Binding("key", 32))
+        self.assertEqual(keys.get("skip_cutscene"), game_keys.Binding("key", 27))
+
     def test_window_title_regex_consistent_across_repo(self) -> None:
         interface = json.loads((ROOT / "interface.json").read_text(encoding="utf-8"))
         iface_re = re.compile(interface["controller"][0]["win32"]["window_regex"])
 
-        close_src = (ROOT / "src" / "gameptagent" / "agent" / "action" / "close_game.py").read_text(encoding="utf-8")
+        close_src = (ROOT / "src" / "maapetit" / "agent" / "action" / "close_game.py").read_text(encoding="utf-8")
         close_match = re.search(r'TITLE_PATTERN\s*=\s*re\.compile\(r"([^"]+)"\)', close_src)
         self.assertIsNotNone(close_match)
         close_re = re.compile(close_match.group(1))
 
-        ctrl_src = (ROOT / "src" / "gameptagent" / "agent" / "navigation" / "controller.py").read_text(encoding="utf-8")
+        ctrl_src = (ROOT / "src" / "maapetit" / "agent" / "navigation" / "controller.py").read_text(encoding="utf-8")
         ctrl_match = re.search(r're\.fullmatch\(r"([^"]+)",\s*title\.value\)', ctrl_src)
         self.assertIsNotNone(ctrl_match)
         ctrl_re = re.compile(ctrl_match.group(1))
@@ -139,7 +148,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         ]
         bad_titles = [
             "",
-            "GamePtAgent",
+            "MaaPetit",
             "PetitPlanet Launcher",
             "Petit Planet - Wiki",
             "星布谷地助手",
@@ -177,7 +186,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         import os
 
         prev_repo = os.environ.get("GITHUB_REPOSITORY")
-        os.environ["GITHUB_REPOSITORY"] = "architect9331/GamePtAgent"
+        os.environ["GITHUB_REPOSITORY"] = "architect9331/MaaPetit"
         try:
             notes = publish_release.release_notes("0.1.11", "v0.1.11", "deadbeef")
         finally:
@@ -185,9 +194,9 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
                 os.environ.pop("GITHUB_REPOSITORY", None)
             else:
                 os.environ["GITHUB_REPOSITORY"] = prev_repo
-        self.assertIn("GamePtAgent-v0.1.11-win-x86_64.zip", notes)
+        self.assertIn("MaaPetit-v0.1.11-win-x86_64.zip", notes)
         self.assertIn("| Windows |", notes)
-        self.assertIn("releases/download/v0.1.11/GamePtAgent-v0.1.11-win-x86_64.zip", notes)
+        self.assertIn("releases/download/v0.1.11/MaaPetit-v0.1.11-win-x86_64.zip", notes)
         self.assertIn(".patch.zip", notes)
 
     def test_tauri_startup_avoids_local_appdata_dependencies(self) -> None:
@@ -222,7 +231,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         h_a = "a" * 64
         h_b = "b" * 64
         snap = incremental.validate_snapshot(
-            {"version": "0.1.17-beta.1", "files": {"interface.json": h_a, "GamePtAgent.exe": h_b}}
+            {"version": "0.1.17-beta.1", "files": {"interface.json": h_a, "MaaPetit.exe": h_b}}
         )
         self.assertEqual(snap["version"], "0.1.17-beta.1")
 
@@ -253,6 +262,58 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
     def test_incremental_checked_path_rejects_screenshots(self) -> None:
         with self.assertRaisesRegex(ValueError, "Invalid runtime file path"):
             incremental.checked_path("screenshots/fishing/a.png")
+
+    def test_fork_branding_telemetry_isolation_and_dynamic_config_resolution(self) -> None:
+        import tempfile
+        from unittest import mock
+
+        from maapetit.agent import client_config, mouse_guard, runtime_paths, stats_accounts
+        from maapetit.agent.daily import clock as daily_clock
+        from maapetit.mcp import config_store
+
+        interface = json.loads((ROOT / "interface.json").read_text(encoding="utf-8-sig"))
+        self.assertEqual(interface["name"], "GamePtAgent")
+        self.assertEqual(interface["label"], "GamePtAgent")
+        self.assertEqual(interface["github"], "https://github.com/codebyzone/GamePtAgent")
+        sentry = interface.get("telemetry", {}).get("sentry", {})
+        self.assertEqual(sentry.get("dsn", ""), "")
+        self.assertEqual(sentry.get("failure_upload_endpoint", ""), "")
+        self.assertEqual(sentry.get("coastal_sample_endpoint", ""), "")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_root = Path(tmp)
+            (fake_root / "interface.json").write_text('{"name": "GamePtAgent"}', encoding="utf-8")
+            cfg_dir = fake_root / "config"
+            cfg_dir.mkdir()
+            (cfg_dir / "mxu-GamePtAgent.json").write_text(
+                '{"settings": {"gameServer": "us", "multiAccountStats": false}}',
+                encoding="utf-8",
+            )
+            self.assertEqual(runtime_paths.mxu_config_filename(fake_root), "mxu-GamePtAgent.json")
+            self.assertEqual(
+                client_config.mxu_config(fake_root),
+                {"settings": {"gameServer": "us", "multiAccountStats": False}},
+            )
+            self.assertFalse(stats_accounts.is_multi_account_stats_enabled(fake_root))
+
+            with mock.patch.dict("os.environ", MAAPETIT_DATA_DIR=str(fake_root)):
+                from datetime import datetime
+                self.assertEqual(
+                    daily_clock.server_day_key(datetime.fromisoformat("2026-12-07T10:59:59Z")),
+                    "2026-12-06",
+                )
+
+            # Standalone exe discovery excludes maapetitd.exe and Uninstall.exe
+            (fake_root / "maapetitd.exe").write_bytes(b"MZ-daemon")
+            (fake_root / "Uninstall.exe").write_bytes(b"MZ-uninst")
+            (fake_root / "GamePtAgent-20261231.exe").write_bytes(b"MZ-main")
+            self.assertEqual(
+                mouse_guard._candidate_standalone_exes(fake_root),
+                [fake_root / "GamePtAgent-20261231.exe"],
+            )
+            self.assertIn("GamePtAgent-20261231.exe", config_store._windows_app_exe_names(fake_root))
+            self.assertNotIn("maapetitd.exe", {n.lower() for n in config_store._windows_app_exe_names(fake_root)})
+            self.assertNotIn("uninstall.exe", {n.lower() for n in config_store._windows_app_exe_names(fake_root)})
 
 
 if __name__ == "__main__":

@@ -4,14 +4,14 @@ import type { Instance, OptionValue, ProjectInterface } from '@/types/interface'
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(async () => undefined) }));
 
-import { migrateAutoCookTask } from '@/utils/autoCookMigration';
-import { validateInstanceInputOptions } from '@/utils/inputOptionValidation';
-import { generateTaskPipelineOverride } from '@/utils/pipelineOverride';
-import { buildTabConfigExportText, importTabConfigFromText, materializeImportedTabTasks } from '@/utils/tabExportImport';
+import { migrateAutoCookTask } from '@/tasks/autoCookMigration';
+import { validateInstanceInputOptions } from '@/tasks/inputOptionValidation';
+import { generateTaskPipelineOverride } from '@/tasks/pipelineOverride';
+import { buildTabConfigExportText, importTabConfigFromText, materializeImportedTabTasks } from '@/features/tasks/tabExportImport';
 
 const projectInterface = {
   interface_version: 2,
-  name: 'GamePtAgent',
+  name: 'MaaPetit',
   controller: [{ name: 'petit_windows', type: 'Win32' }],
   resource: [{ name: 'default', path: [] }],
   task: cooking.task,
@@ -29,7 +29,7 @@ function params(task: { taskName: string; optionValues?: Record<string, OptionVa
   const overrides = JSON.parse(
     generateTaskPipelineOverride(task as never, projectInterface, 'petit_windows', 'default', {}) || '[]',
   ) as Record<string, { custom_action_param?: Record<string, unknown> }>[];
-  return Object.assign({}, ...overrides.map((item) => item.GamePtAgent_AutoCook?.custom_action_param ?? {}));
+  return Object.assign({}, ...overrides.map((item) => item.MaaPetit_AutoCook?.custom_action_param ?? {}));
 }
 
 const violations = (task: { taskName: string; optionValues?: Record<string, OptionValue> }) =>
@@ -105,10 +105,10 @@ describe('a shared flow from before the merge', () => {
     } as unknown as Instance;
     // The old client wrote these names; the options it knew are listed for its export filter.
     const known = Object.fromEntries(Object.entries(cooking.option).map(([key, value]) => [key.replace('AutoCook_', 'AutoCookNext_'), value]));
-    const text = await buildTabConfigExportText(flow, 'GamePtAgent', undefined, undefined, known as never);
-    const { payload } = await importTabConfigFromText('GamePtAgent', text);
+    const text = await buildTabConfigExportText(flow, 'MaaPetit', undefined, undefined, known as never);
+    const { payload } = await importTabConfigFromText('MaaPetit', text);
     expect(payload.selectedTasks[0].taskName).toBe('auto_cook');
-    const [task, wrong] = materializeImportedTabTasks(payload.selectedTasks, projectInterface, 'GamePtAgent').tasks;
+    const [task, wrong] = materializeImportedTabTasks(payload.selectedTasks, projectInterface, 'MaaPetit').tasks;
     expect(params(task)).toMatchObject({ max_quality: 'gold' });
     expect(task.optionValues.AutoCook_Scope).toEqual(select('plan'));
     expect(wrong.optionValues.AutoCook_SelectedPortions).toEqual(input('portions', '-1'));

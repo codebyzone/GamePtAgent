@@ -12,7 +12,7 @@ fn main() {
     println!("cargo:rerun-if-changed=icons/icon.png");
     println!("cargo:rerun-if-changed=../package.json");
 
-    // Cargo 会并行执行 `gameptagent/build.rs` 与 `gameptagent-web/build.rs`：
+    // Cargo 会并行执行 `mxu/build.rs` 与 `maapetit-web/build.rs`：
     // - `tauri_build::build()` 仅在 `../dist` 已存在时才会发出 `cargo:rerun-if-changed=../dist`；
     // - release 构建下 `tauri::tauri_build_context!()` 也要求 `frontendDist` 目录存在。
     // 使用 `create_dir_all` + `create_new(true)` 保证并行初始化时既不产生 Windows 文件竞争，
@@ -25,6 +25,11 @@ fn main() {
         .open(dist_dir.join("index.html"))
     {
         let _ = file.write_all(PLACEHOLDER_INDEX_HTML.as_bytes());
+    }
+    // What is in `tests/` starts Tauri, and that asks Windows for version 6 of its dialogs. The app gets this from its own manifest.
+    if std::env::var("CARGO_CFG_TARGET_ENV").is_ok_and(|env| env == "msvc") {
+        println!("cargo:rustc-link-arg-tests=/MANIFEST:EMBED");
+        println!("cargo:rustc-link-arg-tests=/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'");
     }
     // Generate embedded assets before rustc records their timestamps for the test build.
     let attributes = tauri_build::Attributes::new().codegen(tauri_build::CodegenContext::new());

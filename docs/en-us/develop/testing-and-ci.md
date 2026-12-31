@@ -38,10 +38,11 @@ uv run --frozen pytest
 
 Key test modules under `tests/`:
 
-- `test_docs_and_mcp.py`: checks `docs/nav.json` schema, 1:1 `docs/zh-cn/` and `docs/en-us/` file parity, all relative Markdown links/images and GitHub-slug `#anchor` targets, UTF-8 without BOM, absence of raw HTML block tags in `docs/{zh-cn,en-us}/**`, and `src/gameptagent/mcp/` `read_manual` multi-file and single-file fallback paths.
+- `test_docs_and_mcp.py`: checks `docs/nav.json` schema, 1:1 `docs/zh-cn/` and `docs/en-us/` file parity, all relative Markdown links/images and GitHub-slug `#anchor` targets, UTF-8 without BOM, absence of raw HTML block tags in `docs/{zh-cn,en-us}/**`, and `src/maapetit/mcp/` `read_manual` multi-file and single-file fallback paths.
 - `test_i18n_integrity.py`: checks translation key parity across `interface.json`, `tasks/*.json`, `options/*.json`, and `resource/i18n/*.json`; the community-maintained `vi_vn.json` and client locale files `client/src/i18n/locales/vi-VN.ts` and `client/src/i18n/locales/notifications/vi-VN.ts` are exempt from strict key parity and only checked for orphan keys, placeholders, and stray Chinese text.
 - `test_coastal_ai.py`, `test_fishing_and_gold.py`, `test_fishing_hardening.py`, `test_fishing_pr_nav_enhancements.py`, `test_fishing_stats.py`: tests `ort_ctypes` v2 session safety, golden-rim targeting, `M`-map coastal return, smooth 180-degree turns, and radiant catch dialogue parsing.
 - `test_cooking_vision.py`, `test_safe_eat_precheck.py`, `test_eat_and_popups.py`, `test_pickup_filter.py`, `test_resident_assist.py`, `test_rhythm_vision.py`: tests purple/gold ingredient protection, unobstructed `Z` food precheck, pickup filters, and Resident Assist vision logic.
+- `test_assist_stories.py`: what Resident Assist does, as the player sees it: what is on the screen, and what is pressed when. The whole assist is played a made-up game (`tests/assist_stories/`), so these tests change with what it does and not with how it is written. When you change it and mean to leave what it does as it is, `uv run --frozen python -m tests.assist_stories --against upstream/main` plays 3,000 more stories to your version and to the one before and shows where they first go apart. `test_assist_kinds.py` keeps its kinds of help apart from each other and says what one more has forgotten.
 - `test_rhythm_dsp.py`, `test_rhythm_audio.py`, `test_rhythm_audio_runtime.py`, `test_rhythm_charts.py`, `test_rhythm_chart_tracker.py`, `test_rhythm_song_card.py`: tests the NumPy DSP against stored SciPy reference outputs, the audio templates, streaming detection and round splitting, audio sessions on a fake capture (pre-roll, silence for lost audio, detector thread shutdown) without an audio device, the shipped chart library with its model, format checks and the debug UI's chart I/O, chart locking, tempo groups and grid fitting on simulated LISTEN bars, and reading the song card's title and level.
 - `test_display_profiles.py`, `test_hdr_controller_compat.py`, `test_config_and_window.py`, `test_daily_clock.py`, `test_release_cache.py`, `test_telemetry.py`: tests `16:9` / `16:10` viewport normalization, `custom+hwnd` HDR compatibility, release client cache validation, and telemetry redaction.
 - `test_game_audio.py`: tests the shared game audio capture without opening an audio device: resampling, the block timeline and cursors, plus WASAPI call order and reference counts through fake COM objects (the COM tests run on Windows only).
@@ -63,11 +64,11 @@ cargo test --locked
 Pop-Location
 ```
 
-`pnpm test` runs tests matching `tests/**/*.test.ts` as configured in `client/vitest.config.ts`. CI runs tests and builds in `client-checks`, and runs `uv run --frozen ty check` and pytest in `python-checks`. For docs changes, `preflight` also runs `test_docs_and_mcp.py` to check navigation, links and heading anchors in both languages.
+`pnpm test` first checks the types of the handbook and cooking tests (those listed in `client/tests/tsconfig.json`; the others are not checked yet), then runs tests matching `tests/**/*.test.ts` as configured in `client/vitest.config.ts`. To run one file, use `pnpm vitest run tests/<file>`. CI runs tests and builds in `client-checks`, and runs `uv run --frozen ty check` and pytest in `python-checks`. On every change `preflight` runs `test_ci_filters.py` and `test_framework_docs.py`: when a file changes that the code or the tests of a language read, its checks have to run, and the names in the framework docs have to be in the code. For docs changes, `preflight` also runs `test_docs_and_mcp.py` to check navigation, links and heading anchors in both languages.
 
 ### Island timeline and Windows baseline
 
-Diagnostics are off by default. Set `$env:GAMEPTAGENT_ISLAND_DIAGNOSTICS = '1'` before launching the desktop host. After exiting, run `Remove-Item Env:GAMEPTAGENT_ISLAND_DIAGNOSTICS` and restart to disable. The timeline in `debug/island-timeline.jsonl` under the data directory is overwritten on startup, rotates at 4 MiB and keeps one backup. The 1024-entry queue drops samples instead of waiting on disk. Analyze it locally and check redaction before sharing. Run `uv run --no-project python scripts/island_baseline.py --timeline debug/island-timeline.jsonl --source island` with the actual path, or use `--source stats` for the statistics page.
+Diagnostics are off by default. Set `$env:MAAPETIT_ISLAND_DIAGNOSTICS = '1'` before launching the desktop host. After exiting, run `Remove-Item Env:MAAPETIT_ISLAND_DIAGNOSTICS` and restart to disable. The timeline in `debug/island-timeline.jsonl` under the data directory is overwritten on startup, rotates at 4 MiB and keeps one backup. The 1024-entry queue drops samples instead of waiting on disk. Analyze it locally and check redaction before sharing. Run `uv run --no-project python scripts/island_baseline.py --timeline debug/island-timeline.jsonl --source island` with the actual path, or use `--source stats` for the statistics page.
 
 Same-machine UTC microseconds are joined by process-local anonymous session and revision. `recognition` starts catch recognition (including any dialogue wait), `confirmed` marks confirmation, `written` follows successful persistence, `sent` precedes serialization, `receive` marks Rust ingestion, `commit` marks React layout commit and `frame` is the next animation callback, not proof of GPU presentation. Only matched stages contribute; missing stages are `null`. Negative deltas are invalid. Check clock adjustments, drops and truncation separately. `host.duplicate` includes stale events; `host.gap` includes a first revision above 1. `recovery` includes fallback polls and `read` counts logical refreshes, not file opens. Hidden windows, selection changes or coalescing may account for missing commits; these are not necessarily transport losses.
 
@@ -94,7 +95,7 @@ uv run --frozen --with psutil==7.2.2 --with pywin32==312 python scripts/island_b
 | `issue-triage-commands.yml` | `issue_comment` created on non-PR issues | `ubuntu-24.04` | Handles `/close` and `/reopen` triage commands from allowlisted maintainers on issues |
 | `build-windows.yml` | `workflow_dispatch` on `main` or `release/*` | `ubuntu-24.04`, `windows-2022` | Finalizes `CHANGELOG.md` & versions (`prepare`), builds Windows x64 packages (`build`), creates tag/delta patches/GitHub Release (`publish`), and calls Linux packaging and conditional mirror sync |
 | `sync-update-mirrors.yml` | `workflow_call` or `workflow_dispatch` | `ubuntu-24.04` | Uploads full zip, `.patch.zip` files, checksums, and `releases.json` to SourceForge when `sourceforge_project` is configured |
-| `mirrorchyan_release.yml` | `workflow_dispatch` (triggered by `publish`) | `ubuntu-24.04` | Uploads `GamePtAgent-v*-win-x86_64.zip` to MirrorChyan (`rid: GamePtAgent`) on `architect9331/GamePtAgent` |
+| `mirrorchyan_release.yml` | `workflow_dispatch` (triggered by `publish`) | `ubuntu-24.04` | Uploads `MaaPetit-v*-win-x86_64.zip` to MirrorChyan (`rid: MaaPetit`) on `architect9331/MaaPetit` |
 | `mirrorchyan_release_note.yml` | Automatically on release edits (`release: edited`) or via `workflow_dispatch` (by `publish` or manually) | `ubuntu-24.04` | Syncs release notes for the published tag to MirrorChyan |
 
 ## Release Automation & `CHANGELOG.md`
@@ -120,14 +121,15 @@ gh workflow run build-windows.yml --ref release/0.2.5 -f version=0.2.5
 5. **Major/minor releases**: Either rename the top `CHANGELOG.md` heading to `## [0.10.0]` beforehand or pass `-f version=minor` / `-f version=0.10.0` to `workflow_dispatch`.
 6. **Tagging & integrity verification**: After `build` succeeds on `windows-2022`, `publish` creates tag `v{version}` pointing to the exact prepared commit SHA, rewrites relative `docs/...` links in release notes to GitHub blob URLs, uploads all archives and SHA-256 manifests, verifies remote asset hashes on GitHub, and marks the release as a pre-release.
 7. **Failure safety**: If `publish` fails midway, the incomplete GitHub Release stays in **draft** state. You can re-run the failed `publish` job on the same workflow run to resume uploading from the identical commit. If an existing tag or draft belongs to a different commit SHA, `publish` halts rather than moving tags or mixing artifacts across commits.
+8. **Keeping what this version saves**: `prepare` runs `scripts/saved_files.py`, which copies whatever is written in a new way since the last release from the shared cases into `tests/fixtures/saved/v<version>/`. Players have such files from then on, and the tests of every later version have to read them with nothing lost. The folder is only ever added to: CI reports a changed file of an earlier release. For a release without the workflow, run `python scripts/saved_files.py v<version>` by hand and commit it with the version numbers.
 
 ## Incremental Delta Updates (`scripts/incremental.py`)
 
-During `publish`, `scripts/incremental.py` hashes every individual file inside `GamePtAgent-v{version}-win-x86_64.zip` and emits:
+During `publish`, `scripts/incremental.py` hashes every individual file inside `MaaPetit-v{version}-win-x86_64.zip` and emits:
 
-- `GamePtAgent-v{version}-update.json`: per-file SHA-256 manifest retaining file inventories for the **10 most recent baseline versions** (bootstrapped from the previous version's full runtime zip on first adoption, then chained forward from the prior manifest).
-- `GamePtAgent-v{target}-from-v{base}.patch.zip`: direct delta archive from each retained baseline version to `{target}`. If a delta archive is greater than or equal to the full runtime zip in size, only the full zip is published.
-- `GamePtAgent-v{version}-SHA256SUMS.txt`: covers the full runtime zip, source zip, `update.json` manifest, and every `.patch.zip` file.
+- `MaaPetit-v{version}-update.json`: per-file SHA-256 manifest retaining file inventories for the **10 most recent baseline versions** (bootstrapped from the previous version's full runtime zip on first adoption, then chained forward from the prior manifest).
+- `MaaPetit-v{target}-from-v{base}.patch.zip`: direct delta archive from each retained baseline version to `{target}`. If a delta archive is greater than or equal to the full runtime zip in size, only the full zip is published.
+- `MaaPetit-v{version}-SHA256SUMS.txt`: covers the full runtime zip, source zip, `update.json` manifest, and every `.patch.zip` file.
 
 On the user's machine, the desktop updater matches its local `interface.json` version against available `.patch.zip` entries, verifies local baseline file hashes, changed files, and deletion lists before applying, backs up replaced paths for atomic rollback on error, preserves `config/` and user account state, and writes the new project version last. If baseline verification fails or no direct patch applies, the updater automatically downloads the full runtime zip. Legacy clients continue downloading the full Windows zip until upgraded once.
 
@@ -137,7 +139,7 @@ Mirror configuration lives in `build/update-mirrors.json` (embedded into the Rus
 
 ```json
 {
-  "repository": "architect9331/GamePtAgent",
+  "repository": "architect9331/MaaPetit",
   "github_proxies": [],
   "sourceforge_project": null
 }

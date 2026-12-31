@@ -8,11 +8,11 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from gameptagent.agent.action.tree_chopping import TreeChoppingResult, run_tree_chopping_loop
-from gameptagent.agent.daily.exploration import Exploration, PickupDetector, PickupHit
+from maapetit.agent.action.tree_chopping import TreeChoppingResult, run_tree_chopping_loop
+from maapetit.agent.action.assist.pickup_prompt import HOLD_SECONDS, PickupDetector, PickupHit
 from datetime import datetime, timedelta, timezone
 
-from gameptagent.agent.tree_chopping.line import (
+from maapetit.agent.tree_chopping.line import (
     SOIL_BROWN_V_MAX,
     TASK_DAY_S,
     TASK_DAY_V_MIN,
@@ -28,7 +28,7 @@ from gameptagent.agent.tree_chopping.line import (
     set_line_light,
     sun_level,
 )
-from gameptagent.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY, TreeChoppingVision
+from maapetit.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY, TreeChoppingVision
 
 from .test_tree_chopping import (
     _VirtualTileWorld,
@@ -187,7 +187,7 @@ class LineRouteVisionTests(unittest.TestCase):
                 self.assertEqual(found, [("east", 100, 0), ("west", -100, -75)])
 
     def test_a_tile_mostly_under_a_crown_still_reads_beside_the_line_as_a_piece(self) -> None:
-        from gameptagent.agent.tree_chopping.line import TASK_MIN_AREA_PX
+        from maapetit.agent.tree_chopping.line import TASK_MIN_AREA_PX
 
         cells = {**_straight(), (-1, -3): "chop"}
         crown = tuple(int(c) for c in cv2.cvtColor(np.uint8([[[60, 160, 60]]]), cv2.COLOR_HSV2BGR)[0, 0])
@@ -206,7 +206,7 @@ class LineRouteVisionTests(unittest.TestCase):
                 self.assertAlmostEqual(piece[0].dx, whole[0].dx, delta=40.0)
 
     def test_the_leg_through_the_feet_beats_a_longer_one_two_tiles_aside(self) -> None:
-        from gameptagent.agent.tree_chopping.line import _fit_leg
+        from maapetit.agent.tree_chopping.line import _fit_leg
 
         # 12-14 11:20: the own leg half hidden by the sprite and a crown, a long line past the crown 137 px
         # aside; the far one won and the corner was read the wrong way round.
@@ -564,10 +564,10 @@ def _patched_camera(world: _VirtualTileWorld):
     # the real dusk would look for dusk colors in a noon frame.
     hour = 23.0 if getattr(world, "lighting", "day") == "night" else 12.0
     with (
-        patch("gameptagent.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
-        patch("gameptagent.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
-        patch("gameptagent.agent.action.tree_chopping_line_route.relative_camera", side_effect=_rot_cam),
-        patch("gameptagent.agent.action.tree_chopping_line_route.game_hour_now", return_value=hour),
+        patch("maapetit.agent.navigation.controller.relative_camera", side_effect=_rot_cam),
+        patch("maapetit.agent.action.tree_chopping.relative_camera", side_effect=_rot_cam),
+        patch("maapetit.agent.action.tree_chopping_line_route.relative_camera", side_effect=_rot_cam),
+        patch("maapetit.agent.action.tree_chopping_line_route.game_hour_now", return_value=hour),
     ):
         yield
 
@@ -802,8 +802,8 @@ class LineRouteLoopTests(unittest.TestCase):
     def test_line_lost_every_other_step_stops_instead_of_rocking_on(self) -> None:
         # Live 12-12 17:24: a crown hid the line one step ahead; every step forward lost it, every step back
         # found it, and the run rocked there until stopped by hand. Here every other look finds no line.
-        import gameptagent.agent.action.tree_chopping_line_route as route_mod
-        from gameptagent.agent.tree_chopping.line import LineRouteView
+        import maapetit.agent.action.tree_chopping_line_route as route_mod
+        from maapetit.agent.tree_chopping.line import LineRouteView
 
         real = route_mod.observe_line_route
         calls = [0]
@@ -954,7 +954,7 @@ class LineRouteLoopTests(unittest.TestCase):
                 result = self._run_held(world, pickup_on_move=enabled, pickup_detector=detector, pickup_hold_s=1.25)
             self._assert_done(result, world, 5, (0, -9))
             _assert_each_spur_chopped_once_facing_it(self, records, _SPURS, chop_hits=4)
-            self.assertEqual(world.interact_holds, [1.25] + [Exploration.PICKUP_HOLD_SECONDS] * enabled + [1.25] * 4)
+            self.assertEqual(world.interact_holds, [1.25] + [HOLD_SECONDS] * enabled + [1.25] * 4)
             return [key for key in world.key_holds if key[0] != ord("F")], records, world._captures
 
         self.assertEqual(run(True), run(False))
@@ -996,7 +996,7 @@ class LineRouteLoopTests(unittest.TestCase):
             return (True, 1, frame)
 
         world.click_mouse = _click  # type: ignore[method-assign]
-        with patch("gameptagent.agent.stamina.engine.perform_safe_eat", side_effect=_fake_safe_eat):
+        with patch("maapetit.agent.stamina.engine.perform_safe_eat", side_effect=_fake_safe_eat):
             res = self._run_held(world, auto_eat=True)
         self._assert_done(res, world, 1, (0, -5))
         self.assertEqual(res.food_eaten, 1)
@@ -1027,8 +1027,8 @@ class CornerTrackingTests(unittest.TestCase):
 
     @staticmethod
     def _view(tiles=(), branches=(), ahead=300.0, rail=640.0):
-        from gameptagent.agent.tree_chopping.line import LineRouteView
-        from gameptagent.agent.tree_chopping.vision import ForwardChopTile
+        from maapetit.agent.tree_chopping.line import LineRouteView
+        from maapetit.agent.tree_chopping.vision import ForwardChopTile
 
         tile_objs = tuple(
             ForwardChopTile((rail + dx, 450.0 + dy), dx, dy, "east", 3000, int(rail + dx - 40), int(rail + dx + 40))
@@ -1037,16 +1037,16 @@ class CornerTrackingTests(unittest.TestCase):
         return LineRouteView(rail, 0.0, ahead, 200.0, tuple(branches), False, False, 5000, tiles=tile_objs)
 
     def test_a_tile_cut_off_at_the_bottom_edge_never_measures_travel(self) -> None:
-        from gameptagent.agent.action.tree_chopping_line_route import _landmark_progress
-        from gameptagent.agent.tree_chopping.line import LineBranch
+        from maapetit.agent.action.tree_chopping_line_route import _landmark_progress
+        from maapetit.agent.tree_chopping.line import LineBranch
 
         before = self._view(tiles=[(130, 72)], branches=[LineBranch("east", -292, 88)], ahead=296)
         after = self._view(tiles=[(121, -83), (133, 248)], branches=[LineBranch("east", -204, 88)], ahead=208)
         self.assertAlmostEqual(_landmark_progress(before, after, 90.0, 0.0), 88.0, delta=2.0)
 
     def test_a_corner_still_in_view_is_kept_after_a_misjudged_step(self) -> None:
-        from gameptagent.agent.action.tree_chopping_line_route import _track_corner
-        from gameptagent.agent.tree_chopping.line import LineBranch
+        from maapetit.agent.action.tree_chopping_line_route import _track_corner
+        from maapetit.agent.tree_chopping.line import LineBranch
 
         predicted = LineBranch("east", -292 + 176, 88)
         seen = self._view(branches=[LineBranch("east", -204, 88)], ahead=208)
@@ -1060,7 +1060,7 @@ class CornerTrackingTests(unittest.TestCase):
 
 class ChopHoldOptionTests(unittest.TestCase):
     def test_hold_seconds_from_the_task_option(self) -> None:
-        from gameptagent.agent.action.tree_chopping import DEFAULT_CHOP_HOLD_S, _parse_chop_hold_s
+        from maapetit.agent.action.tree_chopping import DEFAULT_CHOP_HOLD_S, _parse_chop_hold_s
 
         self.assertEqual(_parse_chop_hold_s("3.5"), 3.5)
         self.assertEqual(_parse_chop_hold_s(6), 6.0)
@@ -1090,10 +1090,10 @@ class SunHoursOptionTests(unittest.TestCase):
         opt = task_cfg["option"]["TreeChopping_SunHours"]
         defaults = [(i["name"], i["default"]) for i in opt["inputs"]]
         self.assertEqual(defaults, [("sunrise", "07:00"), ("sunset", "16:00")])
-        override = opt["pipeline_override"]["GamePtAgent_TreeChopping"]["custom_action_param"]
+        override = opt["pipeline_override"]["MaaPetit_TreeChopping"]["custom_action_param"]
         self.assertEqual(override, {"sunrise": "{sunrise}", "sunset": "{sunset}"})
         common = json.loads((root / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8-sig"))
-        param = common["GamePtAgent_TreeChopping"]["custom_action_param"]
+        param = common["MaaPetit_TreeChopping"]["custom_action_param"]
         self.assertEqual((param["sunrise"], param["sunset"]), ("07:00", "16:00"))
         self.assertEqual(param["line_detector"], "ai")
         for lang in ("zh_cn", "en_us"):
@@ -1111,15 +1111,15 @@ class AiLineDetectorOptionTests(unittest.TestCase):
         task_cfg = json.loads((root / "tasks" / "TreeChopping.json").read_text(encoding="utf-8"))
         self.assertNotIn("TreeChopping_LineDetector", task_cfg["option"])
         common = json.loads((root / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8-sig"))
-        self.assertEqual(common["GamePtAgent_TreeChopping"]["custom_action_param"]["line_detector"], "ai")
+        self.assertEqual(common["MaaPetit_TreeChopping"]["custom_action_param"]["line_detector"], "ai")
         for lang in ("zh_cn", "en_us", "vi_vn"):
             i18n = json.loads((root / "resource" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
             for key in ("label", "description", "case.cv", "case.ai"):
                 self.assertNotIn(f"option.TreeChopping_LineDetector.{key}", i18n)
 
     def test_ai_line_segmenter_isolated_from_cv_cache_and_resets_cleanly(self) -> None:
-        from gameptagent.agent.inland_ai import InlandSegResult
-        from gameptagent.agent.tree_chopping.line import (
+        from maapetit.agent.inland_ai import InlandSegResult
+        from maapetit.agent.tree_chopping.line import (
             observe_line_route,
             segment_line_route,
             set_line_segmenter,
@@ -1180,7 +1180,7 @@ class AiLineDetectorOptionTests(unittest.TestCase):
         # Live 12-27 11:17: a chop tile in the shade passed for the soil on the snow's far side.
         from types import SimpleNamespace
 
-        from gameptagent.agent.tree_chopping.line import segment_line_route, set_line_segmenter
+        from maapetit.agent.tree_chopping.line import segment_line_route, set_line_segmenter
 
         soil_color = tuple(int(c) for c in cv2.cvtColor(np.uint8([[[14, 170, 110]]]), cv2.COLOR_HSV2BGR)[0, 0])
         frame = np.full((720, 1280, 3), 240, dtype=np.uint8)  # Snow all over...
@@ -1213,10 +1213,10 @@ class AiLineDetectorOptionTests(unittest.TestCase):
     def test_run_line_route_ai_mode_records_telemetry_and_fallback(self) -> None:
         from types import SimpleNamespace
         from unittest.mock import patch
-        from gameptagent.agent.tree_chopping import line as tcl
-        from gameptagent.agent.action.tree_chopping_line_route import run_line_route
-        from gameptagent.agent.inland_ai import InlandSegResult
-        from gameptagent.agent.telemetry import telemetry_scope
+        from maapetit.agent.tree_chopping import line as tcl
+        from maapetit.agent.action.tree_chopping_line_route import run_line_route
+        from maapetit.agent.inland_ai import InlandSegResult
+        from maapetit.agent.telemetry import telemetry_scope
 
         fake_vision = SimpleNamespace(tool_tab_ready=False)
 
@@ -1237,7 +1237,7 @@ class AiLineDetectorOptionTests(unittest.TestCase):
                     soil_px=0,
                 )
 
-        from gameptagent.agent.tree_chopping.tile_ai import ChopTileSegResult
+        from maapetit.agent.tree_chopping.tile_ai import ChopTileSegResult
 
         class _FakeEmptyTileSeg:
             backend = "onnxruntime"
@@ -1247,7 +1247,7 @@ class AiLineDetectorOptionTests(unittest.TestCase):
 
         with (
             telemetry_scope() as metrics,
-            patch("gameptagent.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
+            patch("maapetit.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
         ):
             res = run_line_route(
                 world,
@@ -1271,9 +1271,9 @@ class AiLineDetectorOptionTests(unittest.TestCase):
         world2 = _line_world({(0, 0): "chop"}, {})
         with (
             telemetry_scope() as metrics2,
-            patch("gameptagent.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
-            patch("gameptagent.agent.inland_ai.get_inland_segmenter", return_value=None),
-            patch("gameptagent.agent.tree_chopping.tile_ai.get_chop_tile_segmenter", return_value=None),
+            patch("maapetit.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
+            patch("maapetit.agent.inland_ai.get_inland_segmenter", return_value=None),
+            patch("maapetit.agent.tree_chopping.tile_ai.get_chop_tile_segmenter", return_value=None),
         ):
             run_line_route(
                 world2,
@@ -1291,9 +1291,9 @@ class AiLineDetectorOptionTests(unittest.TestCase):
         self.assertIsNone(tcl._ai_tile_segmenter)
 
     def test_ai_tile_segmenter_cache_hud_dusk_partial_and_fallback(self) -> None:
-        from gameptagent.agent.tree_chopping.tile_ai import ChopTileSegResult
-        from gameptagent.agent.inland_ai import InlandSegResult
-        from gameptagent.agent.tree_chopping.line import (
+        from maapetit.agent.tree_chopping.tile_ai import ChopTileSegResult
+        from maapetit.agent.inland_ai import InlandSegResult
+        from maapetit.agent.tree_chopping.line import (
             LineLight,
             observe_line_route,
             set_line_light,
@@ -1376,9 +1376,9 @@ class AiLineDetectorOptionTests(unittest.TestCase):
 
 class PartialTileTrustTests(unittest.TestCase):
     def test_a_tile_piece_needs_a_second_sight_before_it_can_start_a_chop(self) -> None:
-        from gameptagent.agent.action.tree_chopping_line_route import _SeenTile, _track_seen_tiles, _trusted_tiles
-        from gameptagent.agent.tree_chopping.line import TASK_MIN_AREA_PX
-        from gameptagent.agent.tree_chopping.vision import ForwardChopTile
+        from maapetit.agent.action.tree_chopping_line_route import _SeenTile, _track_seen_tiles, _trusted_tiles
+        from maapetit.agent.tree_chopping.line import TASK_MIN_AREA_PX
+        from maapetit.agent.tree_chopping.vision import ForwardChopTile
 
         def tile(dy: float, area: int) -> ForwardChopTile:
             return ForwardChopTile((OX - 90.0, OY + dy), -90.0, dy, "west", area, OX - 120, OX - 60)
@@ -1395,13 +1395,13 @@ class PartialTileTrustTests(unittest.TestCase):
         self.assertEqual(_trusted_tiles([second], seen), [second])
 
     def test_ai_trust_threshold_and_rotate_seen_tiles(self) -> None:
-        from gameptagent.agent.action.tree_chopping_line_route import (
+        from maapetit.agent.action.tree_chopping_line_route import (
             _SeenTile,
             _rotate_seen_tiles,
             _trusted_tiles,
         )
-        from gameptagent.agent.tree_chopping.line import TASK_AI_TRUST_AREA_PX
-        from gameptagent.agent.tree_chopping.vision import ForwardChopTile
+        from maapetit.agent.tree_chopping.line import TASK_AI_TRUST_AREA_PX
+        from maapetit.agent.tree_chopping.vision import ForwardChopTile
 
         medium = ForwardChopTile((OX - 90.0, OY - 10.0), -90.0, -10.0, "west", TASK_AI_TRUST_AREA_PX, OX - 115, OX - 65)
         self.assertEqual(_trusted_tiles([medium], [], trust_min_area_px=TASK_AI_TRUST_AREA_PX), [medium])
@@ -1423,7 +1423,7 @@ class PartialTileTrustTests(unittest.TestCase):
 
 class RecallAndNavigationOptimizationTests(unittest.TestCase):
     def test_hysteresis_tile_mask_grows_soft_edges_and_rejects_unseeded_noise(self) -> None:
-        from gameptagent.agent.tree_chopping.tile_ai import (
+        from maapetit.agent.tree_chopping.tile_ai import (
             DEFAULT_CHOP_TILE_GROW_THR,
             DEFAULT_CHOP_TILE_THR,
             _hysteresis_tile_mask,
@@ -1441,9 +1441,9 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
         self.assertEqual(int(np.count_nonzero(mask[65:85, 65:85])), 0)
 
     def test_ai_partial_tile_smaller_corner_and_oversized_split(self) -> None:
-        from gameptagent.agent.tree_chopping.tile_ai import ChopTileSegResult
-        from gameptagent.agent.inland_ai import InlandSegResult
-        from gameptagent.agent.tree_chopping.line import (
+        from maapetit.agent.tree_chopping.tile_ai import ChopTileSegResult
+        from maapetit.agent.inland_ai import InlandSegResult
+        from maapetit.agent.tree_chopping.line import (
             observe_line_route,
             set_line_segmenter,
             set_tile_segmenter,
@@ -1510,8 +1510,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
             set_tile_segmenter(None)
 
     def test_startup_recovers_off_line_start_and_resume_ahead(self) -> None:
-        from gameptagent.agent.navigation.line_route import LineRouteNavigator, start_quarter_turns
-        from gameptagent.agent.tree_chopping.line import LineRouteView
+        from maapetit.agent.navigation.line_route import LineRouteNavigator, start_quarter_turns
+        from maapetit.agent.tree_chopping.line import LineRouteView
 
         # Standing on the line right under a crown where line resumes ahead -> k_start = 0.
         under_crown = LineRouteView(float(OX), 0.0, 0.0, 0.0, (), False, True, 2000, resume_ahead_px=150.0)
@@ -1529,8 +1529,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
             nav.close()
 
     def test_a_start_back_the_way_it_came_looks_behind_first(self) -> None:
-        from gameptagent.agent.navigation.line_route import start_quarter_turns
-        from gameptagent.agent.tree_chopping.line import LineBranch, LineRouteView
+        from maapetit.agent.navigation.line_route import start_quarter_turns
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
 
         corner = (LineBranch("east", 0.0, 200),)
         for ahead, branches, behind, onward, back in (
@@ -1547,8 +1547,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
     def test_a_corner_only_remembered_is_not_turned_at_while_the_line_goes_on(self) -> None:
         # Live 12-27 03:56, a snowed-in road at night: its edge read as a branch, a step on it was gone. The line went on
         # ahead past a gap, and the camera turned off it all the same.
-        from gameptagent.agent.navigation.line_route import LineRouteNavigator
-        from gameptagent.agent.tree_chopping.line import LineBranch, LineRouteView
+        from maapetit.agent.navigation.line_route import LineRouteNavigator
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
 
         further_on = (LineBranch("east", -302.0, 200), LineBranch("west", -104.0, 200))
         for name, branches, ahead, turns in (
@@ -1575,7 +1575,7 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
         # Start rotated 35° off the line: vertical leg fit only catches a short stub (`leg_rows < 60`) with
         # bogus ~0° skew, while `estimate_route_yaw_deg` reads -35°. `observe_frame` must recover camera yaw.
         world = _line_world(_straight(8), {}, start_xy=(0.0, -2.0), camera_yaw_deg=35.0)
-        from gameptagent.agent.navigation.line_route import LINE_SKEW_MIN_ROWS, LineRouteNavigator
+        from maapetit.agent.navigation.line_route import LINE_SKEW_MIN_ROWS, LineRouteNavigator
 
         nav = LineRouteNavigator()
         try:
@@ -1605,9 +1605,9 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
     def test_first_sight_partial_tile_at_feet_is_confirmed_in_place_not_walked_past(self) -> None:
         # When a small partial tile (< trust_min_area) is hidden until the player reaches its row (hits == 1),
         # `run_line_route` must confirm it in place on the next capture instead of walking past and skipping it.
-        import gameptagent.agent.action.tree_chopping_line_route as route_mod
-        from gameptagent.agent.tree_chopping.line import LineRouteView
-        from gameptagent.agent.tree_chopping.vision import ForwardChopTile
+        import maapetit.agent.action.tree_chopping_line_route as route_mod
+        from maapetit.agent.tree_chopping.line import LineRouteView
+        from maapetit.agent.tree_chopping.vision import ForwardChopTile
 
         cells = {**_straight(5), (-1, -1): "chop"}
         world = _line_world(cells, {(-1, -1): (-2, -1)}, start_xy=(0.0, -1.0))
@@ -1645,15 +1645,15 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
         self.assertEqual(res.trees_chopped, 1)
 
     def test_in_place_confirm_does_not_penalize_other_seen_tiles_or_boost_noise(self) -> None:
-        from gameptagent.agent.action import tree_chopping as tc
-        from gameptagent.agent.action.tree_chopping_line_route import (
+        from maapetit.agent.action import tree_chopping as tc
+        from maapetit.agent.action.tree_chopping_line_route import (
             _SeenTile,
             _confirm_untrusted_ready_tile,
             _hidden_ready_tile,
             _track_seen_tiles,
         )
-        from gameptagent.agent.tree_chopping.line import LineRouteView
-        from gameptagent.agent.tree_chopping.vision import ForwardChopTile
+        from maapetit.agent.tree_chopping.line import LineRouteView
+        from maapetit.agent.tree_chopping.vision import ForwardChopTile
 
         # A real east tile seen twice on approach is now occluded right at its final miss budget (misses=3).
         # Simultaneously a one-frame west speck appears at feet and triggers in-place confirmation.
@@ -1690,8 +1690,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
         )
 
     def test_navigator_init_respects_monkeypatched_single_arg_observer(self) -> None:
-        import gameptagent.agent.navigation.line_route as lr
-        from gameptagent.agent.tree_chopping.line import LineRouteView
+        import maapetit.agent.navigation.line_route as lr
+        from maapetit.agent.tree_chopping.line import LineRouteView
 
         calls: list[int] = []
         dummy_view = LineRouteView(float(OX), 0.0, 200.0, 200.0, (), False, False, 3000)
@@ -1709,7 +1709,7 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
     def test_hold_chop_stops_before_rechecking_axe_when_stopped_during_post_eat_wait(self) -> None:
         from contextlib import nullcontext
         from types import SimpleNamespace
-        from gameptagent.agent.action import tree_chopping as tc
+        from maapetit.agent.action import tree_chopping as tc
 
         class _FakeRuntime:
             def __init__(self) -> None:
@@ -1765,8 +1765,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
         mock_equip.assert_not_called()
 
     def test_startup_near_branch_turn_recenter_and_passes_yaw_calibration(self) -> None:
-        import gameptagent.agent.navigation.line_route as lr
-        from gameptagent.agent.tree_chopping.line import LineBranch, LineRouteView
+        import maapetit.agent.navigation.line_route as lr
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
 
         class _StubRuntime:
             def __init__(self) -> None:
@@ -1826,9 +1826,9 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
             nav.close()
 
     def test_select_behind_revealed_tile_guards(self) -> None:
-        from gameptagent.agent.action import tree_chopping as tc
-        from gameptagent.agent.action.tree_chopping_line_route import _select_behind_revealed_tile
-        from gameptagent.agent.tree_chopping.vision import ForwardChopTile
+        from maapetit.agent.action import tree_chopping as tc
+        from maapetit.agent.action.tree_chopping_line_route import _select_behind_revealed_tile
+        from maapetit.agent.tree_chopping.vision import ForwardChopTile
 
         def _tile(side: str, dy: float, area: int = 2400) -> ForwardChopTile:
             dx = -95.0 if side == "west" else 95.0
@@ -1894,8 +1894,8 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
         # Simulate Dragon Blood Trees (#762): chop tiles are 100% occluded while approaching/at feet (`dy < 130`),
         # and only reveal behind the player (`130 <= dy <= 250`). The loop must back up (`S`), chop both sides of
         # a twin row plus the next row, remember all chopped tiles past `dy = +250`, and finish without looping.
-        import gameptagent.agent.action.tree_chopping_line_route as route_mod
-        from gameptagent.agent.tree_chopping.line import LineRouteView
+        import maapetit.agent.action.tree_chopping_line_route as route_mod
+        from maapetit.agent.tree_chopping.line import LineRouteView
 
         cells = {
             **_straight(12),
@@ -1947,6 +1947,995 @@ class RecallAndNavigationOptimizationTests(unittest.TestCase):
         self.assertTrue(res.succeeded, world.logs[-8:])
         self.assertEqual(res.stop_reason, "route_end")
         self.assertEqual(res.trees_chopped, 3, world.logs[-10:])
+
+
+class Issue1692CornerJogAndRouteEndTests(unittest.TestCase):
+    """Regression coverage for Issue #1692: false Z-bend jog fallback & pre-route_end tile catch-up."""
+
+    @staticmethod
+    def _stub_runtime_and_adapter():
+        class _StubEnv:
+            def __init__(self) -> None:
+                self.stopped = False
+                self.controller = self
+                self.logs: list[str] = []
+                self.held: list[tuple[str, float]] = []
+                self.frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+                self.bindings = self
+
+            def get(self, name: str):
+                return name
+
+            def check(self) -> None:
+                return None
+
+            def _down(self, _binding) -> None:
+                return None
+
+            def release_key(self, _code) -> None:
+                return None
+
+            def release_mouse(self, _code) -> None:
+                return None
+
+            def wait(self, _sec: float, restore: bool = False) -> None:
+                del restore
+                return None
+
+            def capture(self):
+                return self.frame
+
+            def sleep(self, _sec: float) -> None:
+                return None
+
+            def log(self, msg: str, detail: bool = False, **kwargs) -> None:
+                del detail, kwargs
+                self.logs.append(msg)
+
+        return _StubEnv()
+
+    def test_branch_diagnostics_and_track_corner_jog_latch_rules(self) -> None:
+        from maapetit.agent.navigation.line_route import track_corner, view_log
+        from maapetit.agent.tree_chopping.line import JOG_MAX_REACH_PX, LineBranch, LineRouteView
+
+        # Synthetic Z-bend populates band_rows, wide_rows, onward_rows (> 0) and jog=True.
+        z_view = observe_line_route(_frame(_z_bend(), (0.0, -3.3)))
+        east_z = z_view.branch("east")
+        self.assertIsNotNone(east_z)
+        assert east_z is not None
+        self.assertTrue(east_z.jog)
+        self.assertGreater(east_z.band_rows, 0)
+        self.assertGreater(east_z.onward_rows, 0)
+        self.assertIn("('EJ',", view_log(z_view))
+
+        # Synthetic 90° corner has jog=False, onward_rows=0, and no 'J' suffix in view_log.
+        corner_cells = {**{(0, y): "path" for y in range(0, -5, -1)}, **{(x, -4): "path" for x in range(-1, -5, -1)}}
+        c_view = observe_line_route(_frame(corner_cells, (0.0, -3.3)))
+        west_c = c_view.branch("west")
+        self.assertIsNotNone(west_c)
+        assert west_c is not None
+        self.assertFalse(west_c.jog)
+        self.assertGreater(west_c.band_rows, 0)
+        self.assertEqual(west_c.onward_rows, 0)
+        self.assertNotIn("WJ", view_log(c_view))
+
+        # track_corner preserves jog latch on a 1-tile branch (reach <= JOG_MAX_REACH_PX),
+        # but clears stale jog once a wide 90° corner leg (reach > JOG_MAX_REACH_PX) comes into view.
+        latched_corner = LineBranch("west", -90.0, 96, jog=True, band_rows=8, wide_rows=6, onward_rows=10)
+        narrow_match = LineRouteView(
+            float(OX), 0.0, 0.0, 260.0, (LineBranch("west", -40.0, 110, jog=False, band_rows=7, wide_rows=5),),
+            False, False, 3000,
+        )
+        kept = track_corner(latched_corner, narrow_match)
+        self.assertIsNotNone(kept)
+        assert kept is not None
+        self.assertTrue(kept.jog)
+        self.assertEqual(kept.onward_rows, 10)
+
+        wide_match = LineRouteView(
+            float(OX), 0.0, 0.0, 260.0,
+            (LineBranch("west", -30.0, JOG_MAX_REACH_PX + 80, jog=False, band_rows=12, wide_rows=12),),
+            False, False, 3000,
+        )
+        cleared = track_corner(latched_corner, wide_match)
+        self.assertIsNotNone(cleared)
+        assert cleared is not None
+        self.assertFalse(cleared.jog)
+        self.assertEqual(cleared.onward_rows, 0)
+
+    def test_genuine_jog_recovers_forward_road_without_camera_turn(self) -> None:
+        import maapetit.agent.navigation.line_route as lr
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+
+        env = self._stub_runtime_and_adapter()
+        jog_br = LineBranch("west", -8.0, 96, jog=True, band_rows=9, wide_rows=7, onward_rows=14)
+        before = LineRouteView(float(OX) - 10.0, 0.0, 0.0, 269.0, (jog_br,), False, False, 3000, under_feet=True)
+        # After sidestepping left onto the next parallel leg, forward white line recovers (`ahead=320`).
+        after = LineRouteView(float(OX) - 4.0, 0.0, 320.0, 0.0, (), False, False, 4000, under_feet=True)
+
+        views = iter([before, after, after])
+        nav = lr.LineRouteNavigator(observe=lambda _f: next(views))
+        turns: list[int] = []
+        holds: list[tuple[str, float]] = []
+        try:
+            with (
+                patch.object(lr, "hold_binding_timed", side_effect=lambda _ad, key, sec: holds.append((key, sec))),
+                patch.object(lr, "turn_quarter", side_effect=lambda _rt, _ad, k, **_kw: turns.append(k)),
+            ):
+                probe, chain_before, light = nav.consume_step_context()
+                state = nav.observe_frame(
+                    env, env, env.frame, probe=probe, chain_before=chain_before, light=light, align_camera=True  # type: ignore[arg-type]
+                )
+                adv = nav.advance(env, env, state, align_camera=True)  # type: ignore[arg-type]
+            self.assertEqual(adv.kind, "jog")
+            self.assertEqual(turns, [])
+            self.assertEqual([k for k, _ in holds], ["left"])
+            self.assertEqual(nav.failed_jog_sides, set())
+            self.assertTrue(any("reach=96px" in m and "rows=9/7" in m and "onward=14" in m for m in env.logs), env.logs)
+        finally:
+            nav.close()
+
+    def test_false_jog_on_90_deg_corner_falls_back_to_quarter_turn_and_keeps_true_shift(self) -> None:
+        # Exact 12:51 signature: left corner at `rail=-12, ahead=0, W-32 (jog=True)`.
+        # Sidestepping left only shifts rail to `+26` (`+38 px`) with `ahead=0`; fallback turns -90° left,
+        # recovers `ahead=340` near rail, and returns `turned_corner` with accurate `lateral_shift_px=+38`.
+        import maapetit.agent.navigation.line_route as lr
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+
+        env = self._stub_runtime_and_adapter()
+        false_br = LineBranch("west", -32.0, 96, jog=True, band_rows=7, wide_rows=5, onward_rows=9)
+        before = LineRouteView(float(OX) - 12.0, 0.0, 0.0, 269.0, (false_br,), False, False, 3000, under_feet=True)
+        after_sidestep = LineRouteView(float(OX) + 26.0, 0.0, 0.0, 269.0, (), False, False, 3000, under_feet=True)
+        after_turn = LineRouteView(
+            float(OX) + 42.0, 0.0, 340.0, 0.0, (LineBranch("west", 4.0, 180),), False, False, 4500, under_feet=True
+        )
+
+        # settled_line_view polls up to 2 captures when rail_x is stable.
+        views = iter([before, after_sidestep, after_sidestep, after_turn, after_turn])
+        nav = lr.LineRouteNavigator(observe=lambda _f: next(views))
+        nav.corner_aligns = lr.CORNER_ALIGN_MAX  # Mirrors 12:51 #087 skipping corner_align at dy=-32.
+        turns: list[int] = []
+        try:
+            with (
+                patch.object(lr, "hold_binding_timed"),
+                patch.object(lr, "turn_quarter", side_effect=lambda _rt, _ad, k, **_kw: turns.append(k)),
+            ):
+                probe, chain_before, light = nav.consume_step_context()
+                state = nav.observe_frame(
+                    env, env, env.frame, probe=probe, chain_before=chain_before, light=light, align_camera=True  # type: ignore[arg-type]
+                )
+                adv = nav.advance(env, env, state, align_camera=True)  # type: ignore[arg-type]
+            self.assertEqual(adv.kind, "turned_corner")
+            self.assertEqual(adv.quarter_turns, -1)
+            self.assertAlmostEqual(adv.lateral_shift_px, 38.0, delta=0.5)
+            self.assertEqual(turns, [-1])
+            self.assertEqual(nav.came_from, "west")
+            self.assertTrue(any("改向左转镜头 90°" in m for m in env.logs), env.logs)
+        finally:
+            nav.close()
+
+    def test_false_jog_on_two_tile_u_turn_bridge_accepts_quarter_turn_via_ahead_branch(self) -> None:
+        # After sidestepping onto a 2-tile U-turn bridge and turning -90°, the 1-tile leg ahead is hidden
+        # behind the player sprite (`ahead_px == 0`) while the next corner branch is visible at `dy=-75`.
+        import maapetit.agent.navigation.line_route as lr
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+
+        env = self._stub_runtime_and_adapter()
+        false_br = LineBranch("west", -4.0, 100, jog=True)
+        before = LineRouteView(float(OX), 0.0, 0.0, 260.0, (false_br,), False, False, 3000, under_feet=True)
+        after_sidestep = LineRouteView(None, None, 0.0, 0.0, (), False, False, 2000, under_feet=False)
+        bridge_after_turn = LineRouteView(
+            float(OX), 0.0, 0.0, 75.0, (LineBranch("west", -75.0, 260),), False, False, 3500, under_feet=True
+        )
+        views = iter([before, after_sidestep, bridge_after_turn, bridge_after_turn])
+        nav = lr.LineRouteNavigator(observe=lambda _f: next(views))
+        turns: list[int] = []
+        try:
+            with (
+                patch.object(lr, "hold_binding_timed"),
+                patch.object(lr, "turn_quarter", side_effect=lambda _rt, _ad, k, **_kw: turns.append(k)),
+            ):
+                probe, chain_before, light = nav.consume_step_context()
+                state = nav.observe_frame(
+                    env, env, env.frame, probe=probe, chain_before=chain_before, light=light, align_camera=True  # type: ignore[arg-type]
+                )
+                adv = nav.advance(env, env, state, align_camera=True)  # type: ignore[arg-type]
+            self.assertEqual(adv.kind, "turned_corner")
+            self.assertEqual(adv.quarter_turns, -1)
+            self.assertEqual(turns, [-1])
+        finally:
+            nav.close()
+
+    def test_genuine_dead_end_with_noisy_jog_reverts_guards_and_terminates_without_looping(self) -> None:
+        # At a genuine dead-end, a persistent noisy `west` jog branch must try jog -> try -90° -> find no road
+        # -> revert +90° -> mark `west` in `failed_jog_sides` -> cleanly reach `route_end` with zero looping.
+        import maapetit.agent.navigation.line_route as lr
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+
+        env = self._stub_runtime_and_adapter()
+        noisy_br = LineBranch("west", 0.0, 88, jog=True, band_rows=5, wide_rows=4, onward_rows=8)
+        dead_end_view = LineRouteView(
+            float(OX), 0.0, 0.0, 250.0, (noisy_br,), False, False, 2500, under_feet=True
+        )
+        grass_after_turn = LineRouteView(None, None, 0.0, 0.0, (), False, False, 300, under_feet=False)
+        past_end_view = LineRouteView(
+            float(OX), 0.0, 0.0, 200.0, (), False, False, 2000, under_feet=False, gap_behind_px=60.0, behind_capped=True
+        )
+
+        heading = [0]  # 0 = original dead-end heading, -1 = turned west into grass.
+        probed_once = [False]
+        turns: list[int] = []
+
+        def fake_turn(_rt, _ad, k: int, **_kw) -> None:
+            turns.append(k)
+            heading[0] += k
+
+        def fake_hold(_ad, key: str, _sec: float) -> None:
+            if key == "forward":
+                probed_once[0] = True
+            elif key == "backward":
+                probed_once[0] = False
+
+        def fake_observe(_f):
+            if heading[0] != 0:
+                return grass_after_turn
+            if probed_once[0]:
+                return past_end_view
+            return dead_end_view
+
+        nav = lr.LineRouteNavigator(observe=fake_observe)
+        outcomes: list[str] = []
+        try:
+            with (
+                patch.object(lr, "hold_binding_timed", side_effect=fake_hold),
+                patch.object(lr, "turn_quarter", side_effect=fake_turn),
+            ):
+                for _ in range(8):
+                    probe, chain_before, light = nav.consume_step_context()
+                    state = nav.observe_frame(
+                        env, env, env.frame, probe=probe, chain_before=chain_before, light=light, align_camera=True  # type: ignore[arg-type]
+                    )
+                    adv = nav.advance(env, env, state, align_camera=True)  # type: ignore[arg-type]
+                    outcomes.append(adv.kind)
+                    if adv.kind == "route_end":
+                        break
+            self.assertEqual(outcomes[0], "jog_reverted")
+            self.assertEqual(outcomes[-1], "route_end")
+            self.assertLessEqual(len(outcomes), 4, outcomes)
+            # Turned -1 to test corner, reverted +1 back to original heading, never turned again.
+            self.assertEqual(turns, [-1, 1])
+            self.assertIn("west", nav.failed_jog_sides)
+            self.assertEqual(heading[0], 0)
+        finally:
+            nav.close()
+
+    def test_select_route_end_catchup_tile_priority_and_guards(self) -> None:
+        from maapetit.agent.action import tree_chopping as tc
+        from maapetit.agent.action.tree_chopping_line_route import (
+            _SeenTile,
+            _select_route_end_catchup_tile,
+        )
+        from maapetit.agent.tree_chopping.vision import ForwardChopTile
+
+        def _tile(side: str, dy: float, area: int = 2400) -> ForwardChopTile:
+            dx = -95.0 if side == "west" else 95.0
+            return ForwardChopTile((OX + dx, OY + dy), dx, dy, side, area, int(OX + dx) - 40, int(OX + dx) + 40)
+
+        t_ahead = _tile("east", -35.0)
+        t_behind = _tile("west", 160.0)
+        # 1. Slightly-ahead / beside-feet fresh tile takes priority without backup.
+        picked, needs_backup = _select_route_end_catchup_tile(
+            [t_behind, t_ahead], [], [], behind_px=260.0, leg_pos_px=260.0
+        )
+        self.assertEqual((picked, needs_backup), (t_ahead, False))
+
+        # 2. Hidden seen tile at feet takes priority over behind tile without backup.
+        seen_hidden = [_SeenTile("west", -95.0, 5.0, hits=2, misses=1)]
+        picked, needs_backup = _select_route_end_catchup_tile(
+            [t_behind], seen_hidden, [], behind_px=260.0, leg_pos_px=260.0
+        )
+        self.assertIsNotNone(picked)
+        assert picked is not None
+        self.assertEqual((picked.side, needs_backup), ("west", False))
+
+        # 3. Behind revealed whole tile (even at exact leg_pos_px == dy, turn_margin=0) requires backup.
+        picked, needs_backup = _select_route_end_catchup_tile(
+            [t_behind], [], [], behind_px=260.0, leg_pos_px=160.0
+        )
+        self.assertEqual((picked, needs_backup), (t_behind, True))
+
+        # 4. Already-chopped memory and per-side watermark prevent revisiting.
+        self.assertEqual(
+            _select_route_end_catchup_tile(
+                [t_behind], [], [tc._ChopMemory(-95.0, 140.0)], behind_px=260.0, leg_pos_px=260.0
+            ),
+            (None, False),
+        )
+        self.assertEqual(
+            _select_route_end_catchup_tile(
+                [t_behind], [], [], behind_px=260.0, leg_pos_px=260.0, cleared_up_to={"west": 120.0, "east": -1e9}
+            ),
+            (None, False),
+        )
+        # 5. Tile past the leg start (leg_pos_px < dy) is rejected so we never back past a corner/start.
+        self.assertEqual(
+            _select_route_end_catchup_tile([t_behind], [], [], behind_px=260.0, leg_pos_px=100.0),
+            (None, False),
+        )
+
+    def test_route_end_chops_behind_fresh_tiles_revealed_at_end_in_cv_mode_without_looping(self) -> None:
+        # Simulate fresh tiles behind the feet (`dy=+150`) that were canopy-occluded on approach and only
+        # become visible once the player reaches the route end (in CV mode where mid-route behind-backup is off).
+        import maapetit.agent.action.tree_chopping_line_route as route_mod
+        from maapetit.agent.tree_chopping.line import LineRouteView
+
+        cells = {**_straight(10), (1, -6): "chop", (-1, -6): "chop"}
+        trees = {(1, -6): (2, -6), (-1, -6): (-2, -6)}
+        world = _line_world(cells, trees, start_xy=(0.0, 0.0))
+        real_obs = route_mod.observe_line_route
+        revealed_flag = [False]
+
+        def end_revealed_obs(frame):
+            v = real_obs(frame)
+            if world.wy <= -8.5:
+                revealed_flag[0] = True
+            if revealed_flag[0]:
+                return v
+            # Hide both tiles completely until the player reaches the end of the road.
+            return LineRouteView(
+                v.rail_x, v.skew_deg, v.ahead_px, v.behind_px, v.branches, v.end_ahead, v.hidden_ahead,
+                v.line_px, v.under_feet, v.lighting, (), v.leg_rows, v.gap_behind_px,
+                v.behind_capped, v.resume_ahead_px, v.ahead_gap_px,
+            )
+
+        records = _install_swing_recorder(world)
+        fake_vision = type("_V", (), {"tool_tab_ready": False, "axe_action_ready": False})()
+        with (
+            _patched_camera(world),
+            patch.object(route_mod, "observe_line_route", side_effect=end_revealed_obs),
+            patch.object(route_mod, "ensure_axe_equipped", return_value=True),
+        ):
+            res = route_mod.run_line_route(
+                world,  # type: ignore[arg-type]
+                world,  # type: ignore[arg-type]
+                fake_vision,  # type: ignore[arg-type]
+                line_detector="cv",
+                chop_hits=3,
+                walk_step_s=0.22,
+                max_steps_without_tree=120,
+            )
+        self.assertTrue(res.succeeded, world.logs[-10:])
+        self.assertEqual(res.stop_reason, "route_end")
+        self.assertEqual(res.trees_chopped, 2, world.logs[-10:])
+        _assert_each_spur_chopped_once_facing_it(self, records, trees)
+        self.assertTrue(any("终点判定前检测到身后仍有未砍任务点" in m for m in world.logs), world.logs)
+
+    def test_route_end_catchup_cap_prevents_infinite_loop_on_persistent_phantom_tiles(self) -> None:
+        # Even if a broken observer keeps reporting a brand-new fresh tile at every `route_end` check,
+        # `ROUTE_END_CATCHUP_MAX` guarantees clean termination with `route_end`.
+        import maapetit.agent.action.tree_chopping_line_route as route_mod
+        from maapetit.agent.tree_chopping.vision import ForwardChopTile
+
+        cells = {**_straight(5)}
+        world = _line_world(cells, {}, start_xy=(0.0, -4.0))
+        fake_vision = type("_V", (), {"tool_tab_ready": False, "axe_action_ready": False})()
+        phantom = ForwardChopTile((OX + 95.0, OY - 30.0), 95.0, -30.0, "east", 2400, OX + 55, OX + 135)
+        catchup_calls = [0]
+
+        def always_phantom(*_args, **_kwargs):
+            catchup_calls[0] += 1
+            return (phantom, False)
+
+        with (
+            _patched_camera(world),
+            patch.object(route_mod, "ensure_axe_equipped", return_value=True),
+            patch.object(route_mod, "_select_route_end_catchup_tile", side_effect=always_phantom),
+            patch.object(
+                route_mod.tc,
+                "_execute_side_spur_chop_transaction",
+                return_value=("no_tree", 0, 95.0, -30.0),
+            ),
+            patch.object(route_mod.tc, "_recenter_on_rail", return_value=(float(OX), None)),
+            patch.object(route_mod.tc, "_locate_chopped_tile", return_value=None),
+        ):
+            res = route_mod.run_line_route(
+                world,  # type: ignore[arg-type]
+                world,  # type: ignore[arg-type]
+                fake_vision,  # type: ignore[arg-type]
+                line_detector="cv",
+                chop_hits=3,
+                walk_step_s=0.22,
+                max_steps_without_tree=40,
+            )
+        self.assertTrue(res.succeeded, world.logs[-8:])
+        self.assertEqual(res.stop_reason, "route_end")
+        self.assertEqual(catchup_calls[0], route_mod.ROUTE_END_CATCHUP_MAX)
+
+    def test_1251_full_sequence_false_left_jog_recovers_turn_and_chops_entire_route(self) -> None:
+        # Multi-step regression simulating Issue #1692 (12:51):
+        # L-shaped route going north `(0,0)->(0,-5)` then left 90° `(-1,-5)->(-5,-5)` with trees on both legs.
+        # While facing north near the corner, the left corner branch is misclassified with `jog=True` (just like
+        # 12:51 #087 `W-32`). Previously, sidestepping without turning left `ahead=0` and exited prematurely after
+        # only 2 trees. With the fallback, it detects `ahead=0`, turns -90° left, chops all 4 trees, and finishes
+        # at `(-5, -5)`.
+        import maapetit.agent.action.tree_chopping_line_route as route_mod
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+
+        cells: dict[tuple[int, int], str] = {}
+        cells.update({(0, y): "path" for y in range(0, -6, -1)})
+        cells.update({(x, -5): "path" for x in range(-1, -6, -1)})
+        spurs = {
+            (1, -2): (2, -2),
+            (-1, -3): (-2, -3),
+            (-2, -6): (-2, -7),
+            (-4, -4): (-4, -3),
+        }
+        cells.update({sp: "chop" for sp in spurs})
+        world = _line_world(cells, spurs, start_xy=(0.0, 0.0))
+        real_obs = route_mod.observe_line_route
+
+        def false_jog_obs(frame):
+            v = real_obs(frame)
+            yaw_mod = world.camera_yaw_deg % 360.0
+            facing_north = yaw_mod < 30.0 or yaw_mod > 330.0
+            if facing_north and v.branches:
+                patched = tuple(
+                    LineBranch(
+                        b.side,
+                        b.dy,
+                        min(b.reach_px, 110),
+                        True,
+                        band_rows=max(b.band_rows, 7),
+                        wide_rows=max(b.wide_rows, 5),
+                        onward_rows=max(b.onward_rows, 9),
+                    )
+                    if b.side == "west"
+                    else b
+                    for b in v.branches
+                )
+                return LineRouteView(
+                    v.rail_x, v.skew_deg, v.ahead_px, v.behind_px, patched, v.end_ahead, v.hidden_ahead,
+                    v.line_px, v.under_feet, v.lighting, v.tiles, v.leg_rows, v.gap_behind_px,
+                    v.behind_capped, v.resume_ahead_px, v.ahead_gap_px,
+                )
+            return v
+
+        records = _install_swing_recorder(world)
+        fake_vision = type("_V", (), {"tool_tab_ready": False, "axe_action_ready": False})()
+        with (
+            _patched_camera(world),
+            patch.object(route_mod, "observe_line_route", side_effect=false_jog_obs),
+            patch.object(route_mod, "ensure_axe_equipped", return_value=True),
+        ):
+            res = route_mod.run_line_route(
+                world,  # type: ignore[arg-type]
+                world,  # type: ignore[arg-type]
+                fake_vision,  # type: ignore[arg-type]
+                line_detector="cv",
+                chop_hits=3,
+                walk_step_s=0.22,
+                max_steps_without_tree=120,
+            )
+        self.assertTrue(res.succeeded, world.logs[-10:])
+        self.assertEqual(res.stop_reason, "route_end")
+        self.assertEqual(res.trees_chopped, 4, world.logs[-10:])
+        self.assertLessEqual(math.hypot(world.wx - (-5.0), world.wy - (-5.0)), 0.4, (world.wx, world.wy))
+        _assert_each_spur_chopped_once_facing_it(self, records, spurs)
+        self.assertTrue(any("Z 字弯" in m and "reach=" in m for m in world.logs), world.logs)
+        self.assertTrue(any("改向左转镜头 90°" in m for m in world.logs), world.logs)
+
+    def test_failed_jog_guard_respects_net_forward_distance_and_align_camera_false(self) -> None:
+        import maapetit.agent.navigation.line_route as lr
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+
+        env = self._stub_runtime_and_adapter()
+        false_br = LineBranch("west", -4.0, 95, jog=True)
+        before = LineRouteView(float(OX), 0.0, 0.0, 260.0, (false_br,), False, False, 3000, under_feet=True)
+        after_sidestep = LineRouteView(float(OX) + 25.0, 0.0, 0.0, 260.0, (), False, False, 3000, under_feet=True)
+        views = iter([before, after_sidestep, after_sidestep])
+        nav = lr.LineRouteNavigator(observe=lambda _f: next(views))
+        try:
+            with patch.object(lr, "hold_binding_timed"):
+                probe, chain_before, light = nav.consume_step_context()
+                state = nav.observe_frame(
+                    env, env, env.frame, probe=probe, chain_before=chain_before, light=light, align_camera=False  # type: ignore[arg-type]
+                )
+                adv = nav.advance(env, env, state, align_camera=False)  # type: ignore[arg-type]
+            self.assertEqual(adv.kind, "corner_needs_camera")
+            self.assertIn("west", nav.failed_jog_sides)
+        finally:
+            nav.close()
+
+        # Backing up 150px and walking 150px back to the same dead-end keeps `failed_jog_sides` intact;
+        # walking `>= FAILED_JOG_CLEAR_PX` net forward past it on a continuing leg clears the guard.
+        cont_view = LineRouteView(float(OX), 0.0, 300.0, 200.0, (), False, False, 4000, under_feet=True)
+        nav2 = lr.LineRouteNavigator(observe=lambda _f: cont_view)
+        try:
+            nav2.failed_jog_sides.add("west")
+            nav2.failed_jog_dist_px = 0.0
+            nav2.note_backward_px(150.0)
+            nav2.pending_progress_px = 150.0
+            nav2.observe_frame(env, env, env.frame, probe=None, chain_before=0, light=LineLight(), align_camera=True)  # type: ignore[arg-type]
+            self.assertIn("west", nav2.failed_jog_sides)
+
+            nav2.pending_progress_px = lr.FAILED_JOG_CLEAR_PX + 10.0
+            nav2.observe_frame(env, env, env.frame, probe=None, chain_before=0, light=LineLight(), align_camera=True)  # type: ignore[arg-type]
+            self.assertEqual(nav2.failed_jog_sides, set())
+        finally:
+            nav2.close()
+
+    def test_reverted_jog_at_dead_end_preserves_leg_pos_so_behind_fresh_tiles_are_chopped(self) -> None:
+        # Combines both #1692 failure modes at a genuine dead-end:
+        # a noisy `west` jog fires at the end and reverts (`jog_reverted`), which must NOT reset `leg_pos_px`,
+        # so unchopped tiles revealed behind (`dy=+150`) are still backed up and chopped before `route_end`.
+        import maapetit.agent.action.tree_chopping_line_route as route_mod
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+
+        cells = {**_straight(10), (1, -6): "chop", (-1, -6): "chop"}
+        trees = {(1, -6): (2, -6), (-1, -6): (-2, -6)}
+        world = _line_world(cells, trees, start_xy=(0.0, 0.0))
+        real_obs = route_mod.observe_line_route
+        revealed = [False]
+
+        def dead_end_noisy_jog_obs(frame):
+            v = real_obs(frame)
+            yaw_mod = world.camera_yaw_deg % 360.0
+            facing_north = yaw_mod < 30.0 or yaw_mod > 330.0
+            if facing_north and world.wy <= -8.5:
+                revealed[0] = True
+                branches = v.branches + (LineBranch("west", 0.0, 90, jog=True, band_rows=6, wide_rows=5, onward_rows=9),)
+                return LineRouteView(
+                    v.rail_x, v.skew_deg, v.ahead_px, v.behind_px, branches, v.end_ahead, v.hidden_ahead,
+                    v.line_px, v.under_feet, v.lighting, v.tiles, v.leg_rows, v.gap_behind_px,
+                    v.behind_capped, v.resume_ahead_px, v.ahead_gap_px,
+                )
+            if revealed[0]:
+                return v
+            return LineRouteView(
+                v.rail_x, v.skew_deg, v.ahead_px, v.behind_px, v.branches, v.end_ahead, v.hidden_ahead,
+                v.line_px, v.under_feet, v.lighting, (), v.leg_rows, v.gap_behind_px,
+                v.behind_capped, v.resume_ahead_px, v.ahead_gap_px,
+            )
+
+        records = _install_swing_recorder(world)
+        fake_vision = type("_V", (), {"tool_tab_ready": False, "axe_action_ready": False})()
+        with (
+            _patched_camera(world),
+            patch.object(route_mod, "observe_line_route", side_effect=dead_end_noisy_jog_obs),
+            patch.object(route_mod, "ensure_axe_equipped", return_value=True),
+        ):
+            res = route_mod.run_line_route(
+                world,  # type: ignore[arg-type]
+                world,  # type: ignore[arg-type]
+                fake_vision,  # type: ignore[arg-type]
+                line_detector="cv",
+                chop_hits=3,
+                walk_step_s=0.22,
+                max_steps_without_tree=120,
+            )
+        self.assertTrue(res.succeeded, world.logs[-10:])
+        self.assertEqual(res.stop_reason, "route_end")
+        self.assertEqual(res.trees_chopped, 2, world.logs[-10:])
+        _assert_each_spur_chopped_once_facing_it(self, records, trees)
+        self.assertTrue(any("回正原朝向并按终点探测继续" in m for m in world.logs), world.logs)
+        self.assertTrue(any("终点判定前检测到身后仍有未砍任务点" in m for m in world.logs), world.logs)
+
+    def test_corner_continuation_accepts_mid_range_canopy_gap_and_rejects_unrelated_branch(self) -> None:
+        from maapetit.agent.navigation.line_route import _has_corner_continuation
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+
+        # 31-110 px canopy gap right past a real 90° left turn (`came_from="west"` at feet, `resume_ahead_px=None`).
+        canopy_gap_view = LineRouteView(
+            float(OX) + 12.0,
+            0.0,
+            340.0,
+            0.0,
+            (LineBranch("west", 4.0, 220),),
+            False,
+            False,
+            4000,
+            under_feet=False,
+            resume_ahead_px=None,
+            ahead_gap_px=55.0,
+        )
+        self.assertTrue(_has_corner_continuation(canopy_gap_view, float(OX), came_from="west"))
+
+        # Same 55 px gap with an UNRELATED east branch still at feet (e.g. disconnected parallel lane) must be rejected.
+        parallel_lane_view = LineRouteView(
+            float(OX) + 12.0,
+            0.0,
+            340.0,
+            0.0,
+            (LineBranch("west", 4.0, 220), LineBranch("east", 2.0, 180)),
+            False,
+            False,
+            4000,
+            under_feet=False,
+            resume_ahead_px=None,
+            ahead_gap_px=55.0,
+        )
+        self.assertFalse(_has_corner_continuation(parallel_lane_view, float(OX), came_from="west"))
+
+    def test_has_jog_forward_road_rejects_unmasked_corner_stub_and_accepts_overshot_zbend(self) -> None:
+        from maapetit.agent.navigation.line_route import _has_jog_forward_road
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+
+        # Case A: Unmasked 90° corner stub (`end_ahead=False`, `ahead=42`, `behind=269`, `rail_x=OX+46`).
+        unmasked_corner_stub = LineRouteView(
+            float(OX) + 46.0,
+            0.0,
+            42.0,
+            269.0,
+            (LineBranch("west", -42.0, 120),),
+            False,
+            False,
+            3200,
+            under_feet=True,
+            ahead_gap_px=0.0,
+        )
+        self.assertFalse(
+            _has_jog_forward_road(
+                unmasked_corner_stub,
+                ox=float(OX),
+                this_leg=float(OX),
+                next_leg=float(OX) - 100.0,
+                est_shift=100.0,
+            )
+        )
+
+        # Case B: Slightly overshot genuine Z-bend (`seen_x=OX+55`, `ahead=340`, `behind=0`, `end_ahead=False`).
+        overshot_zbend = LineRouteView(
+            float(OX) + 55.0,
+            0.0,
+            340.0,
+            0.0,
+            (),
+            False,
+            False,
+            4200,
+            under_feet=True,
+            ahead_gap_px=0.0,
+        )
+        self.assertTrue(
+            _has_jog_forward_road(
+                overshot_zbend,
+                ox=float(OX),
+                this_leg=float(OX),
+                next_leg=float(OX) - 100.0,
+                est_shift=100.0,
+            )
+        )
+
+    def test_jog_reverted_resets_corner_aligns_compensates_reverse_turn_and_guards_shift_sign(self) -> None:
+        import maapetit.agent.navigation.line_route as lr
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+
+        env = self._stub_runtime_and_adapter()
+        # West jog (`sign=-1`): sidestep sees wrong-side parallel line (`rail_x=OX-90`, opposite of +shift)
+        # with `ahead=0`; shift sign guard must ignore `-90` and keep estimated `+shift`.
+        false_br = LineBranch("west", 0.0, 90, jog=True)
+        before = LineRouteView(float(OX), 0.0, 0.0, 260.0, (false_br,), False, False, 3000, under_feet=True)
+        wrong_side_after = LineRouteView(float(OX) - 90.0, 0.0, 0.0, 260.0, (), False, False, 3000, under_feet=True)
+        grass_turn = LineRouteView(None, None, 0.0, 0.0, (), False, False, 200, under_feet=False)
+        # After reverting +90°, rail sits at `OX + 55` -> recenter must move east (reversing west facing!)
+        # with `first_turn_s=BACKWARD_TURN_S`.
+        reverted_off = LineRouteView(float(OX) + 55.0, 0.0, 0.0, 260.0, (), False, False, 3000, under_feet=True)
+
+        views = iter([before, wrong_side_after, wrong_side_after, grass_turn, reverted_off, reverted_off])
+        nav = lr.LineRouteNavigator(observe=lambda _f: next(views))
+        nav.corner_aligns = lr.CORNER_ALIGN_MAX
+        recenter_first_turns: list[float] = []
+
+        def fake_recenter(_rt, _ad, _obs, *, first_turn_s: float = 0.0, **_kw):
+            recenter_first_turns.append(first_turn_s)
+            return (float(OX) + 5.0, "east")
+
+        try:
+            with (
+                patch.object(lr, "hold_binding_timed"),
+                patch.object(lr, "turn_quarter"),
+                patch.object(lr, "recenter_on_rail", side_effect=fake_recenter),
+            ):
+                probe, chain_before, light = nav.consume_step_context()
+                state = nav.observe_frame(
+                    env, env, env.frame, probe=probe, chain_before=chain_before, light=light, align_camera=True  # type: ignore[arg-type]
+                )
+                adv = nav.advance(env, env, state, align_camera=True)  # type: ignore[arg-type]
+            self.assertEqual(adv.kind, "jog_reverted")
+            self.assertEqual(nav.corner_aligns, 0)
+            self.assertEqual(recenter_first_turns, [lr.BACKWARD_TURN_S])
+            self.assertAlmostEqual(adv.lateral_shift_px, 5.0, delta=0.5)
+        finally:
+            nav.close()
+
+    def test_route_end_peek_refresh_preserves_seen_tiles_and_logs_refreshed_view(self) -> None:
+        # When `nav.advance()` runs a failed hidden-leg peek (`grid_steps` increments) and returns `route_end`,
+        # refreshing the post-peek frame must NOT double-call `_track_seen_tiles` (which would promote a 1-frame
+        # partial noise speck to `hits==2` or evict an occluded tile at `misses==SEEN_TILE_MAX_MISSES`), and must
+        # log the refreshed post-peek view in `终点判定：...`.
+        import maapetit.agent.action.tree_chopping_line_route as route_mod
+        from maapetit.agent.navigation.line_route import LineAdvanceOutcome, LineRouteNavigator
+        from maapetit.agent.tree_chopping.line import LineRouteView
+        from maapetit.agent.tree_chopping.vision import ForwardChopTile
+
+        # 1. Subcase A: 1-frame partial noise speck (`area=700 < TASK_MIN_AREA_PX=1200`) at `dy=-35` (outside
+        #    Step 2's `SIDE_READY_DY_PX=24`, inside `ROUTE_END_READY_AHEAD_DY_PX=45`). Must NOT be promoted to
+        #    trusted (`hits==2`) by the peek refresh, and post-peek `rail=+12` must appear in `终点判定`.
+        noise_speck = ForwardChopTile((OX + 95.0, OY - 35.0), 95.0, -35.0, "east", 700, OX + 70, OX + 120)
+        start_view = LineRouteView(float(OX), 0.0, 200.0, 200.0, (), False, False, 3000, under_feet=True)
+        pre_peek_view = LineRouteView(
+            float(OX) - 5.0, 0.0, 0.0, 200.0, (), False, True, 3000, under_feet=True, tiles=(noise_speck,)
+        )
+        post_peek_view = LineRouteView(
+            float(OX) + 12.0, 0.0, 0.0, 200.0, (), False, False, 3000, under_feet=True, tiles=(noise_speck,)
+        )
+
+        views_a = iter([start_view, pre_peek_view, post_peek_view])
+        world_a = _line_world(_straight(5), {}, start_xy=(0.0, -4.0))
+        fake_vision = type("_V", (), {"tool_tab_ready": False, "axe_action_ready": False})()
+        orig_advance = LineRouteNavigator.advance
+
+        def peek_then_end(self_nav, *_args, **_kwargs):
+            self_nav.grid_steps += 1  # Simulates Step 4 failed hidden-leg peek incrementing grid_steps.
+            return LineAdvanceOutcome("route_end")
+
+        with (
+            _patched_camera(world_a),
+            patch.object(route_mod, "observe_line_route", side_effect=lambda _f: next(views_a)),
+            patch.object(route_mod, "ensure_axe_equipped", return_value=True),
+            patch.object(LineRouteNavigator, "advance", peek_then_end),
+        ):
+            res_a = route_mod.run_line_route(
+                world_a,  # type: ignore[arg-type]
+                world_a,  # type: ignore[arg-type]
+                fake_vision,  # type: ignore[arg-type]
+                line_detector="cv",
+                align_camera=False,
+                chop_hits=3,
+                max_steps_without_tree=10,
+            )
+        self.assertTrue(res_a.succeeded, world_a.logs)
+        self.assertEqual(res_a.stop_reason, "route_end")
+        self.assertEqual(res_a.trees_chopped, 0)  # 1-frame noise speck was NOT promoted to hits==2!
+        self.assertTrue(any("终点判定：rail=+12" in m for m in world_a.logs), world_a.logs)
+
+        # 2. Subcase B: Occluded real tile tracked with `hits=2, misses=SEEN_TILE_MAX_MISSES` at feet row
+        #    must NOT be evicted by a peek refresh (`_track_seen_tiles` not called twice).
+        seen_snapshots: list[int] = []
+        orig_track = route_mod._track_seen_tiles
+
+        def spy_track(seen, fresh, prog, chopped):
+            orig_track(seen, fresh, prog, chopped)
+            seen_snapshots.append(len(seen))
+
+        views_b = iter([start_view, pre_peek_view, post_peek_view])
+        world_b = _line_world(_straight(5), {}, start_xy=(0.0, -4.0))
+        with (
+            _patched_camera(world_b),
+            patch.object(route_mod, "observe_line_route", side_effect=lambda _f: next(views_b)),
+            patch.object(route_mod, "ensure_axe_equipped", return_value=True),
+            patch.object(route_mod, "_track_seen_tiles", side_effect=spy_track),
+            patch.object(LineRouteNavigator, "advance", peek_then_end),
+        ):
+            route_mod.run_line_route(
+                world_b,  # type: ignore[arg-type]
+                world_b,  # type: ignore[arg-type]
+                fake_vision,  # type: ignore[arg-type]
+                line_detector="cv",
+                align_camera=False,
+                chop_hits=3,
+                max_steps_without_tree=10,
+            )
+        # `_track_seen_tiles` must only have run ONCE for the single loop iteration, never a second time on peek refresh.
+        self.assertEqual(len(seen_snapshots), 1, seen_snapshots)
+        del orig_advance
+
+    def test_false_east_jog_recovers_right_90_turn_and_logs_latched_corner_jog_flag(self) -> None:
+        # Mirror of 12:51 on a right 90° corner (`east`, `k=+1`): verifies east/right symmetry AND `拐角=EJ...` log.
+        import maapetit.agent.action.tree_chopping_line_route as route_mod
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+
+        cells: dict[tuple[int, int], str] = {}
+        cells.update({(0, y): "path" for y in range(0, -6, -1)})
+        cells.update({(x, -5): "path" for x in range(1, 6)})
+        spurs = {
+            (-1, -2): (-2, -2),
+            (1, -3): (2, -3),
+            (2, -6): (2, -7),
+            (4, -4): (4, -3),
+        }
+        cells.update({sp: "chop" for sp in spurs})
+        world = _line_world(cells, spurs, start_xy=(0.0, 0.0))
+        real_obs = route_mod.observe_line_route
+
+        def false_east_jog_obs(frame):
+            v = real_obs(frame)
+            yaw_mod = world.camera_yaw_deg % 360.0
+            facing_north = yaw_mod < 30.0 or yaw_mod > 330.0
+            if facing_north and v.branches:
+                patched = tuple(
+                    LineBranch(
+                        b.side,
+                        b.dy,
+                        min(b.reach_px, 110),
+                        True,
+                        band_rows=max(b.band_rows, 7),
+                        wide_rows=max(b.wide_rows, 5),
+                        onward_rows=max(b.onward_rows, 9),
+                    )
+                    if b.side == "east"
+                    else b
+                    for b in v.branches
+                )
+                return LineRouteView(
+                    v.rail_x, v.skew_deg, v.ahead_px, v.behind_px, patched, v.end_ahead, v.hidden_ahead,
+                    v.line_px, v.under_feet, v.lighting, v.tiles, v.leg_rows, v.gap_behind_px,
+                    v.behind_capped, v.resume_ahead_px, v.ahead_gap_px,
+                )
+            return v
+
+        records = _install_swing_recorder(world)
+        fake_vision = type("_V", (), {"tool_tab_ready": False, "axe_action_ready": False})()
+        with (
+            _patched_camera(world),
+            patch.object(route_mod, "observe_line_route", side_effect=false_east_jog_obs),
+            patch.object(route_mod, "ensure_axe_equipped", return_value=True),
+        ):
+            res = route_mod.run_line_route(
+                world,  # type: ignore[arg-type]
+                world,  # type: ignore[arg-type]
+                fake_vision,  # type: ignore[arg-type]
+                line_detector="cv",
+                chop_hits=3,
+                walk_step_s=0.22,
+                max_steps_without_tree=120,
+            )
+        self.assertTrue(res.succeeded, world.logs[-10:])
+        self.assertEqual(res.stop_reason, "route_end")
+        self.assertEqual(res.trees_chopped, 4, world.logs[-10:])
+        self.assertLessEqual(math.hypot(world.wx - 5.0, world.wy - (-5.0)), 0.4, (world.wx, world.wy))
+        _assert_each_spur_chopped_once_facing_it(self, records, spurs)
+        self.assertTrue(any("拐角=EJ" in m for m in world.logs), world.logs)
+        self.assertTrue(any("改向右转镜头 90°" in m for m in world.logs), world.logs)
+
+    def test_route_end_chops_slightly_ahead_tile_without_mocking_chop_transaction(self) -> None:
+        # End-to-end test for a slightly-ahead fresh tile at `route_end` (`-45 <= dy < -24`, `needs_backup=False`)
+        # exercising the real `_execute_side_spur_chop_transaction` without mocking it.
+        import maapetit.agent.action.tree_chopping_line_route as route_mod
+        from maapetit.agent.navigation.line_route import LineAdvanceOutcome, LineRouteNavigator
+
+        # Start at `(0.0, -3.55)` so `(1, -4)` sits at `dy ≈ -34px` (`-ROUTE_END_READY_AHEAD_DY_PX <= dy < -SIDE_READY_DY_PX`):
+        # keep road tiles ahead for startup (`k_start=0`), then `advance()` returns `route_end` so Step 2 skips
+        # `(1, -4)` as approach-only and pre-end catch-up runs the real `_execute_side_spur_chop_transaction`.
+        cells = {**_straight(7), (1, -4): "chop"}
+        trees = {(1, -4): (2, -4)}
+        world = _line_world(cells, trees, start_xy=(0.0, -3.55))
+        records = _install_swing_recorder(world)
+        fake_vision = type("_V", (), {"tool_tab_ready": False, "axe_action_ready": False})()
+        with (
+            _patched_camera(world),
+            patch.object(route_mod, "ensure_axe_equipped", return_value=True),
+            patch.object(LineRouteNavigator, "advance", return_value=LineAdvanceOutcome("route_end")),
+        ):
+            res = route_mod.run_line_route(
+                world,  # type: ignore[arg-type]
+                world,  # type: ignore[arg-type]
+                fake_vision,  # type: ignore[arg-type]
+                line_detector="cv",
+                align_camera=False,
+                chop_hits=3,
+                walk_step_s=0.22,
+                max_steps_without_tree=60,
+            )
+        self.assertTrue(res.succeeded, world.logs[-10:])
+        self.assertEqual(res.stop_reason, "route_end")
+        self.assertEqual(res.trees_chopped, 1, world.logs[-10:])
+        _assert_each_spur_chopped_once_facing_it(self, records, trees)
+        self.assertTrue(any("终点判定前检测到脚下旁仍有未砍任务点" in m for m in world.logs), world.logs)
+
+    def test_jog_capture_failure_after_sidestep_enters_safe_protection_without_reset_leg(self) -> None:
+        # PR #1801 review item 1: if frame capture fails (`after is None`) right after a jog sidestep,
+        # `_advance_corner` must NOT fall through to `reset_leg()` or claim `"jog"` success.
+        import maapetit.agent.navigation.line_route as lr
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+
+        env = self._stub_runtime_and_adapter()
+        jog_br = LineBranch("west", -4.0, 96, jog=True, band_rows=7, wide_rows=6, onward_rows=10)
+        before = LineRouteView(float(OX), 0.0, 0.0, 260.0, (jog_br,), False, False, 3000, under_feet=True)
+        nav = lr.LineRouteNavigator(observe=lambda _f: before)
+        nav.blind_probes = 2
+        nav.end_dy = -45.0
+        nav.hidden_on_leg = True
+        nav.came_from = "east"
+        nav.since_turn_px = 40.0
+        nav.corner_aligns = lr.CORNER_ALIGN_MAX
+        turns: list[int] = []
+
+        # Drop capture immediately after the sidestep so `settled_line_view` returns `None`.
+        def fail_capture_on_sidestep(_ad, _key: str, _sec: float) -> None:
+            env.frame = None  # type: ignore[assignment]
+
+        try:
+            with (
+                patch.object(lr, "hold_binding_timed", side_effect=fail_capture_on_sidestep),
+                patch.object(lr, "turn_quarter", side_effect=lambda _rt, _ad, k, **_kw: turns.append(k)),
+            ):
+                probe, chain_before, light = nav.consume_step_context()
+                state = nav.observe_frame(
+                    env, env, env.frame, probe=probe, chain_before=chain_before, light=light, align_camera=True  # type: ignore[arg-type]
+                )
+                adv = nav.advance(env, env, state, align_camera=True)  # type: ignore[arg-type]
+            self.assertEqual(adv.kind, "jog_reverted")
+            self.assertEqual(adv.lateral_shift_px, 0.0)
+            self.assertEqual(turns, [])
+            # `reset_leg()` must NOT have run: per-leg state stays intact!
+            self.assertEqual(nav.blind_probes, 2)
+            self.assertEqual(nav.end_dy, -45.0)
+            self.assertTrue(nav.hidden_on_leg)
+            self.assertEqual(nav.came_from, "east")
+            self.assertEqual(nav.since_turn_px, 40.0)
+            # Protective guard blocks repeating the unconfirmed jog side without resetting leg state.
+            self.assertIn("west", nav.failed_jog_sides)
+            self.assertEqual(nav.failed_jog_dist_px, 0.0)
+            self.assertEqual(nav.corner_aligns, 0)
+            self.assertIsNone(nav.corner)
+            self.assertIsNone(nav.prev_rail_x)
+            self.assertEqual(nav.grid_steps, 1)
+            self.assertTrue(any("Z 字弯横移后抓帧失败" in m for m in env.logs), env.logs)
+        finally:
+            nav.close()
+
+    def test_jog_stopped_during_or_after_sidestep_exits_cleanly_without_reset_leg(self) -> None:
+        # PR #1801 review item 1: if `runtime.stopped` becomes True during/after a jog sidestep,
+        # `_advance_corner` must return `jog_reverted` (zero shift) without `reset_leg()` or extra moves.
+        import maapetit.agent.navigation.line_route as lr
+        from maapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+
+        for stop_phase in ("during_hold", "during_sleep", "after_settle"):
+            with self.subTest(stop_phase=stop_phase):
+                env = self._stub_runtime_and_adapter()
+                jog_br = LineBranch("west", -4.0, 96, jog=True)
+                before = LineRouteView(float(OX), 0.0, 0.0, 260.0, (jog_br,), False, False, 3000, under_feet=True)
+                nav = lr.LineRouteNavigator(observe=lambda _f: before)
+                nav.blind_probes = 2
+                nav.end_dy = -45.0
+                nav.hidden_on_leg = True
+                turns: list[int] = []
+
+                def fake_hold(_ad, _key: str, _sec: float) -> None:
+                    if stop_phase == "during_hold":
+                        env.stopped = True
+
+                def fake_sleep(_sec: float) -> None:
+                    if stop_phase == "during_sleep":
+                        env.stopped = True
+
+                def fake_settled(_rt, _obs):
+                    if stop_phase == "after_settle":
+                        env.stopped = True
+                    return None
+
+                env.sleep = fake_sleep  # type: ignore[method-assign]
+                try:
+                    with (
+                        patch.object(lr, "hold_binding_timed", side_effect=fake_hold),
+                        patch.object(lr, "settled_line_view", side_effect=fake_settled),
+                        patch.object(lr, "turn_quarter", side_effect=lambda _rt, _ad, k, **_kw: turns.append(k)),
+                    ):
+                        probe, chain_before, light = nav.consume_step_context()
+                        state = nav.observe_frame(
+                            env, env, env.frame, probe=probe, chain_before=chain_before, light=light, align_camera=True  # type: ignore[arg-type]
+                        )
+                        adv = nav.advance(env, env, state, align_camera=True)  # type: ignore[arg-type]
+                    self.assertEqual(adv.kind, "jog_reverted")
+                    self.assertEqual(adv.lateral_shift_px, 0.0)
+                    self.assertEqual(turns, [])
+                    self.assertEqual(nav.blind_probes, 2)
+                    self.assertEqual(nav.end_dy, -45.0)
+                    self.assertTrue(nav.hidden_on_leg)
+                    self.assertEqual(nav.failed_jog_sides, set())
+                finally:
+                    nav.close()
 
 
 if __name__ == "__main__":

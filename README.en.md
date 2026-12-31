@@ -1,17 +1,17 @@
 <div align="center">
 
-<img src="resource/icon.png" alt="GamePtAgent" width="220" height="220" />
+<img src="resource/icon.png" alt="MaaPetit" width="220" height="220" />
 
-# GamePtAgent
+# MaaPetit
 
 [简体中文](README.md) · **English**
 
 ✨ An automation & companion assistant for *Petit Planet* (《星布谷地》) ✨
 
-[![Release](https://img.shields.io/github/v/release/architect9331/GamePtAgent?include_prereleases&label=release&color=2f7d57)](https://github.com/architect9331/GamePtAgent/releases)
-[![Stars](https://img.shields.io/github/stars/architect9331/GamePtAgent?color=d6a24a)](https://github.com/architect9331/GamePtAgent/stargazers)
-[![Downloads](https://img.shields.io/github/downloads/architect9331/GamePtAgent/total?color=4a9f76)](https://github.com/architect9331/GamePtAgent/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-237483)](https://github.com/architect9331/GamePtAgent/releases)
+[![Release](https://img.shields.io/github/v/release/architect9331/MaaPetit?include_prereleases&label=release&color=2f7d57)](https://github.com/architect9331/MaaPetit/releases)
+[![Stars](https://img.shields.io/github/stars/architect9331/MaaPetit?color=d6a24a)](https://github.com/architect9331/MaaPetit/stargazers)
+[![Downloads](https://img.shields.io/github/downloads/architect9331/MaaPetit/total?color=4a9f76)](https://github.com/architect9331/MaaPetit/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-237483)](https://github.com/architect9331/MaaPetit/releases)
 [![QQ Group](https://img.shields.io/badge/QQ%20Group-1131051992%20%7C%201139251633%20%7C%201129074063%20%7C%201140330401%20%7C%20633120135-4c8bf5)](#community--feedback)
 [![License](https://img.shields.io/badge/license-AGPL--3.0--only-54665e)](LICENSE)
 
@@ -19,25 +19,25 @@ Built on MaaFramework and local vision models for *Petit Planet*: daily reward c
 
 Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [MXU](https://github.com/MistEO/MXU)
 
-[Website](https://gameptagent.com) · [Download Latest](https://github.com/architect9331/GamePtAgent/releases) · [Documentation](docs/en-us/README.md) · [User Manual](docs/en-us/manual/README.md) · [Changelog](CHANGELOG.md) · [Build Guide](docs/en-us/develop/build.md)
+[Website](https://maapetit.com) · [Download Latest](https://github.com/architect9331/MaaPetit/releases) · [Documentation](docs/en-us/README.md) · [User Manual](docs/en-us/manual/README.md) · [Changelog](CHANGELOG.md) · [Build Guide](docs/en-us/develop/build.md)
 
 </div>
 
 > [!CAUTION]
 >
-> Please beware of unofficial redistributions, bundled paid packages, or accounts impersonating the project with "ban-proof" claims. Downloads from unofficial sources may contain **malware or tampered binaries** and are usually outdated. Always download from official channels such as [GitHub Releases](https://github.com/architect9331/GamePtAgent/releases) or the [official website](https://gameptagent.com).
+> Please beware of unofficial redistributions, bundled paid packages, or accounts impersonating the project with "ban-proof" claims. Downloads from unofficial sources may contain **malware or tampered binaries** and are usually outdated. Always download from official channels such as [GitHub Releases](https://github.com/architect9331/MaaPetit/releases) or the [official website](https://maapetit.com).
 
 ## ⚠️ Disclaimer & Risk Notice
 
 > [!NOTE]
 >
-> GamePtAgent is a third-party open-source utility that simplifies repetitive gameplay in *Petit Planet* solely through visual, OCR, and audio recognition combined with simulated keyboard/mouse input. It does not read or modify game process memory, inject code into the game process, or alter any game files or data.
+> MaaPetit is a third-party open-source utility that simplifies repetitive gameplay in *Petit Planet* solely through visual, OCR, and audio recognition combined with simulated keyboard/mouse input. It does not read or modify game process memory, inject code into the game process, or alter any game files or data.
 >
 > This project complies with applicable laws and regulations, is free and open-source, and is intended strictly for personal learning and technical exchange. Do not use it for any commercial or for-profit purpose.
 
-1. **Intended Use**: This project (GamePtAgent) is a non-profit open-source tool created solely for personal study and exchange of image recognition and automated testing techniques. Do not use it for commercial gain or any unlawful purpose.
+1. **Intended Use**: This project (MaaPetit) is a non-profit open-source tool created solely for personal study and exchange of image recognition and automated testing techniques. Do not use it for commercial gain or any unlawful purpose.
 2. **Copyright & Non-Affiliation**: All copyrights to game visuals, text, icons, and related assets belong to the respective game developer and operator. This is an independent third-party open-source project and is not affiliated with the official *Petit Planet* team.
-3. **Completely Free**: This project is completely free and open-source on GitHub ([MirrorChyan](https://mirrorchyan.com/zh/projects?rid=GamePtAgent&source=gameptagent_readme) is strictly an optional high-speed download and update mirror). If you paid for this software, a repackaged bundle, or a derivative build without being informed of this, please request a refund from the seller immediately.
+3. **Completely Free**: This project is completely free and open-source on GitHub ([MirrorChyan](https://mirrorchyan.com/zh/projects?rid=MaaPetit&source=maapetit_readme) is strictly an optional high-speed download and update mirror). If you paid for this software, a repackaged bundle, or a derivative build without being informed of this, please request a refund from the seller immediately.
 4. **Use at Your Own Risk**: Use automation tools responsibly and abide by *Petit Planet*'s Terms of Service and applicable laws. You are solely responsible for evaluating and assuming all risks arising from using this project (including but not limited to account anomalies, feature restrictions, reward clawbacks, account bans, unintended item consumption, or device issues). The developers and contributors assume no liability.
 
 > [!CAUTION]
@@ -46,23 +46,23 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [MXU](https:
 >
 > Official game policies: CN Server [Terms of Service](https://planet.mihoyo.com/terms/user) / [Privacy Policy](https://planet.mihoyo.com/terms/privacy) | Global Server [Terms of Service](https://planet.hoyoverse.com/en-us/terms/user) / [Privacy Policy](https://planet.hoyoverse.com/en-us/terms/privacy)
 >
-> Please understand and voluntarily accept all potential risks before use. For full terms, see the [GamePtAgent Risk Disclaimer](docs/en-us/manual/risk-disclaimer.md) and [GamePtAgent User Agreement](docs/en-us/manual/user-agreement.md).
+> Please understand and voluntarily accept all potential risks before use. For full terms, see the [MaaPetit Risk Disclaimer](docs/en-us/manual/risk-disclaimer.md) and [MaaPetit User Agreement](docs/en-us/manual/user-agreement.md).
 
 ## Download & Installation
 
-Go to [GitHub Releases](https://github.com/architect9331/GamePtAgent/releases) and choose the package for your platform:
+Go to [GitHub Releases](https://github.com/architect9331/MaaPetit/releases) and choose the package for your platform:
 
 | Platform | Download | Notes |
 | --- | --- | --- |
-| Windows | [![Setup x64](https://img.shields.io/badge/Setup-x64-1f6feb)](https://github.com/architect9331/GamePtAgent/releases)<br>[![Portable x64](https://img.shields.io/badge/Portable-x64-56b4d3)](https://github.com/architect9331/GamePtAgent/releases) | Installer recommended (supports silent background updates); portable `.zip` runs `GamePtAgent.exe` after full extraction into a normal folder |
-| macOS | [![Apple Silicon DMG](https://img.shields.io/badge/Apple_Silicon-DMG-555555?logo=apple&logoColor=white)](https://github.com/architect9331/GamePtAgent/releases) | Apple Silicon only (macOS 14+), drag the DMG app into Applications ([macOS Guide](docs/en-us/manual/macos.md)) |
-| Linux | [![Tar.gz x64](https://img.shields.io/badge/Tar.gz-x64-e95420?logo=linux&logoColor=white)](https://github.com/architect9331/GamePtAgent/releases) | Portable archive; extract and run `./GamePtAgent.sh` |
+| Windows | [![Setup x64](https://img.shields.io/badge/Setup-x64-1f6feb)](https://github.com/architect9331/MaaPetit/releases)<br>[![Portable x64](https://img.shields.io/badge/Portable-x64-56b4d3)](https://github.com/architect9331/MaaPetit/releases) | Installer recommended (supports silent background updates); portable `.zip` runs `MaaPetit.exe` after full extraction into a normal folder |
+| macOS | [![Apple Silicon DMG](https://img.shields.io/badge/Apple_Silicon-DMG-555555?logo=apple&logoColor=white)](https://github.com/architect9331/MaaPetit/releases) | Apple Silicon only (macOS 14+), drag the DMG app into Applications ([macOS Guide](docs/en-us/manual/macos.md)) |
+| Linux | [![Tar.gz x64](https://img.shields.io/badge/Tar.gz-x64-e95420?logo=linux&logoColor=white)](https://github.com/architect9331/MaaPetit/releases) | Portable archive; extract and run `./MaaPetit.sh` |
 
 > `*.patch.zip` and `*-update.json` files in Release assets are strictly for in-app auto-updates—do **not** download or extract them manually.
 
-For browser-only control, run `gameptagentd.exe` in the extracted folder. See [Headless service](docs/en-us/manual/settings.md#headless-service) for pairing, TLS and schedules. To switch the desktop UI to English, open **Settings (top-right gear icon) -> Appearance -> Language -> English** (recognition templates currently target the Simplified Chinese in-game UI).
+For browser-only control, run `maapetitd.exe` in the extracted folder. See [Headless service](docs/en-us/manual/settings.md#headless-service) for pairing, TLS and schedules. To switch the desktop UI to English, open **Settings (top-right gear icon) -> Appearance -> Language -> English** (recognition templates currently target the Simplified Chinese in-game UI).
 
-[Already have a MirrorChyan CDK? Fast download via MirrorChyan ->](https://mirrorchyan.com/zh/projects?rid=GamePtAgent&source=gameptagent_readme)
+[Already have a MirrorChyan CDK? Fast download via MirrorChyan ->](https://mirrorchyan.com/zh/projects?rid=MaaPetit&source=maapetit_readme)
 
 See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, Display & HDR](docs/en-us/manual/connection.md) to pick your display profile (`16:9 Windowed` or `16:10 Fullscreen`), configure Windows HDR capture compatibility, and verify keybinds. Incremental updates are supported via MirrorChyan and GitHub (including custom mirrors).
 
@@ -80,9 +80,9 @@ See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, D
 - 🌸 **Flower Hybrid Workbench**: Covers all 14 flower families (93 colors) with multi-generation breeding trees, a dual-constraint layout solver (`4` to `300` plants, paintable terrain obstacles, strict anti-cross-contamination, and next-day bud distribution estimates), and local collection tracking.
 - 🍳 **Cooking Recipe Workbench**: Indexes all 165 dishes (44 Simple, 43 Signature, 32 Banquet, 9 Free Cook, 25 Secret, 8 Miracle Feast, and 4 Mystery) with buff trigger rates, base Dough prices, a wide two-column Pantry Matcher with automatic parent-category inference, and local collection tracking.
 - 📚 **Neighbors, Creatures & Starsea Handbooks**: Browse 10 neighbors, 317 creatures, and 45 Starsea islands offline with an interactive star map, cross-handbook links, and local collection progress tracking.
-- 🖥️ **HDR Capture, Themes & Local MCP**: Windows WGC FP16 + GPU tone-mapped HDR compatibility (`50%` to `150%` live brightness compensation), Light/Dark themes with 8 built-in accent presets, server-timezone `06:00` reset and market timers, local Web UI (`12701`), scheduled runs, [WeChat, QQ Bot and Webhook notifications](docs/en-us/manual/notifications.md), and a zero-cloud local stdio MCP server (`python -m gameptagent.mcp`) for Claude Code and Codex.
+- 🖥️ **HDR Capture, Themes & Local MCP**: Windows WGC FP16 + GPU tone-mapped HDR compatibility (`50%` to `150%` live brightness compensation), Light/Dark themes with 8 built-in accent presets, server-timezone `06:00` reset and market timers, local Web UI (`12701`), scheduled runs, [WeChat, QQ Bot and Webhook notifications](docs/en-us/manual/notifications.md), and a zero-cloud local stdio MCP server (`python -m maapetit.mcp`) for Claude Code and Codex.
 
-![GamePtAgent main interface: daily tasks, quick workbenches, resident assist, and live logs](docs/images/overview-light-en.png)
+![MaaPetit main interface: daily tasks, quick workbenches, resident assist, and live logs](docs/images/overview-light-en.png)
 
 <details>
 <summary>🎣 Preview Auto-Fishing & Resident Assist</summary>
@@ -127,13 +127,80 @@ See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, D
 
 ## Documentation
 
-Browse the online docs at [gameptagent.com/en/docs/](https://gameptagent.com/en/docs/) or read the Markdown guides in [`docs/en-us/`](docs/en-us/README.md):
+Browse the online docs at [maapetit.com/en/docs/](https://maapetit.com/en/docs/) or read the Markdown guides in [`docs/en-us/`](docs/en-us/README.md):
 
 [Quick Start](docs/en-us/manual/quick-start.md) · [Connection & HDR](docs/en-us/manual/connection.md) · [Task Queue](docs/en-us/manual/features/README.md) · [Daily Claims & Navigation](docs/en-us/manual/features/daily.md) · [Auto-Fishing](docs/en-us/manual/features/fishing.md) · [Safe Auto-Cooking](docs/en-us/manual/features/cooking.md) · [Resident Assist](docs/en-us/manual/features/resident-assist.md) · [Planning Workbenches](docs/en-us/manual/features/workbenches.md) · [Settings & Updates](docs/en-us/manual/settings.md) · [AI Assistant & MCP](docs/en-us/manual/ai-assistant.md) · [FAQ](docs/en-us/manual/faq.md)
 
 ## Contributing
 
-Pull requests, calibrated in-game samples, and bug reports are welcome. Before proposing new features, please check the [Permanent Non-Goals Statement](docs/en-us/develop/non-goals.md). See [Build & Packaging](docs/en-us/develop/build.md) for Windows build setup, [Architecture](docs/en-us/develop/architecture.md) for client/agent internals, [Protocol Overview](docs/en-us/protocol/README.md) for `interface.json` and MCP schemas, and [Contributing & PR Guide](docs/en-us/develop/contributing.md) for workflow guidelines.
+Code, in-game screenshots and feedback are all welcome. This section shows how the code is divided, where things are, and where to start.
+
+### Three parts, and how a task flows through them
+
+| Part | Code | What it does |
+| --- | --- | --- |
+| Client (TypeScript, React) | [`client/src/`](client/src) | The pages you see; the desktop window and the browser share them |
+| Host (Rust, Tauri) | [`client/src-tauri/`](client/src-tauri) | The program behind the pages, on your own computer: starts tasks, keeps the records of each game account, serves requests from the pages |
+| Agent (Python) | [`src/maapetit/agent/`](src/maapetit/agent) | Looks at the game, then clicks, presses and walks. It is a program that automates input, not a language model |
+
+The agent takes screenshots and operates the game through [MaaFramework](https://github.com/MaaXYZ/MaaFramework). Take **Scan Backpack** as an example:
+
+```mermaid
+flowchart LR
+  A["The player presses Start on a page"]
+  B["The host launches the agent"]
+  C["The agent looks through the backpack and writes a report"]
+  D["The host saves the report in the record of this account"]
+  E["The page reads the record again and shows it"]
+  A --> B --> C --> D --> E
+```
+
+### Where things are
+
+Each kind of thing lives in one place, and everything else gets it from there. In the two lists below, a folder may use the ones listed below it, never the ones above. If a file is in the wrong place, the tests tell you where to move it.
+
+```text
+Client: client/src/
+  features/     one folder for each page
+  components/   shared by several pages: buttons, dialogs, how an item is shown
+  hooks/        React hooks that several pages share
+  flows/        one job from start to finish: scan the backpack, craft the queued furniture
+  runs/         how a task starts, how it stops, and what happens afterwards
+  services/     talks to the host and the network; background work
+  stores/       the settings of the app, and its current state
+  tasks/        what a task in your queue is: its options
+  records/      what belongs to the player: stock, collection marks, wishlist, and what is calculated from them
+  catalog/      game data: recipes, items, what neighbors like
+  utils/ types/  small helpers used everywhere
+
+Agent: src/maapetit/agent/
+  action/       tasks that move the character or hold keys down: fishing, tree chopping, navigation, Resident Assist
+  cooking/  backpack/  album/  crafting/  neighbors/   one package for each place in the game; none uses another
+  shared/       items, accounts, and screens that show up in more than one place
+  layers/       how to look at the screen, how to click, how to page through a list
+```
+
+### Where to start
+
+| You want to | Start here |
+| --- | --- |
+| Change a page | Its folder in `client/src/features/` |
+| Fix a number that a page gets wrong | The module in `client/src/records/` that calculates it. A page only shows the result |
+| Add furniture, recipes or crops after a game update | The data is in `client/src/data/`, `client/src/catalog/` and `resource/data/`. Much of it is written by scripts: if `scripts/` has a matching `sync_...` or `build_...`, run that again instead of editing by hand |
+| Fix a screen that is not recognized | The stove, the backpack and the like have packages of their own; the main screen, the phone and dialogs are in `src/maapetit/agent/shared/` |
+| Give Resident Assist one more thing to do | `src/maapetit/agent/action/assist/kinds/`; start from `jump.py` |
+| Add a page, a record, a setting or a scan | [What to write for each, and where](docs/en-us/develop/layered-framework.md#adding-one-more-of-a-kind) |
+| Decide where a new file goes | [Ask from the top down; the first yes decides](docs/en-us/develop/layered-framework.md#where-a-new-file-goes) |
+| Find where something is decided | [Where to change what](docs/en-us/develop/layered-framework.md#where-to-change-what) |
+
+### Your first pull request
+
+1. Read the [Permanent Non-Goals Statement](docs/en-us/develop/non-goals.md), then look through the [issues](https://github.com/architect9331/MaaPetit/issues) and [pull requests](https://github.com/architect9331/MaaPetit/pulls) to check that nobody is already working on it.
+2. Fork the repository, create a branch from the latest `main`, and set up your machine with [Build & Packaging](docs/en-us/develop/build.md).
+3. Run the checks for what you changed. Section 5 of [AGENTS.md](AGENTS.md) has the commands.
+4. Open the pull request. The template asks for what you changed, how you tested it, and what you could not test. See the [Contributing & PR Guide](docs/en-us/develop/contributing.md).
+
+If you write code with an AI, have it read [AGENTS.md](AGENTS.md) first (in Chinese). For the design as a whole, see [Architecture](docs/en-us/develop/architecture.md) and the [design rules](DESIGN.md).
 
 ## Community & Feedback
 
@@ -142,9 +209,9 @@ Pull requests, calibrated in-game samples, and bug reports are welcome. Before p
 - 👨‍💻 **Developer QQ Group**: **1136899996**  
   Dedicated to development discussion and code contributions. (For general usage questions, please join the user groups above.)
 
-You can also open a [GitHub Issue](https://github.com/architect9331/GamePtAgent/issues) for bug reports or suggestions.
+You can also open a [GitHub Issue](https://github.com/architect9331/MaaPetit/issues) for bug reports or suggestions.
 
-If GamePtAgent saves you time, please consider giving it a [⭐ Star](https://github.com/architect9331/GamePtAgent)!
+If MaaPetit saves you time, please consider giving it a [⭐ Star](https://github.com/architect9331/MaaPetit)!
 
 ## Acknowledgements
 
@@ -152,23 +219,23 @@ If GamePtAgent saves you time, please consider giving it a [⭐ Star](https://gi
 
 - [MaaFramework](https://github.com/MaaXYZ/MaaFramework): Automation framework.
 - [MXU](https://github.com/MistEO/MXU): Desktop client foundation.
-- [MirrorChyan](https://mirrorchyan.com/zh/projects?rid=GamePtAgent&source=gameptagent_readme): High-speed download and update distribution.
+- [MirrorChyan](https://mirrorchyan.com/zh/projects?rid=MaaPetit&source=maapetit_readme): High-speed download and update distribution.
 - [XXB](https://github.com/mywen35-beep/XXB): Reference inspiration for fishing bite-icon and red-line tension detection.
 - [MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR): OCR models.
 
 Thanks to everyone who contributed code, reported issues, and shared in-game samples!
 
-<a href="https://github.com/architect9331/GamePtAgent/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=architect9331/GamePtAgent" alt="Contributors" />
+<a href="https://github.com/architect9331/MaaPetit/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=architect9331/MaaPetit" alt="Contributors" />
 </a>
 
 ## Star History
 
-<a href="https://www.star-history.com/#architect9331/GamePtAgent&Date">
+<a href="https://www.star-history.com/#architect9331/MaaPetit&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=architect9331/GamePtAgent&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=architect9331/GamePtAgent&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=architect9331/GamePtAgent&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=architect9331/MaaPetit&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=architect9331/MaaPetit&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=architect9331/MaaPetit&type=Date" />
  </picture>
 </a>
 

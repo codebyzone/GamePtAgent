@@ -8,8 +8,8 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from gameptagent.agent.action import pond_six as six
-from gameptagent.agent.action.pond_fishing import PondFishing
+from maapetit.agent.action import pond_six as six
+from maapetit.agent.action.pond_fishing import PondFishing
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,14 +22,14 @@ def test_six_fishing_record_harvest_option_matches_pipeline_default():
 
     option = ui["option"]["SixFishing_RecordHarvest"]
     cases = {
-        c["name"]: c["pipeline_override"]["GamePtAgent_SixFishing"][
+        c["name"]: c["pipeline_override"]["MaaPetit_SixFishing"][
             "custom_action_param"
         ]["record_harvest"]
         for c in option["cases"]
     }
     assert cases == {"Yes": True, "No": False}
     assert (
-        nodes["GamePtAgent_SixFishing"]["custom_action_param"]["record_harvest"]
+        nodes["MaaPetit_SixFishing"]["custom_action_param"]["record_harvest"]
         is cases[option["default_case"]]
         is True
     )

@@ -6,8 +6,8 @@ import { pathToFileURL } from 'node:url';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
-import { FileInput, HotkeyInput, NumberInput, TextInput } from '@/components/FormControls';
-import { OptionEditor } from '@/components/OptionEditor';
+import { FileInput, HotkeyInput, NumberInput, TextInput } from '@/components/ui/FormControls';
+import { OptionEditor } from '@/components/options/OptionEditor';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/PageFrame';
 import { SelectDropdown } from '@/components/ui/SelectDropdown';
@@ -66,9 +66,9 @@ it.each(['normal', 'disabled', 'error'] as const)('uses standard controls for cu
   expect(html).toContain('mp-control-sm');
 });
 
-// After pnpm build, set GAMEPTAGENT_TEST_BROWSER to an Edge/Chromium executable and run
+// After pnpm build, set MAAPETIT_TEST_BROWSER to an Edge/Chromium executable and run
 // pnpm exec vitest run tests/formControlHeight.test.ts. No browser driver is required.
-const browser = process.env.GAMEPTAGENT_TEST_BROWSER;
+const browser = process.env.MAAPETIT_TEST_BROWSER;
 it.runIf(browser)('measures the built CSS across themes, states and zoom levels', () => {
   const dist = new URL('../dist/', import.meta.url);
   const index = readFileSync(new URL('index.html', dist), 'utf8');
@@ -91,7 +91,7 @@ it.runIf(browser)('measures the built CSS across themes, states and zoom levels'
     applyTheme(mode, 'quece');
     return { mode, variables };
   });
-  const dir = mkdtempSync(join(tmpdir(), 'gameptagent-controls-'));
+  const dir = mkdtempSync(join(tmpdir(), 'maapetit-controls-'));
   try {
     const page = join(dir, 'controls.html');
     writeFileSync(page, `<!doctype html><html lang="en"><meta charset="utf-8">

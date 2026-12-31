@@ -1,5 +1,5 @@
 import { resetRadiantCatchEventServiceForTests, subscribeRadiantCatch } from '@/services/radiantCatchEventService';
-import { parseRadiantCatchEvent } from '@/utils/radiantCatchEvent';
+import { parseRadiantCatchEvent, radiantCatchPlaceKey } from '@/utils/radiantCatchEvent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 let backendHandler: (event: unknown) => void;
@@ -17,7 +17,7 @@ const event = {
   event_id: '1d8ee7b79ce34f92bbf2281c64ec93ab',
   kind: 'fishing.radiant_catch',
   occurred_at: '2026-12-12T16:08:01.284+08:00',
-  instance_id: 'gameptagent',
+  instance_id: 'maapetit',
   data: { mode: 'coastal', fish_name: '青鱼', cast_index: 12 },
 };
 
@@ -73,6 +73,17 @@ describe('radiant catch client event', () => {
     expect(parseRadiantCatchEvent(event)).toEqual(event);
     const inland = { ...event, data: { ...event.data, mode: 'inland_lake' } } as const;
     expect(parseRadiantCatchEvent(inland)).toEqual(inland);
+  });
+
+  it.each([
+    ['inland_lake', 'six_ponds', 'radiantCatch.sixPonds'],
+    ['inland_lake', undefined, 'radiantCatch.pond'],
+    ['inland_lake', 'future_route', 'radiantCatch.pond'],
+    ['coastal', 'six_ponds', 'radiantCatch.coast'],
+  ])('uses the right place for %s with route %s', (mode, route, expected) => {
+    const parsed = parseRadiantCatchEvent({ ...event, data: { ...event.data, mode, route } });
+    expect(parsed).not.toBeNull();
+    expect(radiantCatchPlaceKey(parsed!.data)).toBe(expected);
   });
 
   it('rejects unsupported modes, invalid ids, and oversized fish names', () => {

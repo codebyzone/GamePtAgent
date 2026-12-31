@@ -4,8 +4,8 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from gameptagent.agent.game_view import DisplayProfile, hud_x, require_game_frame
-from gameptagent.agent.jump_vision import has_jump_prompt
+from maapetit.agent.game_view import DisplayProfile, hud_x, require_game_frame
+from maapetit.agent.jump_vision import has_jump_prompt
 
 
 YELLOW = (51, 191, 242)

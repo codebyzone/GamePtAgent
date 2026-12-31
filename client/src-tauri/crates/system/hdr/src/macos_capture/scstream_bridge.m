@@ -1,5 +1,5 @@
 // Persistent ScreenCaptureKit SCStream bridge for low-latency macOS window capture.
-// Compiled only on macOS (14.0+) via client/src-tauri/crates/gameptagent-core/build.rs.
+// Compiled only on macOS (14.0+) via client/src-tauri/crates/maapetit-core/build.rs.
 #import <CoreGraphics/CoreGraphics.h>
 #import <CoreMedia/CoreMedia.h>
 #import <CoreVideo/CoreVideo.h>
@@ -14,10 +14,10 @@
 #include <string.h>
 #include <sys/time.h>
 
-// Opaque handle type exposed to Rust FFI; backed by a CFBridgingRetain'd GamePtAgentSCStreamBox.
-typedef struct GamePtAgentSCStream GamePtAgentSCStream;
+// Opaque handle type exposed to Rust FFI; backed by a CFBridgingRetain'd MaaPetitSCStreamBox.
+typedef struct MaaPetitSCStream MaaPetitSCStream;
 
-@class GamePtAgentSCDelegate;
+@class MaaPetitSCDelegate;
 
 static void compute_capture_size(CGSize frameSize, int32_t targetShortSide, size_t *outW, size_t *outH) {
     double w = frameSize.width;
@@ -62,11 +62,11 @@ static SCStreamConfiguration *make_stream_config(size_t outW, size_t outH) {
 }
 
 // ARC-managed stream state container.
-// Both the opaque Rust handle and GamePtAgentSCDelegate hold strong references to this box
+// Both the opaque Rust handle and MaaPetitSCDelegate hold strong references to this box
 // (via CFBridgingRetain and an atomic strong property), so concurrent ScreenCaptureKit
 // callbacks (including `stream:didStopWithError:` on SCKit's internal queue) can never
 // race with `pthread_mutex_destroy` or use-after-free when Rust destroys the handle.
-@interface GamePtAgentSCStreamBox : NSObject {
+@interface MaaPetitSCStreamBox : NSObject {
 @public
     uint32_t _window_id;
     int32_t _target_short_side;
@@ -86,17 +86,17 @@ static SCStreamConfiguration *make_stream_config(size_t outW, size_t outH) {
     BOOL _reconfiguring;
 }
 @property(nonatomic, strong) SCStream *stream;
-@property(nonatomic, strong) GamePtAgentSCDelegate *delegate;
+@property(nonatomic, strong) MaaPetitSCDelegate *delegate;
 @property(atomic, strong) dispatch_queue_t queue;
 @end
 
-@interface GamePtAgentSCDelegate : NSObject <SCStreamOutput, SCStreamDelegate>
+@interface MaaPetitSCDelegate : NSObject <SCStreamOutput, SCStreamDelegate>
 // Atomic strong reference ensures in-flight `didStopWithError:` / `didOutputSampleBuffer:`
-// safely retain the box even when `gameptagent_scstream_destroy` clears `delegate.box = nil`.
-@property(atomic, strong) GamePtAgentSCStreamBox *box;
+// safely retain the box even when `maapetit_scstream_destroy` clears `delegate.box = nil`.
+@property(atomic, strong) MaaPetitSCStreamBox *box;
 @end
 
-@implementation GamePtAgentSCStreamBox
+@implementation MaaPetitSCStreamBox
 
 - (instancetype)initWithWindowID:(uint32_t)windowID
                  targetShortSide:(int32_t)targetShortSide
@@ -167,12 +167,12 @@ static int extract_frame_info(CMSampleBufferRef sampleBuffer, CGRect *outContent
     return 1;
 }
 
-@implementation GamePtAgentSCDelegate
+@implementation MaaPetitSCDelegate
 
 - (void)stream:(SCStream *)stream
     didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
                    ofType:(SCStreamOutputType)type {
-    GamePtAgentSCStreamBox *box = self.box;
+    MaaPetitSCStreamBox *box = self.box;
     if (!box || type != SCStreamOutputTypeScreen) {
         return;
     }
@@ -270,7 +270,7 @@ static int extract_frame_info(CMSampleBufferRef sampleBuffer, CGRect *outContent
     (void)error;
     // Retain a strong local reference via atomic property so `box` stays alive
     // for the entire duration of `markStopped`, even during concurrent destroy.
-    GamePtAgentSCStreamBox *box = self.box;
+    MaaPetitSCStreamBox *box = self.box;
     if (!box) {
         return;
     }
@@ -279,14 +279,14 @@ static int extract_frame_info(CMSampleBufferRef sampleBuffer, CGRect *outContent
 
 @end
 
-static void shutdown_stream_box(GamePtAgentSCStreamBox *box, BOOL stopCapture) {
+static void shutdown_stream_box(MaaPetitSCStreamBox *box, BOOL stopCapture) {
     if (!box) {
         return;
     }
     [box markStopped];
 
     SCStream *stream = box.stream;
-    GamePtAgentSCDelegate *delegate = box.delegate;
+    MaaPetitSCDelegate *delegate = box.delegate;
     dispatch_queue_t queue = box.queue;
     if (delegate) {
         // Break retain cycle (box <-> delegate) atomically before clearing queue/stream;
@@ -314,7 +314,7 @@ static void shutdown_stream_box(GamePtAgentSCStreamBox *box, BOOL stopCapture) {
     }
 }
 
-GamePtAgentSCStream *gameptagent_scstream_create(uint32_t window_id, int32_t target_short_side) {
+MaaPetitSCStream *maapetit_scstream_create(uint32_t window_id, int32_t target_short_side) {
     @autoreleasepool {
         __block SCWindow *targetWindow = nil;
         dispatch_semaphore_t contentSem = dispatch_semaphore_create(0);
@@ -342,7 +342,7 @@ GamePtAgentSCStream *gameptagent_scstream_create(uint32_t window_id, int32_t tar
         compute_capture_size(targetWindow.frame.size, target_short_side, &outW, &outH);
         SCStreamConfiguration *config = make_stream_config(outW, outH);
 
-        GamePtAgentSCStreamBox *box = [[GamePtAgentSCStreamBox alloc] initWithWindowID:window_id
+        MaaPetitSCStreamBox *box = [[MaaPetitSCStreamBox alloc] initWithWindowID:window_id
                                                                  targetShortSide:target_short_side
                                                                      configuredW:outW
                                                                      configuredH:outH];
@@ -350,13 +350,13 @@ GamePtAgentSCStream *gameptagent_scstream_create(uint32_t window_id, int32_t tar
             return NULL;
         }
 
-        GamePtAgentSCDelegate *delegate = [[GamePtAgentSCDelegate alloc] init];
+        MaaPetitSCDelegate *delegate = [[MaaPetitSCDelegate alloc] init];
         delegate.box = box;
 
         dispatch_queue_attr_t attr = dispatch_queue_attr_make_with_qos_class(
             DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0
         );
-        dispatch_queue_t queue = dispatch_queue_create("org.gameptagent.scstream", attr);
+        dispatch_queue_t queue = dispatch_queue_create("org.maapetit.scstream", attr);
 
         SCStream *stream = [[SCStream alloc] initWithFilter:filter configuration:config delegate:delegate];
         box.stream = stream;
@@ -383,12 +383,12 @@ GamePtAgentSCStream *gameptagent_scstream_create(uint32_t window_id, int32_t tar
             return NULL;
         }
 
-        return (GamePtAgentSCStream *)CFBridgingRetain(box);
+        return (MaaPetitSCStream *)CFBridgingRetain(box);
     }
 }
 
-int32_t gameptagent_scstream_copy_latest(
-    GamePtAgentSCStream *state,
+int32_t maapetit_scstream_copy_latest(
+    MaaPetitSCStream *state,
     uint8_t *dst,
     size_t dst_cap,
     int32_t *out_w,
@@ -399,7 +399,7 @@ int32_t gameptagent_scstream_copy_latest(
     if (!state) {
         return -1;
     }
-    GamePtAgentSCStreamBox *box = (__bridge GamePtAgentSCStreamBox *)state;
+    MaaPetitSCStreamBox *box = (__bridge MaaPetitSCStreamBox *)state;
     pthread_mutex_lock(&box->_lock);
     if (box->_frame_seq == 0 && !box->_stopped && timeout_ms > 0) {
         struct timeval tv;
@@ -439,12 +439,12 @@ int32_t gameptagent_scstream_copy_latest(
     return result;
 }
 
-void gameptagent_scstream_destroy(GamePtAgentSCStream *state) {
+void maapetit_scstream_destroy(MaaPetitSCStream *state) {
     if (!state) {
         return;
     }
     @autoreleasepool {
-        GamePtAgentSCStreamBox *box = (GamePtAgentSCStreamBox *)CFBridgingRelease(state);
+        MaaPetitSCStreamBox *box = (MaaPetitSCStreamBox *)CFBridgingRelease(state);
         shutdown_stream_box(box, YES);
     }
 }

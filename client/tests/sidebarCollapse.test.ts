@@ -2,8 +2,10 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { PAGES } from '@/components/shell/pages';
+import { GAME_ICONS } from '@/assets/gameIcons';
 
-const css = readFileSync(new URL('../src/gameptagent.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/maapetit.css', import.meta.url), 'utf8');
 const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
 const shell = readFileSync(
   new URL('../src/components/shell/ShellContext.tsx', import.meta.url),
@@ -40,13 +42,12 @@ const LOCALE_FILES = ['zh-CN', 'en-US', 'zh-TW', 'ja-JP', 'ko-KR'] as const;
 
 describe('Galactic Bazaar navigation', () => {
   it('places the local minigames icon immediately below assist and opens its own page', () => {
-    const pages = [...sidebar.matchAll(/page: '([^']+)'/g)].map(match => match[1]);
+    const pages = Object.keys(PAGES);
     const index = pages.indexOf('assist');
     expect(pages.slice(index, index + 3)).toEqual(['assist', 'minigames', 'album']);
-    expect(sidebar).toContain('iconSrc: GAME_ICONS.minigames');
-    expect(appShell).toContain('<MiniGamesPage');
-    expect(readFileSync(join(SRC_DIR, 'components/ResidentAssistModal.tsx'), 'utf8')).not.toContain('StoryAuctionPanel');
-    expect(readFileSync(join(SRC_DIR, 'components/MiniGamesPage.tsx'), 'utf8')).toContain('<StoryAuctionPanel');
+    expect(PAGES.minigames.icon).toBe(GAME_ICONS.minigames);
+    expect(readFileSync(join(SRC_DIR, 'features/assist/ResidentAssistModal.tsx'), 'utf8')).not.toContain('StoryAuctionPanel');
+    expect(readFileSync(join(SRC_DIR, 'features/mini-games/MiniGamesPage.tsx'), 'utf8')).toContain('<StoryAuctionPanel');
   });
 });
 
@@ -194,7 +195,7 @@ describe('desktop navigation collapse', () => {
 
   it('asks the navigation indicator to visit entries in their rendered order', () => {
     expect(sidebar).toMatch(
-      /<SelectionIndicator\s+containerRef={asideRef}\s+activeKey={currentPage === 'music' \? 'minigames' : currentPage}\s+variant="nav"\s+traverseOrdered\s+\/>/s,
+      /<SelectionIndicator\s+containerRef={asideRef}\s+activeKey={currentPage}\s+variant="nav"\s+traverseOrdered\s+\/>/s,
     );
   });
 
@@ -248,7 +249,7 @@ describe('desktop navigation collapse', () => {
     // border, shadow or reveal animation has to be kept in sync with three rail modes.
     expect(css).not.toContain('--mp-rail-surface');
     expect(indexCss).not.toContain('--mp-rail-surface');
-    expect(css).not.toContain('--gameptagent-bg-chrome, var(--color-bg-chrome)');
+    expect(css).not.toContain('--mxu-bg-chrome, var(--color-bg-chrome)');
     const toggleButton = sidebar.slice(sidebar.indexOf('data-testid="sidebar-collapse-toggle"'));
     const toggleClassNames = toggleButton.slice(0, toggleButton.indexOf('>'));
     // Only the shared hover tint is allowed; no static fill or border of its own.

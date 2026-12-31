@@ -9,13 +9,13 @@ from unittest.mock import Mock, patch
 
 import cv2
 import numpy as np
+import pytest
 
-from gameptagent.agent.daily.runtime import OCRHit
-from gameptagent.agent.daily.ui import GameUI
-from gameptagent.agent import fishing_vision as fv_mod
-from gameptagent.agent.game_view import GameViewport, panel_x
-from gameptagent.agent.network_recovery import (
-    BOTTOM_LEFT_HUD_ROI,
+from maapetit.agent.daily.runtime import OCRHit
+from maapetit.agent.daily.ui import GameUI
+from maapetit.agent import fishing_vision as fv_mod
+from maapetit.agent.game_view import GameViewport, hud_roi, panel_x
+from maapetit.agent.network_recovery import (
     NETWORK_MODAL_ROI,
     NETWORK_RECONNECT_NODE,
     NetworkFatal,
@@ -28,17 +28,24 @@ from gameptagent.agent.network_recovery import (
     POPUP_DISMISS_ROI,
     RIGHT_RECONNECT_FALLBACK_XY,
     TITLE_BTN_ROI,
-    TOP_RIGHT_HUD_ROI,
     CENTER_DIALOG_ROI,
     _is_main_world_ready,
     classify_network_disconnect_hits,
     detect_center_prompt_modal,
     detect_network_disconnect_modal,
     load_network_reconnect_config,
-    network_reconnect_override_from_gameptagent_config,
+    network_reconnect_override_from_mxu_config,
 )
+from maapetit.agent.shared.world_hud import NAMES_ROI
+
+from tests._reads import read_in_place
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(autouse=True)
+def _stand_ins_read_in_place(monkeypatch):
+    read_in_place(monkeypatch)
 
 _DISCONNECT_OCR: dict[tuple[int, int, int, int], list[OCRHit]] = {
     NETWORK_MODAL_ROI: [
@@ -211,7 +218,7 @@ class TestNetworkReconnectConfigAndVisual(unittest.TestCase):
         self.assertEqual(custom_cfg.max_wait_seconds, 120.0)
 
         # Verify standalone startup pretask MXU config extraction
-        gameptagent_override = network_reconnect_override_from_gameptagent_config(
+        mxu_override = network_reconnect_override_from_mxu_config(
             {
                 "globalOptionValues": {
                     "NetworkReconnect": {"type": "switch", "value": False},
@@ -222,7 +229,7 @@ class TestNetworkReconnectConfigAndVisual(unittest.TestCase):
                 }
             }
         )
-        self.assertEqual(gameptagent_override, {"enabled": False, "max_retries": 6, "max_wait_seconds": 150})
+        self.assertEqual(mxu_override, {"enabled": False, "max_retries": 6, "max_wait_seconds": 150})
 
     def test_detect_center_prompt_modal_positive_variants_and_negatives(self) -> None:
         modal = _synth_network_modal_frame()
@@ -551,7 +558,7 @@ class TestNetworkReconnectConfigAndVisual(unittest.TestCase):
         self.assertEqual(cfg_inf_int.window_seconds, 600.0)
 
         # MXU globalOptionValues path exercises _coerce_int / _coerce_float too.
-        gameptagent_override = network_reconnect_override_from_gameptagent_config(
+        mxu_override = network_reconnect_override_from_mxu_config(
             {
                 "globalOptionValues": {
                     "NetworkReconnect": {"type": "switch", "value": True},
@@ -565,8 +572,8 @@ class TestNetworkReconnectConfigAndVisual(unittest.TestCase):
                 }
             }
         )
-        self.assertEqual(gameptagent_override["max_retries"], 3)
-        self.assertEqual(gameptagent_override["max_wait_seconds"], 90)
+        self.assertEqual(mxu_override["max_retries"], 3)
+        self.assertEqual(mxu_override["max_wait_seconds"], 90)
 
 
 class TestNetworkReconnectStateMachine(unittest.TestCase):
@@ -623,7 +630,7 @@ class TestNetworkReconnectStateMachine(unittest.TestCase):
             "title_start": {TITLE_BTN_ROI: [OCRHit("开始游戏", (580, 575, 120, 30))]},
             "title_enter": {TITLE_BTN_ROI: [OCRHit("进入游戏", (580, 575, 120, 30))]},
             "monthly_card": {POPUP_DISMISS_ROI: [OCRHit("点击空白处领取奖励", (500, 620, 280, 36))]},
-            "world": {TOP_RIGHT_HUD_ROI: [OCRHit("活动中心", (950, 25, 80, 26))]},
+            "world": {NAMES_ROI: [OCRHit("活动中心", (950, 25, 80, 26))]},
         }
         rt = _make_stub_runtime(
             frames_fn=lambda: seq.pop(0) if seq else "world",
@@ -662,7 +669,7 @@ class TestNetworkReconnectStateMachine(unittest.TestCase):
         state = {"seq": []}
         ocr_map = {
             "disconnect": self._disconnect_ocr(),
-            "world": {TOP_RIGHT_HUD_ROI: [OCRHit("活动中心", (950, 25, 80, 26))]},
+            "world": {NAMES_ROI: [OCRHit("活动中心", (950, 25, 80, 26))]},
         }
         rt = _make_stub_runtime(
             frames_fn=lambda: state["seq"].pop(0) if state["seq"] else "world",
@@ -740,7 +747,7 @@ class TestNetworkReconnectStateMachine(unittest.TestCase):
             frames_fn=_slow_capture,
             ocr_map={
                 "disconnect": self._disconnect_ocr(),
-                "world": {TOP_RIGHT_HUD_ROI: [OCRHit("活动中心", (950, 25, 80, 26))]},
+                "world": {NAMES_ROI: [OCRHit("活动中心", (950, 25, 80, 26))]},
             },
             clock=clock,
             clicks=clicks,
@@ -838,14 +845,15 @@ class TestNetworkReconnectStateMachine(unittest.TestCase):
             world_tagged,
             world_tagged,
         ]
+        buttons = hud_roi(NAMES_ROI, hs)
         ocr_map = {
             "modal_219": {
                 NETWORK_MODAL_ROI: garbled_219_hits,
                 # Even if blurred HUD text were present behind the modal, visual guard blocks ready.
-                TOP_RIGHT_HUD_ROI: [OCRHit("活动中心", (1020, 25, 60, 26))],
+                buttons: [OCRHit("活动中心", (1020, 25, 60, 26))],
             },
             "world": {
-                TOP_RIGHT_HUD_ROI: [OCRHit("活动中心", (1020, 25, 60, 26))],
+                buttons: [OCRHit("活动中心", (1020, 25, 60, 26))],
             },
         }
         rt = _make_stub_runtime(
@@ -885,7 +893,7 @@ class TestNetworkReconnectStateMachine(unittest.TestCase):
         )
 
         # 2. _is_main_world_ready blocks false ready when a 21:9 modal is visible even if
-        #    blurred HUD text or Tab icon matches behind it, and passes anchor="hud" on clean frames.
+        #    blurred HUD text or Tab icon matches behind it.
         blurred_vision = SimpleNamespace(
             tool_tab_ready=True,
             rod_action_ready=False,
@@ -893,23 +901,7 @@ class TestNetworkReconnectStateMachine(unittest.TestCase):
             is_fishing_rod_equipped=lambda _fr: False,
         )
         self.assertFalse(_is_main_world_ready(rt, modal_tagged, fishing_vision=blurred_vision))
-        seen_anchors.clear()
-        ocr_map_bl = {
-            "world_bl": {BOTTOM_LEFT_HUD_ROI: [OCRHit("显示鼠标", (40, 660, 70, 24))]},
-        }
-        rt_bl = _make_stub_runtime(
-            frames_fn=lambda: _tag(world_frame, "world_bl"),
-            ocr_map=ocr_map_bl,
-            clock=clock,
-            clicks=clicks,
-            logs=logs,
-            diagnostics=diags,
-            horizontal_scale=hs,
-            ocr_anchors=seen_anchors,
-        )
-        self.assertTrue(_is_main_world_ready(rt_bl, _tag(world_frame, "world_bl")))
-        self.assertIn((TOP_RIGHT_HUD_ROI, "hud"), seen_anchors)
-        self.assertIn((BOTTOM_LEFT_HUD_ROI, "hud"), seen_anchors)
+        self.assertTrue(_is_main_world_ready(rt, world_tagged))
 
         # 3. Full NetworkReconnectGuard.check_and_recover with require_visual_hint=True on 21:9.
         seen_anchors.clear()
@@ -921,7 +913,7 @@ class TestNetworkReconnectStateMachine(unittest.TestCase):
         self.assertIsInstance(res, NetworkRecovered)
         self.assertEqual(clicks[0], (expected_click_x, RIGHT_RECONNECT_FALLBACK_XY[1], True))
         self.assertIn((NETWORK_MODAL_ROI, "panel"), seen_anchors)
-        self.assertIn((TOP_RIGHT_HUD_ROI, "hud"), seen_anchors)
+        self.assertIn((buttons, "world"), seen_anchors)
         self.assertEqual(diags, [])
 
 
@@ -1110,7 +1102,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         self.assertEqual(res.outcome, "network_failed")
 
     def test_start_game_aborts_and_returns_false_on_fatal_network_error(self) -> None:
-        from gameptagent.agent.action import start_game as sg_mod
+        from maapetit.agent.action import start_game as sg_mod
 
         modal_frame = _synth_network_modal_frame()
         fake_tasker = SimpleNamespace(stopping=False, post_stop=Mock())
@@ -1141,7 +1133,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
             diagnostic=Mock(),
         )
         action = sg_mod.StartGameAction()
-        argv = SimpleNamespace(node_name="GamePtAgent_StartGame", custom_action_param='{"timeout": 60}')
+        argv = SimpleNamespace(node_name="MaaPetit_StartGame", custom_action_param='{"timeout": 60}')
         t_val = {"t": 100.0}
         with (
             patch.object(sg_mod, "Runtime", return_value=fake_rt),
@@ -1200,7 +1192,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         self.assertEqual(g_kw._config.max_retries, 5)
 
     def test_check_and_recover_or_handback_and_start_game_dual_stages(self) -> None:
-        from gameptagent.agent.action import start_game as sg_mod
+        from maapetit.agent.action import start_game as sg_mod
 
         clock = {"t": 0.0}
         clicks, logs, diags = [], [], []
@@ -1261,7 +1253,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         ):
             sg_mod.StartGameAction().run(
                 fake_ctx,
-                SimpleNamespace(node_name="GamePtAgent_StartGame", custom_action_param='{"timeout": 60}'),
+                SimpleNamespace(node_name="MaaPetit_StartGame", custom_action_param='{"timeout": 60}'),
             )
         self.assertEqual(seen_update_frames, [hb_frame])
         fake_rt0.click_box.assert_called_once()
@@ -1299,7 +1291,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         ):
             ok45 = sg_mod.StartGameAction().run(
                 fake_ctx,
-                SimpleNamespace(node_name="GamePtAgent_StartGame", custom_action_param='{"timeout": 60}'),
+                SimpleNamespace(node_name="MaaPetit_StartGame", custom_action_param='{"timeout": 60}'),
             )
         self.assertTrue(ok45)
         self.assertEqual(stage45_calls["n"], 3)
@@ -1310,7 +1302,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
             self.assertNotEqual(call.args[0], ("验证码", "密码登录", "扫码登录"))
 
     def test_make_reel_network_checker_maps_all_four_outcomes(self) -> None:
-        from gameptagent.agent import fishing_shared as fs
+        from maapetit.agent import fishing_shared as fs
 
         frame = np.zeros((16, 16, 3), dtype=np.uint8)
         fatal_msgs: list[str] = []
@@ -1334,7 +1326,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         self.assertEqual(fatal_msgs, ["超时失败"])
 
     def test_default_clock_honors_monkeypatched_task_time_monotonic(self) -> None:
-        from gameptagent.agent import network_recovery as nr_mod
+        from maapetit.agent import network_recovery as nr_mod
 
         clock = {"t": 50.0}
         clicks, logs, diags = [], [], []
@@ -1366,7 +1358,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         cross_bridge,
         estimate_pose=None,
     ):
-        from gameptagent.agent.action import bazaar_bridge_fishing as bf_mod
+        from maapetit.agent.action import bazaar_bridge_fishing as bf_mod
 
         dummy_frame = np.zeros((16, 16, 3), dtype=np.uint8)
         rt = SimpleNamespace(
@@ -1408,7 +1400,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
             patch.object(action, "_navigate_to_spot", side_effect=navigate_to_spot),
             patch.object(action, "_fish_current_spot", fish_current_spot),
             patch.object(action, "_cross_bridge_to_opposite_bank", cross_bridge),
-            patch("gameptagent.agent.telemetry.record_task_metrics"),
+            patch("maapetit.agent.telemetry.record_task_metrics"),
         ]
         if estimate_pose is not None:
             patches.append(patch.object(action, "_estimate_pose", return_value=estimate_pose))
@@ -1419,7 +1411,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         return ok, dismiss_mock, tracker
 
     def test_bazaar_nav_recovery_skips_popup_dismiss_and_fatal_sets_stop_patrol(self) -> None:
-        from gameptagent.agent.action import bazaar_bridge_fishing as bf_mod
+        from maapetit.agent.action import bazaar_bridge_fishing as bf_mod
 
         dummy_frame = np.zeros((16, 16, 3), dtype=np.uint8)
         init_pose = bf_mod.BazaarPose(x=-200.0, y=-250.0, yaw_deg=0.0, inliers=20, keyframe="south")
@@ -1463,7 +1455,7 @@ class TestFishingAndStartGameNetworkIntegration(unittest.TestCase):
         self.assertEqual(tracker_fat.finish.call_args.kwargs.get("status"), "interrupted")
 
     def test_bazaar_cross_bridge_recovery_skips_popup_dismiss_and_updates_next_pose(self) -> None:
-        from gameptagent.agent.action import bazaar_bridge_fishing as bf_mod
+        from maapetit.agent.action import bazaar_bridge_fishing as bf_mod
 
         dummy_frame = np.zeros((16, 16, 3), dtype=np.uint8)
         south_pose = bf_mod.BazaarPose(x=-200.0, y=-250.0, yaw_deg=0.0, inliers=20, keyframe="south")

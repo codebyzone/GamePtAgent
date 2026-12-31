@@ -37,14 +37,14 @@ vi.mock('../src/services/taskStopService', () => ({
   stopInstanceTasks: mocks.stopInstanceTasks,
 }));
 
-vi.mock('@/components/connection/callbackCache', () => ({
+vi.mock('@/services/callbackCache', () => ({
   startGlobalCallbackListener: vi.fn(async () => undefined),
   waitForCtrlResult: vi.fn(async () => 'succeeded'),
   waitForResResult: vi.fn(async () => 'succeeded'),
 }));
 
-vi.mock('@/utils/controller', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../src/utils/controller')>();
+vi.mock('@/services/controller', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/services/controller')>();
   return {
     ...actual,
     connectPreferredController: vi.fn(async () => ({
@@ -89,7 +89,7 @@ import { EXPLORATION_INSTANCE_ID } from '../src/types/exploration';
 function makeInterface(): ProjectInterface {
   return {
     interface_version: 2,
-    name: 'GamePtAgent',
+    name: 'MaaPetit',
     version: '0.3.0-beta.4',
     controller: [
       {
@@ -112,21 +112,21 @@ function makeInterface(): ProjectInterface {
             name: 'Windowed16x9',
             label: '16:9 窗口',
             pipeline_override: {
-              GamePtAgent_DisplayProfile: { custom_action_param: { profile: 'Windowed16x9' } },
+              MaaPetit_DisplayProfile: { custom_action_param: { profile: 'Windowed16x9' } },
             },
           },
           {
             name: 'Fullscreen16x10',
             label: '16:10 全屏',
             pipeline_override: {
-              GamePtAgent_DisplayProfile: { custom_action_param: { profile: 'Fullscreen16x10' } },
+              MaaPetit_DisplayProfile: { custom_action_param: { profile: 'Fullscreen16x10' } },
             },
           },
           {
             name: 'Ultrawide',
             label: '21:9 超宽屏',
             pipeline_override: {
-              GamePtAgent_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
+              MaaPetit_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
             },
           },
         ],
@@ -140,14 +140,14 @@ function makeInterface(): ProjectInterface {
             name: 'Pause',
             label: '暂停',
             pipeline_override: {
-              GamePtAgent_FocusLost: { custom_action_param: { mode: 'pause' } },
+              MaaPetit_FocusLost: { custom_action_param: { mode: 'pause' } },
             },
           },
           {
             name: 'Return',
             label: '切回',
             pipeline_override: {
-              GamePtAgent_FocusLost: { custom_action_param: { mode: 'return' } },
+              MaaPetit_FocusLost: { custom_action_param: { mode: 'return' } },
             },
           },
         ],
@@ -160,14 +160,14 @@ function makeInterface(): ProjectInterface {
             name: 'Yes',
             label: '开',
             pipeline_override: {
-              GamePtAgent_Exploration: { custom_action_param: { dialogue: true } },
+              MaaPetit_Exploration: { custom_action_param: { dialogue: true } },
             },
           },
           {
             name: 'No',
             label: '关',
             pipeline_override: {
-              GamePtAgent_Exploration: { custom_action_param: { dialogue: false } },
+              MaaPetit_Exploration: { custom_action_param: { dialogue: false } },
             },
           },
         ],
@@ -208,7 +208,7 @@ describe('explorationService post-sync display profile handling', () => {
       backendOS: 'windows',
       maaInitialized: false,
       maaVersion: null,
-      basePath: 'C:/GamePtAgent',
+      basePath: 'C:/MaaPetit',
       language: 'zh-CN',
       interfaceTranslations: {},
       tcpCompatMode: false,
@@ -270,7 +270,7 @@ describe('explorationService post-sync display profile handling', () => {
       ];
       const overrides = JSON.parse(tasks[0].pipeline_override) as Record<string, unknown>[];
       expect(overrides).toContainEqual({
-        GamePtAgent_DisplayProfile: { custom_action_param: { profile: expectedProfile } },
+        MaaPetit_DisplayProfile: { custom_action_param: { profile: expectedProfile } },
       });
       expect(tasks[0].pipeline_override).not.toContain('Windowed16x9');
       expect(envs.PI_CLIENT_MAAFW_VERSION).toBe('v5.2.0');
@@ -299,7 +299,7 @@ describe('explorationService post-sync display profile handling', () => {
       Array<{ pipeline_override: string }>,
     ];
     expect(JSON.parse(tasks[0].pipeline_override)).toContainEqual({
-      GamePtAgent_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
+      MaaPetit_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
     });
 
     stopMonitor = monitorExploration();
@@ -344,10 +344,10 @@ describe('explorationService post-sync display profile handling', () => {
     ];
     const secondOverrides = JSON.parse(secondTasks[0].pipeline_override) as Record<string, unknown>[];
     expect(secondOverrides).toContainEqual({
-      GamePtAgent_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
+      MaaPetit_DisplayProfile: { custom_action_param: { profile: 'Ultrawide' } },
     });
     expect(secondOverrides).toContainEqual({
-      GamePtAgent_FocusLost: { custom_action_param: { mode: 'return' } },
+      MaaPetit_FocusLost: { custom_action_param: { mode: 'return' } },
     });
 
     // Next watcher pass stays stable with no additional restart.

@@ -1,17 +1,24 @@
 {
-  "GamePtAgent_SixFishing": {
+  "MaaPetit_SixFishing": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gameptagent.pond_route",
+    "custom_action": "maapetit.pond_route",
     "custom_action_param": {
       "laps": 0,
       "max_catches": 0,
+      "no_catch_stop_minutes": 0,
+      "custom_max_duration_minutes": 0,
       "auto_eat": true,
       "record_harvest": true,
+      "auto_claim_footprints": false,
+      "auto_claim_footprints_mode": "realtime",
+      "auto_claim_footprints_time": "05:50",
+      "auto_claim_footprints_interval_minutes": 60,
       "cast_strategy": "predictive_flick",
       "target_quality": "all",
       "fast_aim": true,
       "travel_food": true,
+      "recovery_attempts": 10,
       "route_only": false,
       "fast_bite": true,
       "six_debug": false
@@ -20,10 +27,10 @@
     "pre_delay": 0,
     "post_delay": 0
   },
-  "GamePtAgent_SixCalibration": {
+  "MaaPetit_SixCalibration": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "gameptagent.pond_route",
+    "custom_action": "maapetit.pond_route",
     "custom_action_param": {
       "calibration": "auto_all",
       "six_debug": false

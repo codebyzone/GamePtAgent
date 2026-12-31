@@ -14,7 +14,7 @@ import {
 } from './utils/pairingUrl';
 import { classifyWebHeartbeat } from './utils/webHeartbeat';
 import { applyTheme, registerCustomAccent, resolveThemeMode } from './themes';
-import { loadWebUIAppearance } from './services/appearanceStorage';
+import { loadWebUIAppearance } from '@/stores/appearanceStorage';
 import ReactDOM from 'react-dom/client';
 import { AppTooltipProvider } from './components/ui/Tooltip';
 import '@fontsource-variable/noto-sans-sc';
@@ -27,7 +27,7 @@ import { installControlMotion } from './utils/controlMotion';
 import i18n from './i18n';
 import { useTranslation } from 'react-i18next';
 import './index.css';
-import './gameptagent.css';
+import './maapetit.css';
 
 // The overlay WebViews share this entry but never mount the desktop workspace.
 // Keep its page modules and their data out of the overlay startup graph.
@@ -101,8 +101,8 @@ class MinimapErrorBoundary extends React.Component<
 }
 
 if (isFishingOverlay) {
-  document.documentElement.classList.add('gameptagent-overlay-window');
-  document.body.classList.add('gameptagent-overlay-window');
+  document.documentElement.classList.add('maapetit-overlay-window');
+  document.body.classList.add('maapetit-overlay-window');
 } else if (isMinimapWindow) {
   document.documentElement.classList.add('minimap-transparent');
 } else if (!isDebugOverlay) {
@@ -197,6 +197,23 @@ function BrowserSession() {
         body: JSON.stringify(rawCode.trim()), signal: AbortSignal.timeout(15000),
       });
       if (response.status === 204) {
+        // 配对已登记，但反代可能吞掉 Set-Cookie；先确认浏览器确实拿到会话再刷新。
+        let sessionReady = false;
+        try {
+          const probe = await fetch('/api/heartbeat', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+          sessionReady = probe.status === 200;
+        } catch {
+          sessionReady = false;
+        }
+        if (!sessionReady) {
+          setInvite((prev) => applyPairSubmitOutcome(prev, {
+            submittedVersion,
+            fromInvite,
+            sessionReady: false,
+            outcome: 'cookieMissing',
+          }));
+          return;
+        }
         reloading = true;
         initialPairingInvite = null;
         setInvite((prev) => applyPairSubmitOutcome(prev, {
@@ -246,7 +263,7 @@ function BrowserSession() {
   return (
     <main className="grid min-h-screen place-items-center bg-bg-primary p-4 text-text-primary">
       <div className="mp-card w-full max-w-sm space-y-4 rounded-2xl p-6">
-        <h1 className="text-xl font-bold text-text-primary">GamePtAgent Web</h1>
+        <h1 className="text-xl font-bold text-text-primary">MaaPetit Web</h1>
         {status === 'error' || status === 'forbidden' ? <>
           <p role="alert" className="rounded-lg bg-error/10 p-3 text-xs leading-5 text-red-700 dark:text-error">
             {t(status === 'forbidden' ? 'webserver.originForbidden' : 'webserver.unavailable')}

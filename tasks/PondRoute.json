@@ -4,7 +4,7 @@
       "name": "six_fishing",
       "label": "$task.six_fishing.label",
       "description": "$task.six_fishing.description",
-      "entry": "GamePtAgent_SixFishing",
+      "entry": "MaaPetit_SixFishing",
       "group": [
         "periodic"
       ],
@@ -15,12 +15,17 @@
       "option": [
         "SixFishing_RouteOnly",
         "SixFishing_Settings",
+        "SixFishing_RecoveryAttempts",
         "SixFishing_Eat",
         "SixFishing_TravelFood",
         "SixFishing_TargetQuality",
+        "SixFishing_AutoRadiantScreenshot",
         "SixFishing_Strategy",
         "SixFishing_FastBite",
         "SixFishing_RecordHarvest",
+        "SixFishing_AutoClaimFootprints",
+        "SixFishing_AutoAcceptVisit",
+        "SixFishing_KnockSound",
         "SixFishing_Debug"
       ]
     },
@@ -28,7 +33,7 @@
       "name": "six_calibration",
       "label": "$task.six_calibration.label",
       "description": "$task.six_calibration.description",
-      "entry": "GamePtAgent_SixCalibration",
+      "entry": "MaaPetit_SixCalibration",
       "group": [
         "periodic"
       ],
@@ -53,7 +58,7 @@
           "name": "Yes",
           "label": "$option.SixFishing_RouteOnly.case.Yes.label",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "route_only": true
               }
@@ -64,7 +69,7 @@
           "name": "No",
           "label": "$option.SixFishing_RouteOnly.case.No.label",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "route_only": false
               }
@@ -93,13 +98,53 @@
           "pipeline_type": "int",
           "verify": "^(0|[1-9][0-9]{0,3})$",
           "pattern_msg": "$option.SixFishing_Settings.input.laps.pattern_msg"
+        },
+        {
+          "name": "no_catch_stop_minutes",
+          "label": "$option.SixFishing_Settings.input.no_catch_stop_minutes.label",
+          "default": "0",
+          "pipeline_type": "int",
+          "verify": "^(0|[1-9][0-9]{0,2})$",
+          "pattern_msg": "$option.SixFishing_Settings.input.no_catch_stop_minutes.pattern_msg"
+        },
+        {
+          "name": "max_duration_minutes",
+          "label": "$option.SixFishing_Settings.input.max_duration_minutes.label",
+          "default": "0",
+          "pipeline_type": "int",
+          "verify": "^(0|[1-9][0-9]{0,3})$",
+          "pattern_msg": "$option.SixFishing_Settings.input.max_duration_minutes.pattern_msg"
         }
       ],
       "pipeline_override": {
-        "GamePtAgent_SixFishing": {
+        "MaaPetit_SixFishing": {
           "custom_action_param": {
             "max_catches": "{max_catches}",
-            "laps": "{laps}"
+            "laps": "{laps}",
+            "no_catch_stop_minutes": "{no_catch_stop_minutes}",
+            "custom_max_duration_minutes": "{max_duration_minutes}"
+          }
+        }
+      }
+    },
+    "SixFishing_RecoveryAttempts": {
+      "type": "input",
+      "label": "$option.SixFishing_RecoveryAttempts.label",
+      "description": "$option.SixFishing_RecoveryAttempts.description",
+      "inputs": [
+        {
+          "name": "attempts",
+          "label": "$option.SixFishing_RecoveryAttempts.input.attempts.label",
+          "default": "10",
+          "pipeline_type": "int",
+          "verify": "^([1-9]|[12][0-9]|30)$",
+          "pattern_msg": "$option.SixFishing_RecoveryAttempts.input.attempts.pattern_msg"
+        }
+      ],
+      "pipeline_override": {
+        "MaaPetit_SixFishing": {
+          "custom_action_param": {
+            "recovery_attempts": "{attempts}"
           }
         }
       }
@@ -114,7 +159,7 @@
           "name": "Yes",
           "label": "$option.SixFishing_Eat.case.Yes.label",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "auto_eat": true
               }
@@ -125,7 +170,7 @@
           "name": "No",
           "label": "$option.SixFishing_Eat.case.No.label",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "auto_eat": false
               }
@@ -144,7 +189,7 @@
           "name": "Yes",
           "label": "$option.SixFishing_TravelFood.case.Yes.label",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "travel_food": true
               }
@@ -155,7 +200,7 @@
           "name": "No",
           "label": "$option.SixFishing_TravelFood.case.No.label",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "travel_food": false
               }
@@ -173,7 +218,7 @@
           "name": "all",
           "label": "$option.Fishing_TargetQuality.case.all",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "target_quality": "all"
               }
@@ -184,7 +229,7 @@
           "name": "gold_priority",
           "label": "$option.Fishing_TargetQuality.case.gold_priority",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "target_quality": "gold_priority"
               }
@@ -195,9 +240,95 @@
           "name": "gold_only",
           "label": "$option.CoastalFishing_TargetQuality.case.gold_only",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "target_quality": "gold_only"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SixFishing_AutoRadiantScreenshot": {
+      "type": "switch",
+      "advanced": true,
+      "label": "$option.CoastalFishing_AutoRadiantScreenshot.label",
+      "description": "$option.CoastalFishing_AutoRadiantScreenshot.description",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "SixFishing_RadiantScreenshotDir",
+            "SixFishing_RadiantScreenshotMaskUid"
+          ],
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "auto_radiant_screenshot": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "auto_radiant_screenshot": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SixFishing_RadiantScreenshotDir": {
+      "type": "input",
+      "label": "$option.CoastalFishing_RadiantScreenshotDir.label",
+      "description": "$option.CoastalFishing_RadiantScreenshotDir.description",
+      "inputs": [
+        {
+          "name": "directory",
+          "default": "",
+          "placeholder": "screenshots/fishing",
+          "input_type": "directory",
+          "pipeline_type": "string"
+        }
+      ],
+      "pipeline_override": {
+        "MaaPetit_SixFishing": {
+          "custom_action_param": {
+            "radiant_screenshot_dir": "{directory}"
+          }
+        }
+      }
+    },
+    "SixFishing_RadiantScreenshotMaskUid": {
+      "type": "switch",
+      "label": "$option.CoastalFishing_RadiantScreenshotMaskUid.label",
+      "description": "$option.CoastalFishing_RadiantScreenshotMaskUid.description",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "radiant_screenshot_mask_uid": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "radiant_screenshot_mask_uid": false
               }
             }
           }
@@ -213,7 +344,7 @@
           "name": "flick_cast",
           "label": "$option.SixFishing_Strategy.case.flick_cast.label",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "cast_strategy": "predictive_flick"
               }
@@ -224,7 +355,7 @@
           "name": "center_recheck",
           "label": "$option.SixFishing_Strategy.case.center_recheck.label",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "cast_strategy": "center_recheck"
               }
@@ -235,7 +366,7 @@
           "name": "adaptive_flick",
           "label": "$option.SixFishing_Strategy.case.adaptive_flick.label",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "cast_strategy": "adaptive_flick"
               }
@@ -254,7 +385,7 @@
           "name": "Yes",
           "label": "$option.SixFishing_FastBite.case.Yes.label",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "fast_bite": true
               }
@@ -265,7 +396,7 @@
           "name": "No",
           "label": "$option.SixFishing_FastBite.case.No.label",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "fast_bite": false
               }
@@ -285,7 +416,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "record_harvest": true
               }
@@ -296,7 +427,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "record_harvest": false
               }
@@ -304,6 +435,252 @@
           }
         }
       ]
+    },
+    "SixFishing_AutoClaimFootprints": {
+      "type": "switch",
+      "advanced": true,
+      "label": "$option.Fishing_AutoClaimFootprints.label",
+      "description": "$option.CoastalFishing_AutoClaimFootprints.description",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "SixFishing_AutoClaimFootprintsMode"
+          ],
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "auto_claim_footprints": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "auto_claim_footprints": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SixFishing_AutoClaimFootprintsMode": {
+      "type": "select",
+      "label": "$option.Fishing_AutoClaimFootprintsMode.label",
+      "description": "$option.Fishing_AutoClaimFootprintsMode.description",
+      "default_case": "realtime",
+      "cases": [
+        {
+          "name": "realtime",
+          "label": "$option.Fishing_AutoClaimFootprintsMode.case.realtime",
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "auto_claim_footprints_mode": "realtime"
+              }
+            }
+          }
+        },
+        {
+          "name": "scheduled",
+          "label": "$option.Fishing_AutoClaimFootprintsMode.case.scheduled",
+          "option": [
+            "SixFishing_AutoClaimFootprintsTime"
+          ],
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "auto_claim_footprints_mode": "scheduled"
+              }
+            }
+          }
+        },
+        {
+          "name": "periodic",
+          "label": "$option.Fishing_AutoClaimFootprintsMode.case.periodic",
+          "option": [
+            "SixFishing_AutoClaimFootprintsInterval"
+          ],
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "auto_claim_footprints_mode": "periodic"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SixFishing_AutoClaimFootprintsTime": {
+      "type": "input",
+      "label": "$option.Fishing_AutoClaimFootprintsTime.label",
+      "description": "$option.Fishing_AutoClaimFootprintsTime.description",
+      "inputs": [
+        {
+          "name": "time",
+          "label": "$option.Fishing_AutoClaimFootprintsTime.input.time.label",
+          "default": "05:50",
+          "placeholder": "05:50",
+          "input_type": "time",
+          "pipeline_type": "string",
+          "verify": "^\\s*(?:[01]?[0-9]|2[0-3]):[0-5][0-9]\\s*$",
+          "pattern_msg": "$option.Fishing_AutoClaimFootprintsTime.pattern_msg"
+        }
+      ],
+      "pipeline_override": {
+        "MaaPetit_SixFishing": {
+          "custom_action_param": {
+            "auto_claim_footprints_time": "{time}"
+          }
+        }
+      }
+    },
+    "SixFishing_AutoClaimFootprintsInterval": {
+      "type": "select",
+      "label": "$option.Fishing_AutoClaimFootprintsInterval.label",
+      "description": "$option.Fishing_AutoClaimFootprintsInterval.description",
+      "default_case": "hourly",
+      "cases": [
+        {
+          "name": "hourly",
+          "label": "$option.Fishing_AutoClaimFootprintsInterval.case.hourly",
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "auto_claim_footprints_interval_minutes": 60
+              }
+            }
+          }
+        },
+        {
+          "name": "half_hourly",
+          "label": "$option.Fishing_AutoClaimFootprintsInterval.case.half_hourly",
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "auto_claim_footprints_interval_minutes": 30
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SixFishing_AutoAcceptVisit": {
+      "type": "switch",
+      "advanced": true,
+      "label": "$option.InlandLakeFishing_AutoAcceptVisit.label",
+      "description": "$option.SixFishing_AutoAcceptVisit.description",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "SixFishing_VisitWhitelist"
+          ],
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "auto_accept_visit": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "auto_accept_visit": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SixFishing_VisitWhitelist": {
+      "type": "input",
+      "label": "$option.InlandLakeFishing_VisitWhitelist.label",
+      "description": "$option.SixFishing_VisitWhitelist.description",
+      "inputs": [
+        {
+          "name": "keywords",
+          "label": "$option.InlandLakeFishing_VisitWhitelist.input.keywords.label",
+          "default": "",
+          "placeholder": "$option.InlandLakeFishing_VisitWhitelist.input.keywords.placeholder"
+        }
+      ],
+      "pipeline_override": {
+        "MaaPetit_SixFishing": {
+          "custom_action_param": {
+            "visit_whitelist": "{keywords}"
+          }
+        }
+      }
+    },
+    "SixFishing_KnockSound": {
+      "type": "switch",
+      "advanced": true,
+      "label": "$option.InlandLakeFishing_KnockSound.label",
+      "description": "$option.SixFishing_KnockSound.description",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "$option.common.on",
+          "option": [
+            "SixFishing_KnockSoundWait"
+          ],
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "knock_sound_gate": true
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "$option.common.off",
+          "pipeline_override": {
+            "MaaPetit_SixFishing": {
+              "custom_action_param": {
+                "knock_sound_gate": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SixFishing_KnockSoundWait": {
+      "type": "input",
+      "label": "$option.InlandLakeFishing_KnockSoundWait.label",
+      "description": "$option.SixFishing_KnockSoundWait.description",
+      "inputs": [
+        {
+          "name": "seconds",
+          "label": "$option.InlandLakeFishing_KnockSoundWait.input.seconds.label",
+          "default": "8",
+          "placeholder": "8",
+          "pipeline_type": "int",
+          "verify": "^(?:[4-9]|1[0-9]|20)$",
+          "pattern_msg": "$option.InlandLakeFishing_KnockSoundWait.input.seconds.pattern_msg"
+        }
+      ],
+      "pipeline_override": {
+        "MaaPetit_SixFishing": {
+          "custom_action_param": {
+            "knock_silence_seconds": "{seconds}"
+          }
+        }
+      }
     },
     "SixFishing_Debug": {
       "type": "switch",
@@ -315,7 +692,7 @@
           "name": "Yes",
           "label": "$option.SixFishing_Debug.case.Yes.label",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "six_debug": true
               }
@@ -326,7 +703,7 @@
           "name": "No",
           "label": "$option.SixFishing_Debug.case.No.label",
           "pipeline_override": {
-            "GamePtAgent_SixFishing": {
+            "MaaPetit_SixFishing": {
               "custom_action_param": {
                 "six_debug": false
               }
@@ -345,7 +722,7 @@
           "name": "auto_all",
           "label": "$option.SixCalibration_Mode.case.auto_all.label",
           "pipeline_override": {
-            "GamePtAgent_SixCalibration": {
+            "MaaPetit_SixCalibration": {
               "custom_action_param": {
                 "calibration": "auto_all"
               }
@@ -356,7 +733,7 @@
           "name": "both",
           "label": "$option.SixCalibration_Mode.case.both.label",
           "pipeline_override": {
-            "GamePtAgent_SixCalibration": {
+            "MaaPetit_SixCalibration": {
               "custom_action_param": {
                 "calibration": "both"
               }
@@ -367,7 +744,7 @@
           "name": "camera",
           "label": "$option.SixCalibration_Mode.case.camera.label",
           "pipeline_override": {
-            "GamePtAgent_SixCalibration": {
+            "MaaPetit_SixCalibration": {
               "custom_action_param": {
                 "calibration": "camera"
               }
@@ -378,7 +755,7 @@
           "name": "aim",
           "label": "$option.SixCalibration_Mode.case.aim.label",
           "pipeline_override": {
-            "GamePtAgent_SixCalibration": {
+            "MaaPetit_SixCalibration": {
               "custom_action_param": {
                 "calibration": "aim"
               }
@@ -389,7 +766,7 @@
           "name": "pool1",
           "label": "$option.SixCalibration_Mode.case.pool1.label",
           "pipeline_override": {
-            "GamePtAgent_SixCalibration": {
+            "MaaPetit_SixCalibration": {
               "custom_action_param": {
                 "calibration": "pool1"
               }
@@ -400,7 +777,7 @@
           "name": "pool2",
           "label": "$option.SixCalibration_Mode.case.pool2.label",
           "pipeline_override": {
-            "GamePtAgent_SixCalibration": {
+            "MaaPetit_SixCalibration": {
               "custom_action_param": {
                 "calibration": "pool2"
               }
@@ -411,7 +788,7 @@
           "name": "pool3",
           "label": "$option.SixCalibration_Mode.case.pool3.label",
           "pipeline_override": {
-            "GamePtAgent_SixCalibration": {
+            "MaaPetit_SixCalibration": {
               "custom_action_param": {
                 "calibration": "pool3"
               }
@@ -430,7 +807,7 @@
           "name": "Yes",
           "label": "$option.SixCalibration_Debug.case.Yes.label",
           "pipeline_override": {
-            "GamePtAgent_SixCalibration": {
+            "MaaPetit_SixCalibration": {
               "custom_action_param": {
                 "six_debug": true
               }
@@ -441,7 +818,7 @@
           "name": "No",
           "label": "$option.SixCalibration_Debug.case.No.label",
           "pipeline_override": {
-            "GamePtAgent_SixCalibration": {
+            "MaaPetit_SixCalibration": {
               "custom_action_param": {
                 "six_debug": false
               }

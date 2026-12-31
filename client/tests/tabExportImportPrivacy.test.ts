@@ -4,7 +4,7 @@ import {
   buildTabConfigExportText,
   importTabConfigFromText,
   materializeImportedTabTasks,
-} from '@/utils/tabExportImport';
+} from '@/features/tasks/tabExportImport';
 
 const privacyOptions: Record<string, OptionDefinition> = {
   ShopItemScan_PublishIdentity: {
@@ -60,23 +60,23 @@ const privacyOptions: Record<string, OptionDefinition> = {
 
 const testInterface: ProjectInterface = {
   interface_version: 2,
-  name: 'GamePtAgent',
+  name: 'MaaPetit',
   controller: [{ name: 'petit_windows', type: 'Win32' }],
   resource: [{ name: 'default', path: ['./resource'] }],
   task: [
     {
       name: 'start_game',
-      entry: 'GamePtAgent_StartGame',
+      entry: 'MaaPetit_StartGame',
       option: ['StartGameProgram', 'StartGameTimeout'],
     },
     {
       name: 'shop_item_scan',
-      entry: 'GamePtAgent_ShopItemScan',
+      entry: 'MaaPetit_ShopItemScan',
       option: ['ShopItemScan_PublishIdentity'],
     },
     {
       name: 'redeem_codes',
-      entry: 'GamePtAgent_RedeemCodes',
+      entry: 'MaaPetit_RedeemCodes',
       option: ['Redeem_Codes'],
     },
   ],
@@ -172,12 +172,12 @@ describe('tab share privacy filtering', () => {
 
     const exported = await buildTabConfigExportText(
       instance,
-      'GamePtAgent',
+      'MaaPetit',
       undefined,
       undefined,
       privacyOptions,
     );
-    const { payload } = await importTabConfigFromText('GamePtAgent', exported);
+    const { payload } = await importTabConfigFromText('MaaPetit', exported);
     const serialized = JSON.stringify(payload);
 
     for (const secret of [
@@ -209,7 +209,7 @@ describe('tab share privacy filtering', () => {
     });
 
     // Materializing the imported share initializes omitted options cleanly to empty defaults.
-    const { tasks } = materializeImportedTabTasks(payload.selectedTasks, testInterface, 'GamePtAgent');
+    const { tasks } = materializeImportedTabTasks(payload.selectedTasks, testInterface, 'MaaPetit');
     expect(tasks[0].optionValues.StartGameProgram).toEqual({
       type: 'input',
       values: { path: '' },

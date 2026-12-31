@@ -6,9 +6,9 @@ import {
   connectPreferredController,
   requiresUnlockedWorkstation,
   resolvePreferredController,
-} from '@/utils/controller';
+} from './controller';
 import { computeResourcePaths } from '@/utils/resourcePath';
-import { generateTaskPipelineOverride } from '@/utils/pipelineOverride';
+import { generateTaskPipelineOverride } from '@/tasks';
 import { buildPiEnvVars } from '@/utils/piEnv';
 import { getInterfaceLangKey } from '@/i18n';
 import { isTauri } from '@/utils/paths';
@@ -17,12 +17,12 @@ import {
   waitForCtrlResult,
   waitForResResult,
   waitForTaskResult,
-} from '@/components/connection/callbackCache';
+} from './callbackCache';
 import { maaService } from './maaService';
 import { dailyWindowReserved, reserveDailyWindow } from './explorationService';
 import { stopInstanceTasks, type RunCleanup } from './taskStopService';
 
-export const MINIMAP_NAV_INSTANCE_ID = 'gameptagent-minimap-nav';
+export const MINIMAP_NAV_INSTANCE_ID = 'maapetit-minimap-nav';
 const INSTANCE_ID = MINIMAP_NAV_INSTANCE_ID;
 
 type AllStatesSnapshot = Awaited<ReturnType<typeof maaService.getAllStates>>;
@@ -48,7 +48,7 @@ function hasOtherRunningBackendInstance(backend: AllStatesSnapshot): boolean {
 function isAnotherTaskStarting(): boolean {
   return (
     typeof document !== 'undefined'
-    && document.documentElement?.dataset?.gameptagentStarting === 'yes'
+    && document.documentElement?.dataset?.maapetitStarting === 'yes'
   );
 }
 
@@ -183,7 +183,7 @@ async function runMinimapNav(signal: AbortSignal): Promise<void> {
       maaVersion: latest.maaVersion,
       translations: latest.interfaceTranslations[getInterfaceLangKey(latest.language)],
     });
-    latest.registerEntryTaskName('GamePtAgent_MinimapGoto', '小地图定点寻路测试');
+    latest.registerEntryTaskName('MaaPetit_MinimapGoto', '小地图定点寻路测试');
     const baseOverrides = generateTaskPipelineOverride(
       task,
       pi,
@@ -195,7 +195,7 @@ async function runMinimapNav(signal: AbortSignal): Promise<void> {
       INSTANCE_ID,
       [
         {
-          entry: 'GamePtAgent_MinimapGoto',
+          entry: 'MaaPetit_MinimapGoto',
           task_name: 'minimap_goto',
           selected_task_id: INSTANCE_ID,
           pipeline_override: baseOverrides,

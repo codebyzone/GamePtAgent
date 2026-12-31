@@ -5,14 +5,14 @@ import {
   BenchmarkSection,
   benchmarkErrorMessage,
   selectedDirectMLDevice,
-} from '@/components/settings/system/BenchmarkSection';
-import { resolveSettingsTarget, settingsPages } from '@/components/settings/navigation';
+} from '@/features/settings/system/BenchmarkSection';
+import { resolveSettingsTarget, settingsPages } from '@/features/settings/navigation';
 
-const STORAGE_KEY = 'gameptagent.inference-benchmark.v1';
+const STORAGE_KEY = 'maapetit.inference-benchmark.v1';
 
 const report = {
   schema_version: 1,
-  tool: 'gameptagent.benchmark',
+  tool: 'maapetit.benchmark',
   generated_at: '2026-12-23T19:00:00+08:00',
   environment: {
     app_version: '0.3.0-beta.4',

@@ -21,14 +21,14 @@ jobs:
       - uses: MirrorChyan/uploading-action@v1
         with:
           filetype: latest-release
-          filename: GamePtAgent-v*-win-x86_64.zip
-          mirrorchyan_rid: GamePtAgent
+          filename: MaaPetit-v*-win-x86_64.zip
+          mirrorchyan_rid: MaaPetit
           tag: ${{ inputs.tag }}
 
           os: win
           arch: x64
 
           owner: architect9331
-          repo: GamePtAgent
+          repo: MaaPetit
           github_token: ${{ secrets.GITHUB_TOKEN }}
           upload_token: ${{ secrets.MirrorChyanUploadToken }}

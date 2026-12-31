@@ -1,5 +1,5 @@
 import { resolveMinimapStatus } from '@/windows/minimapStatus';
-import type { MinimapSnapshot } from '@/windows/minimapTypes';
+import type { MinimapSnapshot } from '@/types/minimap';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createElement } from 'react';
 import type { Root } from 'react-dom/client';
@@ -8,10 +8,10 @@ import { clearMocks, mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 import i18n from '@/i18n';
 import { makeWorkbenchDom, WorkbenchEvent } from './stubs/workbenchDom';
 import { formatMinimapPoseDisplay } from '@/windows/minimapPoseFormat';
-import { DEFAULT_MINIMAP_SETTINGS, type MinimapPose } from '@/windows/minimapTypes';
+import { DEFAULT_MINIMAP_SETTINGS, type MinimapPose } from '@/types/minimap';
 import type { ProjectInterface, SelectedTask } from '@/types/interface';
-import { initializeAllOptionValues } from '@/stores/helpers';
-import { generateTaskPipelineOverride } from '@/utils/pipelineOverride';
+import { initializeAllOptionValues } from '@/tasks/optionValues';
+import { generateTaskPipelineOverride } from '@/tasks/pipelineOverride';
 
 const basePose: MinimapPose = {
   x: 128.5,
@@ -83,7 +83,7 @@ describe('formatMinimapPoseDisplay', () => {
 describe('PlayerPositionCalibration global_option override compatibility', () => {
   const pi: ProjectInterface = {
     interface_version: 2,
-    name: 'GamePtAgent',
+    name: 'MaaPetit',
     controller: [{ name: 'Win32', type: 'Win32' }],
     resource: [{ name: 'Default', path: ['./resource'] }],
     global_option: ['PlayerPositionCalibration'],
@@ -95,7 +95,7 @@ describe('PlayerPositionCalibration global_option override compatibility', () =>
           {
             name: 'ImageRecognition',
             pipeline_override: {
-              GamePtAgent_PlayerPositionCalibration: {
+              MaaPetit_PlayerPositionCalibration: {
                 custom_action_param: { mode: 'image_recognition' },
               },
             },
@@ -103,7 +103,7 @@ describe('PlayerPositionCalibration global_option override compatibility', () =>
           {
             name: 'AxisIntersection',
             pipeline_override: {
-              GamePtAgent_PlayerPositionCalibration: {
+              MaaPetit_PlayerPositionCalibration: {
                 custom_action_param: { mode: 'axis_intersection' },
               },
             },
@@ -111,7 +111,7 @@ describe('PlayerPositionCalibration global_option override compatibility', () =>
         ],
       },
     },
-    task: [{ name: 'minimap_goto', entry: 'GamePtAgent_MinimapGoto' }],
+    task: [{ name: 'minimap_goto', entry: 'MaaPetit_MinimapGoto' }],
   };
 
   const task: SelectedTask = {
@@ -133,7 +133,7 @@ describe('PlayerPositionCalibration global_option override compatibility', () =>
       generateTaskPipelineOverride(task, pi, 'Win32', 'Default', initialized),
     ) as Array<Record<string, unknown>>;
     expect(defaultOverride).toContainEqual({
-      GamePtAgent_PlayerPositionCalibration: {
+      MaaPetit_PlayerPositionCalibration: {
         custom_action_param: { mode: 'image_recognition' },
       },
     });
@@ -144,7 +144,7 @@ describe('PlayerPositionCalibration global_option override compatibility', () =>
       }),
     ) as Array<Record<string, unknown>>;
     expect(axisOverride).toContainEqual({
-      GamePtAgent_PlayerPositionCalibration: {
+      MaaPetit_PlayerPositionCalibration: {
         custom_action_param: { mode: 'axis_intersection' },
       },
     });

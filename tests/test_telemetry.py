@@ -1,83 +1,207 @@
 """Offline regression tests for lightweight PII-free structured JSON telemetry."""
 from __future__ import annotations
 
+from contextvars import Context
+import json
+import math
 import os
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+import cv2
 import numpy as np
 
-from gameptagent.agent import fishing_shared as fs_mod
-from gameptagent.agent import telemetry as tm
-from gameptagent.agent.diagnostics import diagnostic_image
+from maapetit.agent import coastal_samples, diagnostics, task_video
+from maapetit.agent import fishing_shared as fs_mod
+from maapetit.agent import telemetry as tm
+from maapetit.agent.diagnostics import diagnostic_image, game_areas
+from maapetit.agent.game_view import parse_game_frame
+from maapetit.agent.task_control import task_session
+
+# A picture (width, height) and the part of it the game fills (left, top, width, height).
+BARS = (
+    ((1280, 800), (0, 40, 1280, 720)),  # bars above and below
+    ((2560, 1600), (0, 80, 2560, 1440)),
+    ((1720, 720), (220, 0, 1280, 720)),  # bars at the sides
+    ((3440, 1440), (440, 0, 2560, 1440)),
+    ((3440, 1440), (568, 0, 2304, 1440)),
+    ((1920, 1080), (96, 0, 1728, 1080)),
+    ((1280, 748), (0, 28, 1280, 720)),  # the title bar of a macOS window
+)
+
+
+def screen(width, height, *, uid):
+    """A drawn game screen with the phone open, with or without the UID in its two places.
+
+    Distances are in 1280x720 pixels, measured on recordings of the game at 16:9, 16:10 and 21:9.
+    """
+    scale = min(width / 1280, height / 720)
+    frame = np.full((height, width, 3), (90, 140, 70), dtype=np.uint8)
+
+    def fill(left, top, right, bottom, colour):
+        frame[math.floor(top):math.ceil(bottom), math.floor(left):math.ceil(right)] = colour
+
+    middle = height / 2
+    fill(96 * scale, middle - 303 * scale, 502 * scale, middle + 303 * scale, (212, 234, 236))
+    fill(124 * scale, middle - 235 * scale, 193 * scale, middle - 213 * scale, (60, 80, 90))  # the name
+    if uid:
+        aside = 12 if width / height < 1.7 else 0  # the phone sits a little further right at 16:10
+        fill((147 + aside) * scale, middle - 209.5 * scale, (253 + aside) * scale, middle - 194.5 * scale, (0, 0, 255))
+        fill(width - 133 * scale, height - 13 * scale, width - 36 * scale, height - 4 * scale, (0, 0, 255))
+    return frame
+
+
+def barred(size, area, *, uid, over_bar=0):
+    """The game in one ``area`` of a picture, black around it. ``over_bar`` is the brightness of
+    another window that lies over the first of the bars."""
+    (width, height), (left, top, w, h) = size, area
+    picture = np.zeros((height, width, 3), dtype=np.uint8)
+    picture[:, :max(0, left - 6)] = over_bar
+    picture[:max(0, top - 3), :] = over_bar
+    picture[top:top+h, left:left+w] = screen(w, h, uid=uid)
+    return picture
 
 
 class TestDiagnosticUidMask(unittest.TestCase):
-    def test_full_frame_masks_only_the_bottom_right_corner(self) -> None:
-        for width, height, expected in (
-            (1280, 720, [1140, 700, 140, 20]),
-            (1280, 800, [1140, 780, 140, 20]),
-            (1920, 1200, [1710, 1170, 210, 30]),
-            (2560, 1080, [2350, 1050, 210, 30]),
-            (1280, 5120, [1140, 5100, 140, 20]),
-        ):
+    def test_full_frame_masks_only_the_places_of_the_uid(self) -> None:
+        # The host (`diagnostic_images.rs`) and the client (`feedbackImages.test.ts`) read the same table.
+        table = Path(__file__).with_name("fixtures") / "uid_boxes.json"
+        for case in json.loads(table.read_text(encoding="utf-8")):
+            width, height = case["size"]
             with self.subTest(width=width, height=height):
+                self.assertEqual([list(area) for area in game_areas(width, height)], [part["area"] for part in case["parts"]])
                 frame = np.full((height, width, 3), 255, dtype=np.uint8)
-                image, box = diagnostic_image(frame)
-                self.assertEqual(box, expected)
-                x, y, w, h = expected
-                self.assertTrue((image[y:y+h, x:x+w] == 0).all())
-                self.assertEqual(np.count_nonzero(image == 0), w * h * 3)
+                image, boxes = diagnostic_image(frame)
+                self.assertEqual(boxes, [part[place] for part in case["parts"] for place in ("corner", "phone")])
+                expected = frame.copy()
+                for x, y, w, h in boxes:
+                    expected[y:y+h, x:x+w] = 0
+                np.testing.assert_array_equal(image, expected)
                 self.assertTrue((frame == 255).all())
+
+    def test_no_trace_of_the_uid_is_left_with_the_phone_open(self) -> None:
+        for width, height in (
+            (1280, 720), (1920, 1080), (1152, 720), (1920, 1200), (2560, 1600), (2560, 1080), (3440, 1440), (3840, 1600),
+        ):
+            shown, hidden = screen(width, height, uid=True), screen(width, height, uid=False)
+            view = parse_game_frame(shown)[0]
+            # Tasks see the picture squeezed to 1280x720; MaaFramework and the player save it as it is.
+            for kind, squeeze in (("as captured", lambda frame: frame), ("squeezed", view.normalize)):
+                with self.subTest(width=width, height=height, kind=kind):
+                    self.assertTrue((squeeze(shown) != squeeze(hidden)).any())
+                    np.testing.assert_array_equal(
+                        diagnostic_image(squeeze(shown))[0], diagnostic_image(squeeze(hidden))[0])
+
+    def test_no_trace_of_the_uid_is_left_between_bars(self) -> None:
+        for size, area in BARS:
+            with self.subTest(size=size, area=area):
+                shown, hidden = barred(size, area, uid=True), barred(size, area, uid=False)
+                view = parse_game_frame(shown)[0]
+                self.assertEqual((view.left, view.top, *view.content_size), area)
+                self.assertTrue((shown != hidden).any())
+                np.testing.assert_array_equal(diagnostic_image(shown)[0], diagnostic_image(hidden)[0])
+
+    def test_no_trace_of_the_uid_is_left_between_bars_the_parser_misses(self) -> None:
+        for size, area in BARS:
+            shown, hidden = (barred(size, area, uid=uid, over_bar=200) for uid in (True, False))
+            view = parse_game_frame(shown)[0]
+            self.assertEqual((view.left, view.top, *view.content_size), (0, 0, *size))
+            # The task gets the bars squeezed to 1280x720 along with the game.
+            for kind, squeeze in (("as captured", lambda frame: frame), ("squeezed", view.normalize)):
+                with self.subTest(size=size, area=area, kind=kind):
+                    self.assertTrue((squeeze(shown) != squeeze(hidden)).any())
+                    np.testing.assert_array_equal(
+                        diagnostic_image(squeeze(shown), capture_size=size)[0],
+                        diagnostic_image(squeeze(hidden), capture_size=size)[0])
+            with self.subTest(size=size, area=area, kind="task video"):
+                np.testing.assert_array_equal(
+                    task_video.render(shown, 1, 0, {}), task_video.render(hidden, 1, 0, {}))
+
+    def test_pictures_that_are_sent_hide_the_uid_when_the_parser_misses_the_bars(self) -> None:
+        class Thread:  # at once, and without the running task, like a real one
+            def __init__(self, target, args=(), kwargs=None, **_other):
+                self.start = lambda: Context().run(target, *args, **(kwargs or {}))
+
+        def uid_pixels(jpeg):
+            image = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR).astype(int)
+            return np.count_nonzero(image[..., 2] - image[..., 1] > 40)
+
+        context = SimpleNamespace(tasker=SimpleNamespace(stopping=True), get_node_data=lambda _name: None)
+        for size, area in BARS:
+            with (self.subTest(size=size, area=area), tempfile.TemporaryDirectory() as folder,
+                  task_session(context, 1) as session):
+                viewport, raw = session.parse_frame(barred(size, area, uid=True, over_bar=200))
+                frame = viewport.normalize(raw)
+                session.evidence.remember_frame(frame, session.generation)
+                with (patch.object(diagnostics, "data_directory", return_value=Path(folder)),
+                      patch.object(diagnostics, "write_message")):
+                    saved = session.evidence.save("failed", "reason")
+                failure = (Path(folder) / "debug" / saved["image"]).read_bytes()
+                sampler = coastal_samples.CoastalSampleCollector(enabled=True, quota_path=Path(folder) / "quota.json")
+                with (patch.object(coastal_samples, "collect_environment_metadata", return_value={}),
+                      patch.object(coastal_samples.threading, "Thread", Thread),
+                      patch.object(coastal_samples.urllib.request, "Request") as request,
+                      patch.object(coastal_samples.urllib.request, "urlopen")):
+                    self.assertTrue(sampler.submit(frame, "startup_ocean", priority=True))
+                sample = request.call_args.kwargs["data"]
+                self.assertGreater(uid_pixels(cv2.imencode(".jpg", frame)[1].tobytes()), 0)
+                self.assertEqual([uid_pixels(failure), uid_pixels(sample)], [0, 0])
+
+    def test_picture_taken_with_the_phone_closed_masks_only_the_corner(self) -> None:
+        frame = np.full((720, 1280, 3), 255, dtype=np.uint8)
+        image, boxes = diagnostic_image(frame, phone_closed=True)
+        self.assertEqual(boxes, [[1140, 700, 140, 20]])
+        self.assertEqual(np.count_nonzero(image == 0), 140 * 20 * 3)
 
     def test_small_crop_skips_uid_mask(self) -> None:
         card = np.full((80, 160, 3), 255, dtype=np.uint8)
-        image, box = diagnostic_image(card, full_frame=False)
-        self.assertIsNone(box)
+        image, boxes = diagnostic_image(card, full_frame=False)
+        self.assertEqual(boxes, [])
         np.testing.assert_array_equal(image, card)
 
 
 class TestStructuredTelemetry(unittest.TestCase):
     def test_url_derivation_and_opt_in_gates(self) -> None:
         base_env = {
-            "PI_GAMEPTAGENT_COASTAL_SAMPLES": "1",
-            "PI_GAMEPTAGENT_DEV_MODE": "0",
-            "PI_GAMEPTAGENT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/gameptagent-diagnostics/coastal-samples/upload",
-            "PI_GAMEPTAGENT_TELEMETRY_URL": "",
+            "PI_MAAPETIT_COASTAL_SAMPLES": "1",
+            "PI_MAAPETIT_DEV_MODE": "0",
+            "PI_MAAPETIT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/maapetit-diagnostics/coastal-samples/upload",
+            "PI_MAAPETIT_TELEMETRY_URL": "",
         }
         with patch.dict(os.environ, base_env, clear=False):
             self.assertEqual(
                 tm.resolve_telemetry_url(),
-                "https://diagnostics.maanikki.cn/gameptagent-diagnostics/telemetry/events",
+                "https://diagnostics.maanikki.cn/maapetit-diagnostics/telemetry/events",
             )
             self.assertTrue(tm.telemetry_enabled())
 
-        with patch.dict(os.environ, {**base_env, "PI_GAMEPTAGENT_DEV_MODE": "1"}, clear=False):
+        with patch.dict(os.environ, {**base_env, "PI_MAAPETIT_DEV_MODE": "1"}, clear=False):
             self.assertFalse(tm.telemetry_enabled())
 
-        with patch.dict(os.environ, {**base_env, "PI_GAMEPTAGENT_COASTAL_SAMPLES": "0"}, clear=False):
+        with patch.dict(os.environ, {**base_env, "PI_MAAPETIT_COASTAL_SAMPLES": "0"}, clear=False):
             self.assertFalse(tm.telemetry_enabled())
 
-        # Independent PI_GAMEPTAGENT_USAGE_TELEMETRY overrides legacy PI_GAMEPTAGENT_COASTAL_SAMPLES.
+        # Independent PI_MAAPETIT_USAGE_TELEMETRY overrides legacy PI_MAAPETIT_COASTAL_SAMPLES.
         with patch.dict(
             os.environ,
-            {**base_env, "PI_GAMEPTAGENT_COASTAL_SAMPLES": "0", "PI_GAMEPTAGENT_USAGE_TELEMETRY": "1"},
+            {**base_env, "PI_MAAPETIT_COASTAL_SAMPLES": "0", "PI_MAAPETIT_USAGE_TELEMETRY": "1"},
             clear=False,
         ):
             self.assertTrue(tm.telemetry_enabled())
 
         with patch.dict(
             os.environ,
-            {**base_env, "PI_GAMEPTAGENT_COASTAL_SAMPLES": "1", "PI_GAMEPTAGENT_USAGE_TELEMETRY": "0"},
+            {**base_env, "PI_MAAPETIT_COASTAL_SAMPLES": "1", "PI_MAAPETIT_USAGE_TELEMETRY": "0"},
             clear=False,
         ):
             self.assertFalse(tm.telemetry_enabled())
 
     def test_sanitization_redacts_paths_and_bounds_depth(self) -> None:
         raw = {
-            "action": "gameptagent.coastal_fishing",
+            "action": "maapetit.coastal_fishing",
             "bad_path": r"C:\Users\alice\Desktop\secret.png",
             "unc_path": r"\\server\share\file",
             "long_str": "x" * 120,
@@ -85,7 +209,7 @@ class TestStructuredTelemetry(unittest.TestCase):
             "metrics": {"casts": 12, "catches": 9, "ratio": 0.751234},
         }
         clean = tm._sanitize_value(raw)
-        self.assertEqual(clean["action"], "gameptagent.coastal_fishing")
+        self.assertEqual(clean["action"], "maapetit.coastal_fishing")
         self.assertEqual(clean["bad_path"], "<redacted>")
         self.assertEqual(clean["unc_path"], "<redacted>")
         self.assertEqual(len(clean["long_str"]), 64)
@@ -94,16 +218,16 @@ class TestStructuredTelemetry(unittest.TestCase):
 
     def test_sanitization_redacts_long_paths_posix_paths_and_path_objects(self) -> None:
         raw = {
-            "long_win_path": r"C:\Users\very_long_username_account\AppData\Local\Programs\GamePtAgent\logs\agent.log",
+            "long_win_path": r"C:\Users\very_long_username_account\AppData\Local\Programs\MaaPetit\logs\agent.log",
             "long_fwd_win_path": "D:/Users/very_long_username_account/Games/PetitPlanet/screenshots/capture.png",
-            "long_unc_path": r"\\internal-fileserver\shared-folder\very_long_username\GamePtAgent\config.json",
-            "linux_home_path": "/home/very_long_username_account/.local/share/GamePtAgent/logs/runtime.log",
-            "macos_long_path": "/Users/very_long_username_account/Library/Application Support/GamePtAgent/app.log",
-            "tilde_path": "~/Documents/GamePtAgent/very_long_private_diagnostics_archive.zip",
+            "long_unc_path": r"\\internal-fileserver\shared-folder\very_long_username\MaaPetit\config.json",
+            "linux_home_path": "/home/very_long_username_account/.local/share/MaaPetit/logs/runtime.log",
+            "macos_long_path": "/Users/very_long_username_account/Library/Application Support/MaaPetit/app.log",
+            "tilde_path": "~/Documents/MaaPetit/very_long_private_diagnostics_archive.zip",
             "embedded_err": r"PermissionError: cannot open C:\Users\alice\AppData\Local\Temp\debug.json",
-            "file_uri": "file:///home/alice/GamePtAgent/config.json",
+            "file_uri": "file:///home/alice/MaaPetit/config.json",
             "path_obj": Path(r"C:\Users\alice\Desktop\secret.png"),
-            "rel_path_obj": Path("config/gameptagent-GamePtAgent.json"),
+            "rel_path_obj": Path("config/mxu-MaaPetit.json"),
             "exc_obj": RuntimeError(r"failed reading C:\Users\alice\secret.txt"),
             "safe_label": "cancel:no_reticle",
             "safe_aspect": "16:9",
@@ -187,10 +311,10 @@ class TestStructuredTelemetry(unittest.TestCase):
                 self._target(*self._args)
 
         env = {
-            "PI_GAMEPTAGENT_COASTAL_SAMPLES": "1",
-            "PI_GAMEPTAGENT_DEV_MODE": "0",
-            "PI_GAMEPTAGENT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/gameptagent-diagnostics/coastal-samples/upload",
-            "PI_GAMEPTAGENT_APP_VERSION": "0.1.12",
+            "PI_MAAPETIT_COASTAL_SAMPLES": "1",
+            "PI_MAAPETIT_DEV_MODE": "0",
+            "PI_MAAPETIT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/maapetit-diagnostics/coastal-samples/upload",
+            "PI_MAAPETIT_APP_VERSION": "0.1.12",
         }
         with tempfile.TemporaryDirectory() as td:
             qpath = Path(td) / "telemetry_quota.json"
@@ -205,7 +329,7 @@ class TestStructuredTelemetry(unittest.TestCase):
                 self.assertTrue(
                     tm.emit_event(
                         "task_summary",
-                        {"action": "gameptagent.fishing", "outcome": "completed"},
+                        {"action": "maapetit.fishing", "outcome": "completed"},
                         quota_path=qpath,
                         fallback_client_id_path=None,
                     )
@@ -222,8 +346,8 @@ class TestStructuredTelemetry(unittest.TestCase):
         from collections import Counter
         from types import SimpleNamespace
         import numpy as np
-        from gameptagent.agent.action import bazaar_bridge_fishing as bf_mod
-        from gameptagent.agent import coastal_vision as cv_mod
+        from maapetit.agent.action import bazaar_bridge_fishing as bf_mod
+        from maapetit.agent import coastal_vision as cv_mod
 
         action = bf_mod.BazaarBridgeFishingAction()
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -319,28 +443,28 @@ class TestStructuredTelemetry(unittest.TestCase):
         self.assertEqual(stats["gold_catches"], 1)
 
     def test_silent_helper_actions_never_emit_task_summary(self):
-        from gameptagent.agent import registration as reg_mod
+        from maapetit.agent import registration as reg_mod
 
         for helper_action in (
             "LogMessageAction",
             "InspectUIAction",
             "PressConfiguredKeyAction",
-            "gameptagent.daily_config",
-            "gameptagent.feature_settings",
-            "gameptagent.game_key",
+            "maapetit.daily_config",
+            "maapetit.feature_settings",
+            "maapetit.game_key",
         ):
             self.assertIn(helper_action, reg_mod._TELEMETRY_SILENT_ACTIONS)
-        self.assertNotIn("gameptagent.shop_item_scan", reg_mod._TELEMETRY_SILENT_ACTIONS)
-        self.assertNotIn("gameptagent.coastal_fishing", reg_mod._TELEMETRY_SILENT_ACTIONS)
-        self.assertNotIn("gameptagent.bazaar_bridge_fishing", reg_mod._TELEMETRY_SILENT_ACTIONS)
-        self.assertNotIn("gameptagent.fishing", reg_mod._TELEMETRY_SILENT_ACTIONS)
+        self.assertNotIn("maapetit.shop_item_scan", reg_mod._TELEMETRY_SILENT_ACTIONS)
+        self.assertNotIn("maapetit.coastal_fishing", reg_mod._TELEMETRY_SILENT_ACTIONS)
+        self.assertNotIn("maapetit.bazaar_bridge_fishing", reg_mod._TELEMETRY_SILENT_ACTIONS)
+        self.assertNotIn("maapetit.fishing", reg_mod._TELEMETRY_SILENT_ACTIONS)
 
     def test_navigation_errors_after_stop_count_as_stopped(self) -> None:
         from types import SimpleNamespace
 
-        from gameptagent.agent.navigation.models import GameWindowClosed, NavigationError
-        from gameptagent.agent import registration as reg_mod
-        from gameptagent.agent.task_control import active_session
+        from maapetit.agent.navigation.models import GameWindowClosed, NavigationError
+        from maapetit.agent import registration as reg_mod
+        from maapetit.agent.task_control import active_session
 
         def outcome_of(error: Exception | None, *, stopping: bool, asked: bool = False) -> tuple[str, bool]:
             """``asked``: the session was asked right before the stop, and keeps that answer for a moment.
@@ -371,7 +495,7 @@ class TestStructuredTelemetry(unittest.TestCase):
                 patch.object(reg_mod, "emit_event") as emit,
                 patch.object(reg_mod, "emit_env_profile_once"),
                 patch.object(reg_mod.traceback, "print_exc") as print_exc,
-                patch("gameptagent.agent.task_control.FailureEvidence.save") as save,
+                patch("maapetit.agent.task_control.FailureEvidence.save") as save,
             ):
                 self.assertFalse(Probe().run(context, SimpleNamespace(node_name="test")))
             if error is not None:
@@ -391,7 +515,7 @@ class TestStructuredTelemetry(unittest.TestCase):
     def test_daily_quotas_reset_on_app_version_change_preserving_client_id(self) -> None:
         import datetime
         import json
-        from gameptagent.agent import coastal_samples as cs
+        from maapetit.agent import coastal_samples as cs
 
         today = datetime.date.today().isoformat()
         legacy_cid = "a1b2c3d4e5f6"
@@ -494,9 +618,9 @@ class TestStructuredTelemetry(unittest.TestCase):
                 self._target(*self._args)
 
         base_env = {
-            "PI_GAMEPTAGENT_COASTAL_SAMPLES": "1",
-            "PI_GAMEPTAGENT_DEV_MODE": "0",
-            "PI_GAMEPTAGENT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/gameptagent-diagnostics/coastal-samples/upload",
+            "PI_MAAPETIT_COASTAL_SAMPLES": "1",
+            "PI_MAAPETIT_DEV_MODE": "0",
+            "PI_MAAPETIT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/maapetit-diagnostics/coastal-samples/upload",
         }
         with tempfile.TemporaryDirectory() as td:
             qpath = Path(td) / "telemetry_quota.json"
@@ -507,17 +631,17 @@ class TestStructuredTelemetry(unittest.TestCase):
                 patch.object(tm, "_ENV_SENT_VERSION", None),
                 patch.object(tm, "collect_environment_metadata", return_value={"hdr": False}),
             ):
-                with patch.dict(os.environ, {**base_env, "PI_GAMEPTAGENT_APP_VERSION": "0.1.12"}, clear=False):
+                with patch.dict(os.environ, {**base_env, "PI_MAAPETIT_APP_VERSION": "0.1.12"}, clear=False):
                     self.assertTrue(tm.emit_env_profile_once(quota_path=qpath, fallback_client_id_path=None))
                     self.assertFalse(tm.emit_env_profile_once(quota_path=qpath, fallback_client_id_path=None))
-                with patch.dict(os.environ, {**base_env, "PI_GAMEPTAGENT_APP_VERSION": "0.1.13"}, clear=False):
+                with patch.dict(os.environ, {**base_env, "PI_MAAPETIT_APP_VERSION": "0.1.13"}, clear=False):
                     self.assertTrue(tm.emit_env_profile_once(quota_path=qpath, fallback_client_id_path=None))
                     self.assertFalse(tm.emit_env_profile_once(quota_path=qpath, fallback_client_id_path=None))
         self.assertEqual(posted, ["0.1.12", "0.1.13"])
 
     def test_coastal_sample_priority_quota_reserves_high_value_slots(self) -> None:
         import numpy as np
-        from gameptagent.agent import coastal_samples as cs
+        from maapetit.agent import coastal_samples as cs
 
         uploaded: list[tuple[str, dict | None]] = []
 
@@ -535,10 +659,10 @@ class TestStructuredTelemetry(unittest.TestCase):
         # Bright daytime frame (mean_v ~ 160 -> day_bright).
         day_frame = np.full((720, 1280, 3), (170, 160, 150), dtype=np.uint8)
         env = {
-            "PI_GAMEPTAGENT_COASTAL_SAMPLES": "1",
-            "PI_GAMEPTAGENT_DEV_MODE": "0",
-            "PI_GAMEPTAGENT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/gameptagent-diagnostics/coastal-samples/upload",
-            "PI_GAMEPTAGENT_APP_VERSION": "0.1.17",
+            "PI_MAAPETIT_COASTAL_SAMPLES": "1",
+            "PI_MAAPETIT_DEV_MODE": "0",
+            "PI_MAAPETIT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/maapetit-diagnostics/coastal-samples/upload",
+            "PI_MAAPETIT_APP_VERSION": "0.1.17",
         }
         with tempfile.TemporaryDirectory() as td:
             qpath = Path(td) / "coastal_sample_quota.json"
@@ -651,8 +775,8 @@ class TestStructuredTelemetry(unittest.TestCase):
     def test_coastal_range_miss_keeps_pre_aim_target_and_observed_reticle_separate(self) -> None:
         from unittest.mock import Mock
 
-        from gameptagent.agent.coastal_samples import submit_aim_samples
-        from gameptagent.agent.coastal_vision import AimResult, FishShadow
+        from maapetit.agent.coastal_samples import submit_aim_samples
+        from maapetit.agent.coastal_vision import AimResult, FishShadow
 
         sampler = Mock()
         pre = np.zeros((72, 128, 3), dtype=np.uint8)
@@ -687,8 +811,8 @@ class TestStructuredTelemetry(unittest.TestCase):
 
     def test_submit_aim_samples_captures_all_reticle_states_and_metadata(self) -> None:
         import numpy as np
-        from gameptagent.agent import coastal_samples as cs
-        from gameptagent.agent import coastal_vision as cv_mod
+        from maapetit.agent import coastal_samples as cs
+        from maapetit.agent import coastal_vision as cv_mod
 
         calls: list[tuple[str, dict | None, bool | None]] = []
 
@@ -777,7 +901,7 @@ class TestStructuredTelemetry(unittest.TestCase):
     def test_upload_metadata_never_clobbers_scene_info(self) -> None:
         import cv2
         import numpy as np
-        from gameptagent.agent import coastal_samples as cs
+        from maapetit.agent import coastal_samples as cs
 
         captured_jpeg: list[bytes] = []
 
@@ -798,7 +922,7 @@ class TestStructuredTelemetry(unittest.TestCase):
         frame = np.full((720, 1280, 3), (120, 130, 140), dtype=np.uint8)
         with patch.object(cs.urllib.request, "urlopen", side_effect=_fake_urlopen):
             cs._upload_masked_frame(
-                "https://diagnostics.maanikki.cn/gameptagent-diagnostics/coastal-samples/upload",
+                "https://diagnostics.maanikki.cn/maapetit-diagnostics/coastal-samples/upload",
                 frame,
                 "reticle_hit",
                 "day_bright",
@@ -819,9 +943,9 @@ class TestStructuredTelemetry(unittest.TestCase):
     def test_catch_toast_rarity_and_gold_mismatch_telemetry_priority(self) -> None:
         import cv2
         import numpy as np
-        from gameptagent.agent import coastal_samples as cs
-        from gameptagent.agent import coastal_vision as cv_mod
-        from gameptagent.agent import fishing_vision as fv_mod
+        from maapetit.agent import coastal_samples as cs
+        from maapetit.agent import coastal_vision as cv_mod
+        from maapetit.agent import fishing_vision as fv_mod
 
         def _make_badge_frame(bgr: tuple[int, int, int]) -> np.ndarray:
             frame = np.full((720, 1280, 3), (40, 40, 40), dtype=np.uint8)
@@ -898,8 +1022,8 @@ class TestStructuredTelemetry(unittest.TestCase):
 
     def test_coastal_fishing_records_cast_strategy_in_task_metrics(self) -> None:
         from types import SimpleNamespace
-        from gameptagent.agent import registration as reg_mod
-        from gameptagent.agent.action import coastal_fishing as cf_mod
+        from maapetit.agent import registration as reg_mod
+        from maapetit.agent.action import coastal_fishing as cf_mod
 
         for raw_param, expected_strategy in (
             ({}, "flick_cast"),
@@ -936,12 +1060,12 @@ class TestStructuredTelemetry(unittest.TestCase):
                     tasker=SimpleNamespace(stopping=False, controller=None),
                     get_node_data=lambda _name: None,
                 )
-                argv = SimpleNamespace(node_name="GamePtAgent_CoastalFishing", custom_action_param=raw_param)
+                argv = SimpleNamespace(node_name="MaaPetit_CoastalFishing", custom_action_param=raw_param)
 
                 with (
                     patch.object(reg_mod, "emit_event") as emit,
                     patch.object(reg_mod, "emit_env_profile_once"),
-                    patch("gameptagent.agent.navigation.controller.ForegroundInput", return_value=adapter),
+                    patch("maapetit.agent.navigation.controller.ForegroundInput", return_value=adapter),
                     patch.object(cf_mod, "Runtime", return_value=runtime),
                     patch.object(cf_mod, "FishingVision", return_value=fake_fishing_vision),
                     patch.object(cf_mod, "CoastalVision", return_value=fake_coastal_vision),
@@ -967,7 +1091,7 @@ class TestStructuredTelemetry(unittest.TestCase):
 
 
     def test_lighting_baseline_and_shift_detection(self) -> None:
-        from gameptagent.agent import coastal_samples as cs
+        from maapetit.agent import coastal_samples as cs
 
         uploaded: list[tuple[str, dict | None]] = []
 
@@ -986,10 +1110,10 @@ class TestStructuredTelemetry(unittest.TestCase):
         clock = [100.0]
         metrics = [("day_bright", 150.0, 4.0)]
         env = {
-            "PI_GAMEPTAGENT_COASTAL_SAMPLES": "1",
-            "PI_GAMEPTAGENT_DEV_MODE": "0",
-            "PI_GAMEPTAGENT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/gameptagent-diagnostics/coastal-samples/upload",
-            "PI_GAMEPTAGENT_APP_VERSION": "0.1.17",
+            "PI_MAAPETIT_COASTAL_SAMPLES": "1",
+            "PI_MAAPETIT_DEV_MODE": "0",
+            "PI_MAAPETIT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/maapetit-diagnostics/coastal-samples/upload",
+            "PI_MAAPETIT_APP_VERSION": "0.1.17",
         }
         with tempfile.TemporaryDirectory() as td:
             qpath = Path(td) / "coastal_sample_quota.json"
@@ -1066,7 +1190,7 @@ class TestStructuredTelemetry(unittest.TestCase):
 
     def test_telemetry_reuses_sample_client_id_via_dynamic_default_fallback(self) -> None:
         import json
-        from gameptagent.agent import telemetry as tm
+        from maapetit.agent import telemetry as tm
 
         posted: list[tuple[str, bytes, str, str]] = []
 
@@ -1083,10 +1207,10 @@ class TestStructuredTelemetry(unittest.TestCase):
 
         sample_cid = "a1b2c3d4e5f6"
         env = {
-            "PI_GAMEPTAGENT_COASTAL_SAMPLES": "1",
-            "PI_GAMEPTAGENT_DEV_MODE": "0",
-            "PI_GAMEPTAGENT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/gameptagent-diagnostics/coastal-samples/upload",
-            "PI_GAMEPTAGENT_APP_VERSION": "0.1.18",
+            "PI_MAAPETIT_COASTAL_SAMPLES": "1",
+            "PI_MAAPETIT_DEV_MODE": "0",
+            "PI_MAAPETIT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/maapetit-diagnostics/coastal-samples/upload",
+            "PI_MAAPETIT_APP_VERSION": "0.1.18",
         }
         with tempfile.TemporaryDirectory() as td:
             sq = Path(td) / "coastal_sample_quota.json"
@@ -1110,7 +1234,7 @@ class TestStructuredTelemetry(unittest.TestCase):
                 self.assertTrue(
                     tm.emit_event(
                         "task_summary",
-                        {"action": "gameptagent.fishing", "outcome": "completed"},
+                        {"action": "maapetit.fishing", "outcome": "completed"},
                         quota_path=tq,
                     )
                 )
@@ -1118,7 +1242,7 @@ class TestStructuredTelemetry(unittest.TestCase):
                 self.assertTrue(
                     tm.emit_event(
                         "task_summary",
-                        {"action": "gameptagent.fishing", "outcome": "completed"},
+                        {"action": "maapetit.fishing", "outcome": "completed"},
                         quota_path=tq_isolated,
                         fallback_client_id_path=None,
                     )
@@ -1150,11 +1274,11 @@ class TestStructuredTelemetry(unittest.TestCase):
                 self._target(*self._args)
 
         env = {
-            "PI_GAMEPTAGENT_USAGE_TELEMETRY": "1",
-            "PI_GAMEPTAGENT_COASTAL_SAMPLES": "0",
-            "PI_GAMEPTAGENT_DEV_MODE": "0",
-            "PI_GAMEPTAGENT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/gameptagent-diagnostics/coastal-samples/upload",
-            "PI_GAMEPTAGENT_APP_VERSION": "0.2.6-beta.4",
+            "PI_MAAPETIT_USAGE_TELEMETRY": "1",
+            "PI_MAAPETIT_COASTAL_SAMPLES": "0",
+            "PI_MAAPETIT_DEV_MODE": "0",
+            "PI_MAAPETIT_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/maapetit-diagnostics/coastal-samples/upload",
+            "PI_MAAPETIT_APP_VERSION": "0.2.6-beta.4",
         }
         with tempfile.TemporaryDirectory() as td:
             tq = Path(td) / "telemetry_quota.json"
@@ -1182,10 +1306,10 @@ class TestStructuredTelemetry(unittest.TestCase):
 
     def test_inland_tree_and_auto_recovery_record_task_metrics(self) -> None:
         from types import SimpleNamespace
-        from gameptagent.agent import registration as reg_mod
-        from gameptagent.agent.action import auto_recovery as ar_mod
-        from gameptagent.agent.action import inland_lake_fishing as il_mod
-        from gameptagent.agent.action import tree_chopping as tc_mod
+        from maapetit.agent import registration as reg_mod
+        from maapetit.agent.action import auto_recovery as ar_mod
+        from maapetit.agent.action import inland_lake_fishing as il_mod
+        from maapetit.agent.action import tree_chopping as tc_mod
 
         context = SimpleNamespace(
             tasker=SimpleNamespace(stopping=False, controller=None),
@@ -1198,7 +1322,7 @@ class TestStructuredTelemetry(unittest.TestCase):
             patch.object(ar_mod, "Runtime", return_value=SimpleNamespace(log=lambda *a, **kw: None)),
             patch.object(ar_mod, "request_recovery_planet_visit", return_value=False),
         ):
-            argv = SimpleNamespace(node_name="GamePtAgent_AutoRecovery", custom_action_param={})
+            argv = SimpleNamespace(node_name="MaaPetit_AutoRecovery", custom_action_param={})
             ok = ar_mod.AutoRecoveryAction().run(context=context, argv=argv)
         self.assertFalse(ok)
         self.assertEqual(emit.call_args.args[1]["metrics"]["failed_stage"], "visit_request")
@@ -1215,7 +1339,7 @@ class TestStructuredTelemetry(unittest.TestCase):
             patch.object(tc_mod, "NetworkReconnectGuard", SimpleNamespace(from_context=lambda *a, **kw: object())),
             patch.object(tc_mod, "run_tree_chopping_loop", return_value=fake_tc_res),
         ):
-            argv = SimpleNamespace(node_name="GamePtAgent_TreeChopping", custom_action_param={"route_style": "line"})
+            argv = SimpleNamespace(node_name="MaaPetit_TreeChopping", custom_action_param={"route_style": "line"})
             ok = tc_mod.TreeChoppingAction().run(context=context, argv=argv)
         self.assertTrue(ok)
         tc_m = emit.call_args.args[1]["metrics"]
@@ -1247,7 +1371,7 @@ class TestStructuredTelemetry(unittest.TestCase):
             patch.object(il_mod, "CoastalSampleCollector", return_value=SimpleNamespace(submit=lambda *a, **kw: False)),
             patch.object(il_mod, "ensure_fishing_rod_equipped", return_value=False),
         ):
-            argv = SimpleNamespace(node_name="GamePtAgent_InlandLakeFishing", custom_action_param={})
+            argv = SimpleNamespace(node_name="MaaPetit_InlandLakeFishing", custom_action_param={})
             ok = il_mod.InlandLakeFishingAction().run(context=context, argv=argv)
         self.assertFalse(ok)
         il_m = emit.call_args.args[1]["metrics"]
@@ -1261,8 +1385,8 @@ class TestStructuredTelemetry(unittest.TestCase):
     def test_inland_telemetry_reports_strategy_dimensions_and_fallback_ratio(self) -> None:
         from collections import Counter
         from types import SimpleNamespace
-        from gameptagent.agent.action import inland_lake_fishing as il_mod
-        from gameptagent.agent.time_budget import TimeBudget
+        from maapetit.agent.action import inland_lake_fishing as il_mod
+        from maapetit.agent.time_budget import TimeBudget
 
         budget = TimeBudget()
         budget.add("patrol", 42.3)
@@ -1337,9 +1461,9 @@ class TestStructuredTelemetry(unittest.TestCase):
         self.assertNotIn("cast_aim_source", bag2)
 
     def test_coastal_telemetry_extra_and_tracker_meta(self) -> None:
-        from gameptagent.agent.action import coastal_fishing as cf_mod
-        from gameptagent.agent.action import inland_lake_fishing as il_mod
-        from gameptagent.agent.time_budget import TimeBudget
+        from maapetit.agent.action import coastal_fishing as cf_mod
+        from maapetit.agent.action import inland_lake_fishing as il_mod
+        from maapetit.agent.time_budget import TimeBudget
 
         budget = TimeBudget()
         budget.add("bite_wait", 40.0)
@@ -1407,16 +1531,16 @@ class TestStructuredTelemetry(unittest.TestCase):
 
     def test_ensure_cast_aim_ready_records_calibration_source(self) -> None:
         from types import SimpleNamespace
-        from gameptagent.agent.action import cast_aim_mapping as mapping
-        from gameptagent.agent.cast_aim_calibration import CastAimGainStore
-        from gameptagent.agent.coastal_vision import CoastalAdaptiveTracker
+        from maapetit.agent.action import cast_aim_mapping as mapping
+        from maapetit.agent.cast_aim_calibration import CastAimGainStore
+        from maapetit.agent.coastal_vision import CoastalAdaptiveTracker
 
         runtime = SimpleNamespace(
             stopped=False,
             frame_viewport=SimpleNamespace(content_size=(1280, 720)),
             log=lambda *_a, **_kw: None,
         )
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GAMEPTAGENT_DATA_DIR": tmp}):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"MAAPETIT_DATA_DIR": tmp}):
             # 1) auto_calibrate=False -> builtin with no cal_s
             st_builtin: dict[str, object] = {}
             self.assertTrue(

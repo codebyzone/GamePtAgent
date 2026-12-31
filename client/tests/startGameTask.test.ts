@@ -1,26 +1,26 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import type { ProjectInterface } from '@/types/interface';
-import { isTaskBackgroundAllowed } from '@/stores/helpers';
-import { canEditTaskOptions } from '@/components/TaskItem';
-import { generateTaskPipelineOverride } from '@/utils/pipelineOverride';
-import { migrateSpotFlow } from '@/utils/spotFishingMigration';
+import { isTaskBackgroundAllowed } from '@/tasks/backgroundMode';
+import { canEditTaskOptions } from '@/features/tasks/task-item/taskState';
+import { generateTaskPipelineOverride } from '@/tasks/pipelineOverride';
+import { migrateSpotFlow } from '@/tasks/spotFishingMigration';
 import {
   buildStartGameLaunchCommand,
   getStartGameTimeoutSeconds,
   isStartGameTaskName,
   normalizeLegacyTaskName,
-} from '@/utils/startGameTask';
+} from '@/tasks/startGameTask';
 import {
   buildTabConfigExportText,
   importTabConfigFromText,
   materializeImportedTabTasks,
-} from '@/utils/tabExportImport';
+} from '@/features/tasks/tabExportImport';
 
 vi.mock('@tauri-apps/api/core', () => ({
   invoke: vi.fn(async () => undefined),
 }));
 
-vi.mock('@/services/configService', () => ({
+vi.mock('@/stores/configFile', () => ({
   saveConfig: vi.fn(async () => ({ ok: true, lockedSecrets: [] })),
   refreshConfiguration: vi.fn(async () => false),
   resetLockedConfigSecrets: vi.fn(async () => ({ config: {}, lockedSecrets: [], storeError: null })),
@@ -28,7 +28,7 @@ vi.mock('@/services/configService', () => ({
 
 const testInterface: ProjectInterface = {
   interface_version: 2,
-  name: 'GamePtAgent',
+  name: 'MaaPetit',
   controller: [
     { name: 'petit_windows', type: 'Win32' },
     { name: 'petit_macos', type: 'MacOS' },
@@ -36,13 +36,13 @@ const testInterface: ProjectInterface = {
   resource: [{ name: 'default', path: ['./resource'] }],
   agent: {
     child_exec: './python/python.exe',
-    child_args: ['-u', '-m', 'gameptagent.agent'],
+    child_args: ['-u', '-m', 'maapetit.agent'],
   },
   task: [
     {
       name: 'start_game',
       label: '启动游戏',
-      entry: 'GamePtAgent_StartGame',
+      entry: 'MaaPetit_StartGame',
       group: ['game_control'],
       controller: ['petit_windows', 'petit_macos'],
       option: ['StartGameProgram', 'StartGameTimeout'],
@@ -51,14 +51,14 @@ const testInterface: ProjectInterface = {
     {
       name: 'claim_mail',
       label: '领取飞件箱',
-      entry: 'GamePtAgent_ClaimMail',
+      entry: 'MaaPetit_ClaimMail',
       group: ['routine'],
       default_check: true,
     },
     {
       name: 'close_game',
       label: '关闭游戏',
-      entry: 'GamePtAgent_CloseGame',
+      entry: 'MaaPetit_CloseGame',
       group: ['game_control'],
       default_check: false,
     },
@@ -72,7 +72,7 @@ const testInterface: ProjectInterface = {
       type: 'input',
       inputs: [{ name: 'seconds', default: '900', pipeline_type: 'int' }],
       pipeline_override: {
-        GamePtAgent_StartGame: { custom_action_param: { timeout: '{seconds}' } },
+        MaaPetit_StartGame: { custom_action_param: { timeout: '{seconds}' } },
       },
     },
   },
@@ -125,7 +125,7 @@ describe('startGameTask helpers & legacy migration', () => {
     );
     expect(cmd.program).toBe('./python/python.exe');
     expect(cmd.timeout).toBe(240);
-    expect(cmd.args.slice(0, 2)).toEqual(['-m', 'gameptagent.agent.start_game']);
+    expect(cmd.args.slice(0, 2)).toEqual(['-m', 'maapetit.agent.start_game']);
     expect(JSON.parse(cmd.args[2])).toEqual({
       StartGameProgram: { path: 'D:/Game/launcher.exe' },
       StartGameTimeout: { seconds: '240' },
@@ -246,13 +246,13 @@ describe('startGameTask helpers & legacy migration', () => {
         connected: false,
         resourceLoaded: false,
       },
-      'GamePtAgent',
+      'MaaPetit',
       undefined,
       undefined,
       testInterface.option,
     );
 
-    const decoded = await importTabConfigFromText('GamePtAgent', exported);
+    const decoded = await importTabConfigFromText('MaaPetit', exported);
     expect(decoded.tabName).toBe('旧版重启流');
     expect(decoded.payload.selectedTasks.map((t) => t.taskName)).toEqual([
       'close_game',
@@ -260,7 +260,7 @@ describe('startGameTask helpers & legacy migration', () => {
       'start_game',
     ]);
 
-    // Also verify materializeImportedTabTasks (shared by TaskList and DesktopMainWorkspace handleImportNewFlow)
+    // Also verify materializeImportedTabTasks (shared by TaskList and TasksPage handleImportNewFlow)
     // directly normalizes raw legacy task names and preserves option values.
     const { tasks } = materializeImportedTabTasks(
       [
@@ -289,7 +289,7 @@ describe('startGameTask helpers & legacy migration', () => {
         },
       ],
       testInterface,
-      'GamePtAgent',
+      'MaaPetit',
     );
     expect(tasks.map((t) => t.taskName)).toEqual(['close_game', 'start_game', 'start_game']);
     expect(tasks[1].optionValues.StartGameProgram).toEqual({
@@ -322,8 +322,8 @@ describe('startGameTask helpers & legacy migration', () => {
         'petit_windows',
         'default',
       ),
-    ) as Array<{ GamePtAgent_StartGame?: { custom_action_param?: { timeout?: unknown } } }>;
-    expect(emptyTimeoutOverride[0]?.GamePtAgent_StartGame?.custom_action_param?.timeout).toBe(900);
+    ) as Array<{ MaaPetit_StartGame?: { custom_action_param?: { timeout?: unknown } } }>;
+    expect(emptyTimeoutOverride[0]?.MaaPetit_StartGame?.custom_action_param?.timeout).toBe(900);
 
     const minFilledInterface: ProjectInterface = {
       ...testInterface,

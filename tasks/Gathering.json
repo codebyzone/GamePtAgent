@@ -8,7 +8,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "GamePtAgent_IslandMapInit",
+      "entry": "MaaPetit_IslandMapInit",
       "controller": [
         "petit_windows"
       ],
@@ -28,7 +28,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "GamePtAgent_IslandMapUpdate",
+      "entry": "MaaPetit_IslandMapUpdate",
       "controller": [
         "petit_windows"
       ],

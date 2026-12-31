@@ -1,4 +1,4 @@
-"""Typed lightweight fakes conforming to `gameptagent.agent.protocols` for fishing tests."""
+"""Typed lightweight fakes conforming to `maapetit.agent.protocols` for fishing tests."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Sequence
@@ -7,14 +7,14 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from gameptagent.agent.coastal_vision import CastReticle
-from gameptagent.agent.daily.exploration import DialogueHit
-from gameptagent.agent.daily.runtime import OCRHit
-from gameptagent.agent.fishing_vision import BiteHit
-from gameptagent.agent.stamina.vision import FoodStatus
-from gameptagent.agent.img_types import Frame
-from gameptagent.agent.navigation.controller import ControllerProtocol
-from gameptagent.agent.protocols import (
+from maapetit.agent.coastal_vision import CastReticle
+from maapetit.agent.shared.dialogue import DialogueHit
+from maapetit.agent.daily.runtime import OCRHit
+from maapetit.agent.fishing_vision import BiteHit
+from maapetit.agent.stamina.vision import FoodStatus
+from maapetit.agent.img_types import Frame
+from maapetit.agent.navigation.controller import ControllerProtocol
+from maapetit.agent.protocols import (
     CoastalVisionProtocol,
     DialogueDetectorProtocol,
     FishingVisionProtocol,
@@ -372,12 +372,12 @@ _FOOD_VISION_CONFORMS: FoodVisionProtocol = FakeFoodVision()
 _DIALOGUE_CONFORMS: DialogueDetectorProtocol = FakeDialogueDetector()
 
 if TYPE_CHECKING:
-    from gameptagent.agent.coastal_vision import CoastalVision
-    from gameptagent.agent.daily.exploration import DialogueDetector
-    from gameptagent.agent.daily.runtime import Runtime
-    from gameptagent.agent.fishing_vision import FishingVision
-    from gameptagent.agent.stamina.vision import FoodVision
-    from gameptagent.agent.navigation.controller import ForegroundInput
+    from maapetit.agent.coastal_vision import CoastalVision
+    from maapetit.agent.shared.dialogue import DialogueDetector
+    from maapetit.agent.daily.runtime import Runtime
+    from maapetit.agent.fishing_vision import FishingVision
+    from maapetit.agent.stamina.vision import FoodVision
+    from maapetit.agent.navigation.controller import ForegroundInput
 
     def _assert_concrete_conformance(
         runtime: Runtime,

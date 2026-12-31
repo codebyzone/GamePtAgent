@@ -14,7 +14,7 @@
         }
       ],
       "pipeline_override": {
-        "GamePtAgent_MapPlayerLocate": {
+        "MaaPetit_MapPlayerLocate": {
           "custom_action_param": {
             "target_name": "{target_name}"
           }
@@ -31,7 +31,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "GamePtAgent_MapPlayerLocate": {
+            "MaaPetit_MapPlayerLocate": {
               "custom_action_param": {
                 "close_on_finish": true
               }
@@ -42,9 +42,61 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "GamePtAgent_MapPlayerLocate": {
+            "MaaPetit_MapPlayerLocate": {
               "custom_action_param": {
                 "close_on_finish": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "MinimapGoto_CheckpointDensity": {
+      "type": "select",
+      "label": "$option.MinimapGoto_CheckpointDensity.label",
+      "description": "$option.MinimapGoto_CheckpointDensity.description",
+      "default_case": "inherit",
+      "cases": [
+        {
+          "name": "inherit",
+          "label": "$option.MinimapGoto_CheckpointDensity.case.inherit",
+          "pipeline_override": {
+            "MaaPetit_MinimapGoto": {
+              "custom_action_param": {
+                "map_checkpoint_density": "inherit"
+              }
+            }
+          }
+        },
+        {
+          "name": "low",
+          "label": "$option.MapCheckpointDensity.case.low",
+          "pipeline_override": {
+            "MaaPetit_MinimapGoto": {
+              "custom_action_param": {
+                "map_checkpoint_density": "low"
+              }
+            }
+          }
+        },
+        {
+          "name": "medium",
+          "label": "$option.MapCheckpointDensity.case.medium",
+          "pipeline_override": {
+            "MaaPetit_MinimapGoto": {
+              "custom_action_param": {
+                "map_checkpoint_density": "medium"
+              }
+            }
+          }
+        },
+        {
+          "name": "high",
+          "label": "$option.MapCheckpointDensity.case.high",
+          "pipeline_override": {
+            "MaaPetit_MinimapGoto": {
+              "custom_action_param": {
+                "map_checkpoint_density": "high"
               }
             }
           }
@@ -62,7 +114,7 @@
       ],
       "developer_only": true,
       "default_check": false,
-      "entry": "GamePtAgent_MapPlayerLocate",
+      "entry": "MaaPetit_MapPlayerLocate",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
@@ -83,14 +135,16 @@
       ],
       "developer_only": true,
       "default_check": false,
-      "entry": "GamePtAgent_MinimapGoto",
+      "entry": "MaaPetit_MinimapGoto",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",
         "petit_linux_portal",
         "petit_macos"
       ],
-      "option": []
+      "option": [
+        "MinimapGoto_CheckpointDensity"
+      ]
     },
     {
       "name": "coastal_route_test",
@@ -101,7 +155,7 @@
       ],
       "developer_only": true,
       "default_check": false,
-      "entry": "GamePtAgent_CoastalRouteTest",
+      "entry": "MaaPetit_CoastalRouteTest",
       "controller": [
         "petit_windows",
         "petit_linux_gamescope",

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { clearLastPage, isPageView, loadLastPage, saveLastPage } from '@/utils/pageMemory';
+import { clearLastPage, isPageView, loadLastPage, saveLastPage } from '@/components/shell/pageMemory';
 
 const contents = new Map<string, string>();
 const sessionStorage = {
@@ -21,7 +21,7 @@ afterEach(() => {
 it('remembers the page the user was on in sessionStorage', () => {
   saveLastPage('flower');
 
-  expect(contents.get('gameptagent-last-page')).toBe('flower');
+  expect(contents.get('mxu-last-page')).toBe('flower');
   expect(loadLastPage()).toBe('flower');
 });
 
@@ -30,10 +30,10 @@ it('returns null when nothing was remembered', () => {
 });
 
 it('ignores page names that no longer exist', () => {
-  contents.set('gameptagent-last-page', 'removed-page');
+  contents.set('mxu-last-page', 'removed-page');
 
   expect(loadLastPage()).toBeNull();
-  expect(contents.has('gameptagent-last-page')).toBe(false);
+  expect(contents.has('mxu-last-page')).toBe(false);
 });
 
 it('accepts browser-reachable root pages', () => {
@@ -45,16 +45,15 @@ it('accepts browser-reachable root pages', () => {
 
 it('does not remember desktop-only pages in the browser', () => {
   saveLastPage('assist');
-  saveLastPage('minigames');
-  expect(contents.has('gameptagent-last-page')).toBe(false);
+  expect(contents.has('mxu-last-page')).toBe(false);
 
-  contents.set('gameptagent-last-page', 'minigames');
+  contents.set('mxu-last-page', 'assist');
   expect(loadLastPage()).toBeNull();
-  expect(contents.has('gameptagent-last-page')).toBe(false);
+  expect(contents.has('mxu-last-page')).toBe(false);
 
-  contents.set('gameptagent-last-page', 'album');
+  contents.set('mxu-last-page', 'album');
   expect(loadLastPage()).toBeNull();
-  expect(contents.has('gameptagent-last-page')).toBe(false);
+  expect(contents.has('mxu-last-page')).toBe(false);
 });
 
 it('rejects values that are not page names', () => {
@@ -75,12 +74,12 @@ it('forgets the page on request', () => {
 });
 
 it('is disabled in the Tauri desktop runtime', () => {
-  contents.set('gameptagent-last-page', 'flower');
+  contents.set('mxu-last-page', 'flower');
   vi.stubGlobal('window', { __TAURI__: {} });
 
   expect(loadLastPage()).toBeNull();
   expect(() => saveLastPage('settings')).not.toThrow();
-  expect(contents.get('gameptagent-last-page')).toBe('flower');
+  expect(contents.get('mxu-last-page')).toBe('flower');
   expect(() => clearLastPage()).not.toThrow();
 });
 

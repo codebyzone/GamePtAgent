@@ -1,5 +1,5 @@
 [package]
-name = "gameptagent-hdr"
+name = "maapetit-hdr"
 version.workspace = true
 edition = "2021"
 publish = false

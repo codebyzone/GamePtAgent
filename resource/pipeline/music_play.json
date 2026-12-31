@@ -1,6 +1,6 @@
 {
-  "GamePtAgent_MusicPlay": {
+  "MaaPetit_MusicPlay": {
     "action": "Custom",
-    "custom_action": "gameptagent.music_play"
+    "custom_action": "maapetit.music_play"
   }
 }

@@ -7,7 +7,8 @@
     "MouseMotionSpeed",
     "DirectMLAcceleration",
     "NetworkReconnect",
-    "PlayerPositionCalibration"
+    "PlayerPositionCalibration",
+    "MapCheckpointDensity"
   ],
   "setting": [
     {
@@ -16,7 +17,8 @@
       "option": [
         "GameDisplayProfile",
         "DirectMLAcceleration",
-        "PlayerPositionCalibration"
+        "PlayerPositionCalibration",
+        "MapCheckpointDensity"
       ],
       "default_expand": true
     },
@@ -51,7 +53,7 @@
           "name": "Pause",
           "label": "$option.FocusLostBehavior.case.Pause",
           "pipeline_override": {
-            "GamePtAgent_FocusLost": {
+            "MaaPetit_FocusLost": {
               "custom_action_param": {
                 "mode": "pause"
               }
@@ -62,7 +64,7 @@
           "name": "Return",
           "label": "$option.FocusLostBehavior.case.Return",
           "pipeline_override": {
-            "GamePtAgent_FocusLost": {
+            "MaaPetit_FocusLost": {
               "custom_action_param": {
                 "mode": "return"
               }
@@ -73,7 +75,7 @@
           "name": "Background",
           "label": "$option.FocusLostBehavior.case.Background",
           "pipeline_override": {
-            "GamePtAgent_FocusLost": {
+            "MaaPetit_FocusLost": {
               "custom_action_param": {
                 "mode": "background"
               }
@@ -141,7 +143,7 @@
           "name": "Windowed16x9",
           "label": "$option.GameDisplayProfile.case.Windowed16x9",
           "pipeline_override": {
-            "GamePtAgent_DisplayProfile": {
+            "MaaPetit_DisplayProfile": {
               "custom_action_param": {
                 "profile": "Windowed16x9"
               }
@@ -152,7 +154,7 @@
           "name": "Fullscreen16x10",
           "label": "$option.GameDisplayProfile.case.Fullscreen16x10",
           "pipeline_override": {
-            "GamePtAgent_DisplayProfile": {
+            "MaaPetit_DisplayProfile": {
               "custom_action_param": {
                 "profile": "Fullscreen16x10"
               }
@@ -163,7 +165,7 @@
           "name": "Ultrawide",
           "label": "$option.GameDisplayProfile.case.Ultrawide",
           "pipeline_override": {
-            "GamePtAgent_DisplayProfile": {
+            "MaaPetit_DisplayProfile": {
               "custom_action_param": {
                 "profile": "Ultrawide"
               }
@@ -182,7 +184,7 @@
           "name": "Instant",
           "label": "$option.MouseMotionSpeed.case.Instant",
           "pipeline_override": {
-            "GamePtAgent_MouseMotion": {
+            "MaaPetit_MouseMotion": {
               "custom_action_param": {
                 "speed": "instant"
               }
@@ -193,7 +195,7 @@
           "name": "Brisk",
           "label": "$option.MouseMotionSpeed.case.Brisk",
           "pipeline_override": {
-            "GamePtAgent_MouseMotion": {
+            "MaaPetit_MouseMotion": {
               "custom_action_param": {
                 "speed": "brisk"
               }
@@ -204,7 +206,7 @@
           "name": "Natural",
           "label": "$option.MouseMotionSpeed.case.Natural",
           "pipeline_override": {
-            "GamePtAgent_MouseMotion": {
+            "MaaPetit_MouseMotion": {
               "custom_action_param": {
                 "speed": "natural"
               }
@@ -215,7 +217,7 @@
           "name": "Relaxed",
           "label": "$option.MouseMotionSpeed.case.Relaxed",
           "pipeline_override": {
-            "GamePtAgent_MouseMotion": {
+            "MaaPetit_MouseMotion": {
               "custom_action_param": {
                 "speed": "relaxed"
               }
@@ -235,14 +237,14 @@
           "label": "$option.common.on",
           "option": ["DirectMLDevice"],
           "pipeline_override": {
-            "GamePtAgent_DirectMLAcceleration": { "custom_action_param": { "enabled": true } }
+            "MaaPetit_DirectMLAcceleration": { "custom_action_param": { "enabled": true } }
           }
         },
         {
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "GamePtAgent_DirectMLAcceleration": { "custom_action_param": { "enabled": false } }
+            "MaaPetit_DirectMLAcceleration": { "custom_action_param": { "enabled": false } }
           }
         }
       ]
@@ -255,7 +257,7 @@
         { "name": "device", "default": "auto", "pipeline_type": "string" }
       ],
       "pipeline_override": {
-        "GamePtAgent_DirectMLAcceleration": { "custom_action_param": { "device": "{device}" } }
+        "MaaPetit_DirectMLAcceleration": { "custom_action_param": { "device": "{device}" } }
       }
     },
     "NetworkReconnect": {
@@ -271,7 +273,7 @@
             "NetworkReconnectLimits"
           ],
           "pipeline_override": {
-            "GamePtAgent_NetworkReconnect": {
+            "MaaPetit_NetworkReconnect": {
               "custom_action_param": {
                 "enabled": true
               }
@@ -282,7 +284,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "GamePtAgent_NetworkReconnect": {
+            "MaaPetit_NetworkReconnect": {
               "custom_action_param": {
                 "enabled": false
               }
@@ -318,7 +320,7 @@
         }
       ],
       "pipeline_override": {
-        "GamePtAgent_NetworkReconnect": {
+        "MaaPetit_NetworkReconnect": {
           "custom_action_param": {
             "max_retries": "{max_retries}",
             "max_wait_seconds": "{max_wait_seconds}"
@@ -336,7 +338,7 @@
           "name": "ImageRecognition",
           "label": "$option.PlayerPositionCalibration.case.ImageRecognition",
           "pipeline_override": {
-            "GamePtAgent_PlayerPositionCalibration": {
+            "MaaPetit_PlayerPositionCalibration": {
               "custom_action_param": {
                 "mode": "image_recognition"
               }
@@ -347,9 +349,61 @@
           "name": "AxisIntersection",
           "label": "$option.PlayerPositionCalibration.case.AxisIntersection",
           "pipeline_override": {
-            "GamePtAgent_PlayerPositionCalibration": {
+            "MaaPetit_PlayerPositionCalibration": {
               "custom_action_param": {
                 "mode": "axis_intersection"
+              }
+            }
+          }
+        },
+        {
+          "name": "GridDiff",
+          "label": "$option.PlayerPositionCalibration.case.GridDiff",
+          "pipeline_override": {
+            "MaaPetit_PlayerPositionCalibration": {
+              "custom_action_param": {
+                "mode": "grid_diff"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "MapCheckpointDensity": {
+      "type": "select",
+      "label": "$option.MapCheckpointDensity.label",
+      "description": "$option.MapCheckpointDensity.description",
+      "default_case": "medium",
+      "cases": [
+        {
+          "name": "low",
+          "label": "$option.MapCheckpointDensity.case.low",
+          "pipeline_override": {
+            "MaaPetit_MapCheckpointDensity": {
+              "custom_action_param": {
+                "density": "low"
+              }
+            }
+          }
+        },
+        {
+          "name": "medium",
+          "label": "$option.MapCheckpointDensity.case.medium",
+          "pipeline_override": {
+            "MaaPetit_MapCheckpointDensity": {
+              "custom_action_param": {
+                "density": "medium"
+              }
+            }
+          }
+        },
+        {
+          "name": "high",
+          "label": "$option.MapCheckpointDensity.case.high",
+          "pipeline_override": {
+            "MaaPetit_MapCheckpointDensity": {
+              "custom_action_param": {
+                "density": "high"
               }
             }
           }

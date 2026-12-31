@@ -5,9 +5,11 @@ import cv2
 import numpy as np
 import pytest
 
-from gameptagent.agent.navigation.orchard_view import OrchardLocator, locate, player
-from gameptagent.agent.orchard import MotionHistory, OrchardError, Point, Pulse, Tree, aligned, movement
-from gameptagent.agent.orchard.map import Atlas, OX, OY, Selection, candidates, cell, next_stop, publish, terrain
+from maapetit.agent.navigation.orchard_view import OrchardLocator, locate, player
+from maapetit.agent.orchard import MotionHistory, OrchardError, Point, Pulse, Tree, aligned, movement
+from maapetit.agent.orchard.map import (
+    Atlas, OX, OY, Selection, candidates, cell, next_stop, publish, sanitized, terrain,
+)
 
 
 def scene():
@@ -21,10 +23,16 @@ def scene():
     return frame
 
 
+def test_the_stitched_map_loses_the_uid_corner_but_no_ground():
+    clean = sanitized(np.full((720, 1280, 3), 90, np.uint8))
+    assert not clean[700:, 1140:].any()
+    assert (clean[78:475, 84:1172] == 90).all()
+
+
 @pytest.mark.parametrize("size", [(2560, 1440), (1920, 1200), (3440, 1440)])
 def test_map_landmarks_and_drag_use_the_same_viewport_but_controls_stay_at_the_edges(size):
-    from gameptagent.agent.game_view import GameViewport
-    from gameptagent.agent.navigation.orchard_view import map_open, map_point, reference_view
+    from maapetit.agent.game_view import GameViewport
+    from maapetit.agent.navigation.orchard_view import map_open, map_point, reference_view
 
     view = GameViewport(size, 0, size[1])
     raw = np.zeros_like(scene())
@@ -62,7 +70,7 @@ def test_drag_and_static_buttons():
 
 
 def test_resume_near_lower_edge_requires_a_local_match_in_reach():
-    from gameptagent.agent.orchard.map import ATLAS_SIZE
+    from maapetit.agent.orchard.map import ATLAS_SIZE
     base = np.zeros_like(scene())
     canvas = np.zeros((*ATLAS_SIZE, 3), np.uint8)
     selection = Selection("demo", [Point(1000, 600)], [])
@@ -114,7 +122,7 @@ def test_crown_near_right_crop_does_not_treat_unknown_pixels_as_a_dark_wall():
 
 
 def test_matching_checksum_cannot_authorize_a_truncated_or_wrong_size_map(tmp_path):
-    from gameptagent.agent.orchard.map import version
+    from maapetit.agent.orchard.map import version
     base = cv2.imencode(".png", scene())[1].tobytes()
     (tmp_path / "base.png").write_bytes(base)
     for data in (b"broken", base):
@@ -229,7 +237,7 @@ def test_selected_tree_keeps_preferred_side_unless_blocked():
 
 
 def test_shifted_map_needs_distributed_landmarks_and_still_checks_motion_range(monkeypatch):
-    from gameptagent.agent.orchard import map as orchard_map
+    from maapetit.agent.orchard import map as orchard_map
     base = np.random.default_rng(19).integers(0, 100, (720, 1280, 3), np.uint8)
     base[85:475, 555:780] = scene()[85:475, 555:780]
     live = cv2.warpAffine(base, np.float32([[1, 0, -259], [0, 1, 47]]), (1280, 720))
@@ -261,16 +269,16 @@ def test_axis_calibration_does_not_apply_vertical_speed_to_a_side_step():
 
 
 def test_reference_view_rejects_raw_frames_before_cropping():
-    from gameptagent.agent.game_view import GameViewport
-    from gameptagent.agent.navigation.orchard_view import reference_view
+    from maapetit.agent.game_view import GameViewport
+    from maapetit.agent.navigation.orchard_view import reference_view
     for w, h in ((2560, 1440), (1920, 1200)):
         with pytest.raises(OrchardError, match="1280"):
             reference_view(np.zeros((h, w, 3), np.uint8), GameViewport((w, h), 0, h))
 
 
 def test_registration_descriptor_support_excludes_crops_and_hidden_labels():
-    from gameptagent.agent.orchard import registration_mask
-    from gameptagent.agent.orchard.map import sanitized
+    from maapetit.agent.orchard import registration_mask
+    from maapetit.agent.orchard.map import sanitized
 
     f = scene()
     valid = sanitized(f)
@@ -285,7 +293,7 @@ def test_registration_descriptor_support_excludes_crops_and_hidden_labels():
 
 @pytest.mark.parametrize("edge", [(-120, 310), (1380, 180), (380, -110), (450, 714)])
 def test_edge_registration_finds_the_selected_patch_not_just_the_first_tree(edge):
-    from gameptagent.agent.orchard.map import ATLAS_SIZE
+    from maapetit.agent.orchard.map import ATLAS_SIZE
 
     base = np.zeros_like(scene())
     canvas = np.zeros((*ATLAS_SIZE, 3), np.uint8)
@@ -298,7 +306,7 @@ def test_edge_registration_finds_the_selected_patch_not_just_the_first_tree(edge
 
 
 def test_picker_progress_is_optional_and_bad_local_data_is_left_alone(tmp_path):
-    from gameptagent.agent.orchard.map import update_progress
+    from maapetit.agent.orchard.map import update_progress
     file = publish(tmp_path, Atlas(scene()), Point(645, 270))
     original = file.read_bytes()
     def state():

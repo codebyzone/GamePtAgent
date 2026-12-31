@@ -1,10 +1,9 @@
 import { isTauri } from '@/utils/paths';
 import { loggers } from '@/utils/logger';
-import type { PageView } from '@/stores/types';
 
-export const DOCS_SITE_ORIGIN = 'https://gameptagent.com';
+export const DOCS_SITE_ORIGIN = 'https://maapetit.com';
 
-/** Verified live routes under https://gameptagent.com/docs/ (and /en/docs/). */
+/** Verified live routes under https://maapetit.com/docs/ (and /en/docs/). */
 export type DocsPagePath =
   | ''
   | 'manual/'
@@ -28,7 +27,7 @@ function isChineseLanguage(language?: string): boolean {
 }
 
 /**
- * Build a localized documentation URL for the official GamePtAgent docs site.
+ * Build a localized documentation URL for the official MaaPetit docs site.
  * Chinese locales route to `/docs/...`; all other locales route to `/en/docs/...`.
  */
 export function buildDocsUrl(path: DocsPagePath = '', language?: string): string {
@@ -80,26 +79,8 @@ export function getTaskDocsPath(taskName?: string | null): DocsPagePath {
   return 'manual/features/';
 }
 
-/** Map a top-level client page to its most relevant docs route. */
-export function getPageDocsPath(page?: PageView | null): DocsPagePath {
-  switch (page) {
-    case 'crop':
-    case 'flower':
-    case 'cooking':
-      return 'manual/features/workbenches/';
-    case 'assist':
-      return 'manual/features/resident-assist/';
-    case 'minigames':
-      return 'manual/features/minigames/';
-    case 'settings':
-      return 'manual/settings/';
-    default:
-      return '';
-  }
-}
-
 /**
- * Open a GamePtAgent documentation page in the system browser (Tauri) or a new tab (Web).
+ * Open a MaaPetit documentation page in the system browser (Tauri) or a new tab (Web).
  * Returns the resolved URL that was opened.
  */
 export async function openDocsPage(

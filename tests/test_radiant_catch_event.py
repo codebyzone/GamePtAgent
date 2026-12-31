@@ -7,12 +7,12 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from gameptagent.agent import client_events as ce
-from gameptagent.agent import fishing_shared as fs
-from gameptagent.agent import fishing_vision as fv
-from gameptagent.agent.action import coastal_fishing as cf
-from gameptagent.agent.action.coastal_patrol import casting as casting_mod
-from gameptagent.agent.network_recovery import NetworkReconnectGuard
+from maapetit.agent import client_events as ce
+from maapetit.agent import fishing_shared as fs
+from maapetit.agent import fishing_vision as fv
+from maapetit.agent.action import coastal_fishing as cf
+from maapetit.agent.action.coastal_patrol import casting as casting_mod
+from maapetit.agent.network_recovery import NetworkReconnectGuard
 from tests._fishing_fakes import FakeDialogueDetector, FakeFishingVision
 
 
@@ -167,7 +167,8 @@ class CoastalRadiantEmissionTests(unittest.TestCase):
             )
 
         fallback.assert_called_once_with(
-            runtime, toast_frames=toast_frames, live_fallback=False, screenshot_dir=None, mask_screenshot_uid=True
+            runtime, toast_frames=toast_frames, live_fallback=False, screenshot_dir=None,
+            mask_screenshot_uid=True, mask_phone_uid=False,
         )
         self.assertTrue(result.is_radiant)
         self.assertIsNone(result.name)

@@ -11,11 +11,11 @@ vi.mock('@tauri-apps/api/core', () => ({
   invoke: vi.fn(async () => undefined),
 }));
 
-vi.mock('@/services/configService', () => ({
+vi.mock('@/stores/configFile', () => ({
   saveConfig: vi.fn(async () => true),
 }));
 
-vi.mock('@/services/credentialService', () => ({
+vi.mock('@/stores/credentials', () => ({
   setCredential: vi.fn(),
   deleteCredential: vi.fn(),
   getCredentialStatus: vi.fn(),
@@ -47,7 +47,7 @@ const ID = 'tab-1';
 const initialState = useAppStore.getState();
 
 const TEST_INTERFACE = {
-  name: 'GamePtAgent',
+  name: 'MaaPetit',
   version: '0.2.6',
   controller: [{ name: 'win32_ctrl', type: 'Win32' }],
   resource: [{ name: 'default_res', path: 'resource' }],

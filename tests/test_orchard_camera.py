@@ -5,12 +5,12 @@ import cv2
 import numpy as np
 import pytest
 
-from gameptagent.agent.orchard import OrchardError, Point, Pulse, Tree
-from gameptagent.agent.orchard.camera import SceneTrack, look_while_walking
-from gameptagent.agent.orchard.harvest import Attempt
-from gameptagent.agent.orchard.map import Selection, terrain
-from gameptagent.agent.orchard.navigation import Approach, Route
-from gameptagent.agent.task_control import TaskStopped
+from maapetit.agent.orchard import OrchardError, Point, Pulse, Tree
+from maapetit.agent.orchard.camera import SceneTrack, look_while_walking
+from maapetit.agent.orchard.harvest import Attempt
+from maapetit.agent.orchard.map import Selection, terrain
+from maapetit.agent.orchard.navigation import Approach, Route
+from maapetit.agent.task_control import TaskStopped
 from tests.test_orchard import fake_controller
 
 

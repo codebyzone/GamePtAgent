@@ -1,6 +1,6 @@
 //! Dedicated Win32 surface for the synthetic fixture. No WebviewWindowBuilder.
 use crate::ledger::Snapshot;
-use gameptagent_island::{present_at, render, window::Popup, Capsule};
+use maapetit_island::{present_at, render, window::Popup, Capsule};
 use windows::{
     core::Result,
     Win32::{
@@ -71,6 +71,7 @@ impl Surface {
                 detail: format!("抛竿 {} 次", data.casts),
                 progress: 0.,
                 accent: 0x38bdf8,
+                ..Default::default()
             };
             let pixels = render(&frame)?;
             let x = (GetSystemMetrics(SM_CXSCREEN) - width as i32).max(0) / 2;

@@ -1,1 +1,1 @@
-"""Offline regression test suite for GamePtAgent."""
+"""Offline regression test suite for MaaPetit."""

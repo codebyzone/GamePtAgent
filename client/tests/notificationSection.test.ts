@@ -1,6 +1,6 @@
-import { availableChannels } from '@/components/settings/notification/channelLabels';
-import { SettingFilter } from '@/components/settings/settingFilter';
-import { useWeixinPanel } from '@/components/settings/notification/weixin/useWeixinPanel';
+import { availableChannels } from '@/features/settings/notification/channelLabels';
+import { SettingFilter } from '@/features/settings/settingFilter';
+import { useWeixinPanel } from '@/features/settings/notification/weixin/useWeixinPanel';
 import i18n, { detectSystemLanguage } from '@/i18n';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -8,10 +8,10 @@ import { expect, it, vi } from 'vitest';
 import { taskInterval, taskProgressSpec } from '@/notifications/taskInterval';
 import { inspectChannel } from '@/notifications/channel';
 import { reportPreview, catchPreviewLanguage } from '@/services/reportPreview';
-import { NotificationSection } from '@/components/settings/NotificationSection';
-import { WebhookAccess } from '@/components/settings/notification/WebhookAccess';
-import { DeliveryReceipt, NotificationHistory } from '@/components/settings/notification/DeliveryReceipt';
-import { QqMarkdownPreview } from '@/components/settings/notification/QqMarkdownPreview';
+import { NotificationSection } from '@/features/settings/NotificationSection';
+import { WebhookAccess } from '@/features/settings/notification/WebhookAccess';
+import { DeliveryReceipt, NotificationHistory } from '@/features/settings/notification/DeliveryReceipt';
+import { QqMarkdownPreview } from '@/features/settings/notification/QqMarkdownPreview';
 import { defaultExternalNotificationSettings } from '@/types/config';
 
 const settings = vi.hoisted(() => ({
@@ -104,7 +104,7 @@ vi.mock('@/stores/appStore', async () => {
   };
 });
 
-vi.mock('@/components/settings/notification/useNotificationHistory', () => ({
+vi.mock('@/features/settings/notification/useNotificationHistory', () => ({
   useNotificationHistory: () => ({ status: 'legacy' }),
 }));
 
@@ -372,10 +372,10 @@ it('matches the host language fallback and omits disabled statistics', () => {
   }
 
   expect(reportPreview('zh-CN', 'compact', false).content).toBe(
-    '09:00–09:35 · 约 35 分钟\n✗ 失败：#2 领取飞件箱\n✓ 成功 1/2：#1 星空街市绕桥自动钓鱼\n\nGamePtAgent 敬上',
+    '09:00–09:35 · 约 35 分钟\n✗ 失败：#2 领取飞件箱\n✓ 成功 1/2：#1 星空街市绕桥自动钓鱼\n\nMaaPetit 敬上',
   );
   expect(reportPreview('en-US', 'compact', false).content).toBe(
-    '09:00–09:35 · about 35 min\n✗ Failed: #2 Claim Mailbox\n✓ Succeeded 1/2: #1 Galactic Bazaar Bridge Auto-Fishing\n\nRegards, GamePtAgent',
+    '09:00–09:35 · about 35 min\n✗ Failed: #2 Claim Mailbox\n✓ Succeeded 1/2: #1 Galactic Bazaar Bridge Auto-Fishing\n\nRegards, MaaPetit',
   );
   expect(reportPreview('system', 'compact', false)).toEqual(
     reportPreview(detectSystemLanguage(), 'compact', false),
@@ -417,7 +417,7 @@ it('validates Telegram IDs and keeps the collapsed target private', () => {
 });
 
 it('validates Bark fields and keeps the collapsed device key private', () => {
-  const target = { type: 'bark' as const, deviceKey: 'SyntheticBarkDeviceKey22', group: 'GamePtAgent', level: 'timeSensitive' };
+  const target = { type: 'bark' as const, deviceKey: 'SyntheticBarkDeviceKey22', group: 'MaaPetit', level: 'timeSensitive' };
   expect(inspectChannel(target)).toEqual({ summary: undefined });
   expect(inspectChannel({ ...target, deviceKey: 'https://api.day.app/SyntheticBarkDeviceKey22' }).issue).toBe('badBarkDeviceKey');
   expect(inspectChannel({ ...target, deviceKey: 'push' }).issue).toBe('badBarkDeviceKey');
@@ -536,9 +536,9 @@ it('uses host-rendered QQ Markdown for each report layout', () => {
     const md = detailed.markdown;
     expect(md).toMatch(/^### /);
     expect(md).not.toContain('\\#');
-    expect(md).toMatch(/\n\nGamePtAgent 敬上$/);
+    expect(md).toMatch(/\n\nMaaPetit 敬上$/);
     const compact = reportPreview('zh-CN', 'compact', true, event);
-    expect(compact.markdown).toMatch(/\n\nGamePtAgent 敬上$/);
+    expect(compact.markdown).toMatch(/\n\nMaaPetit 敬上$/);
   }
   const rendered = renderToStaticMarkup(createElement(QqMarkdownPreview, {
     markdown: reportPreview('zh-CN', 'detailed', true, 'failure').markdown,

@@ -1,9 +1,10 @@
 import { invoke } from '@tauri-apps/api/core';
 import { create } from 'zustand';
+import { readLocalFile } from './localFiles';
 import { runWorkbenchTask } from './workbenchTask';
 import type { Recording, RouteDocument } from './routeDocument';
 
-const INSTANCE_ID = 'gameptagent-route';
+const INSTANCE_ID = 'maapetit-route';
 const RECORDING_FILE = 'config/route_recording.json';
 
 type Status = 'idle' | 'starting' | 'recording' | 'running' | 'stopping';
@@ -22,7 +23,7 @@ export interface RouteSummary {
 export const listRoutes = () => invoke<{ user: RouteSummary[]; builtin: RouteSummary[] }>('list_routes');
 export const saveUserRoute = (route: RouteDocument) => invoke<string>('save_user_route', { id: route.id, route });
 export const deleteUserRoute = (id: string) => invoke<void>('delete_user_route', { id });
-export const readLocalFile = (filename: string) => invoke<string>('read_local_file', { filename });
+export { readLocalFile };
 
 export async function readRoute(summary: Pick<RouteSummary, 'id' | 'builtin'>): Promise<RouteDocument> {
   const folder = summary.builtin ? 'resource/routes/daily' : 'config/routes';
@@ -70,7 +71,7 @@ function session(status: Status, label: string, entry: string, params: Record<st
 export function startRecording(map: string) {
   const since = Date.now()-5000;
   useRouteStudioStore.setState({ finished: null });
-  return session('recording', '录制路线', 'GamePtAgent_RouteRecord', { map }, async () => {
+  return session('recording', '录制路线', 'MaaPetit_RouteRecord', { map }, async () => {
     const recording = await readRecording(since);
     if (!recording) return;
     useRouteStudioStore.setState({ recording });
@@ -81,7 +82,7 @@ export function startRecording(map: string) {
 }
 
 export function runRoute(path: string, mode: 'full' | 'movement', start: number) {
-  return session('running', mode === 'full' ? '试跑路线' : '试走路线', 'GamePtAgent_RouteRun', { file: path, mode, start });
+  return session('running', mode === 'full' ? '试跑路线' : '试走路线', 'MaaPetit_RouteRun', { file: path, mode, start });
 }
 
 export function discardRecording() {

@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from gameptagent import mcp
-from gameptagent.mcp import shared
+from maapetit import mcp
+from maapetit.mcp import shared
 
 FIXTURE = Path(__file__).resolve().parents[1] / "client" / "tests" / "credentialBoundaries.json"
 

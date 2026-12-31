@@ -26,7 +26,7 @@ import {
   resolvePairingAddressMode,
   toggleQrPanel,
 } from '@/utils/pairingUrl';
-import type { WebServerInfo } from '@/components/settings/WebServerSection';
+import type { WebServerInfo } from '@/features/settings/WebServerSection';
 
 const CODE_A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijk012345';
 const CODE_B = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefg';
@@ -42,7 +42,7 @@ const lanInfo: WebServerInfo = {
 };
 
 describe('pairingUrl validation and target derivation', () => {
-  it('accepts only non-loopback IPv4 ranges supported by gameptagent-web', () => {
+  it('accepts only non-loopback IPv4 ranges supported by maapetit-web', () => {
     for (const ok of ['10.0.0.1', '172.16.0.5', '172.31.255.254', '192.168.1.50', '169.254.1.2', '100.64.0.1', '100.127.255.1']) {
       expect(isSupportedLanIpv4(ok), ok).toBe(true);
     }

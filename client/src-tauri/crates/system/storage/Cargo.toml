@@ -1,5 +1,5 @@
 [package]
-name = "gameptagent-storage"
+name = "maapetit-storage"
 version.workspace = true
 edition = "2021"
 publish = false

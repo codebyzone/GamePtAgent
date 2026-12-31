@@ -22,7 +22,7 @@ class InstallerPackagingTests(unittest.TestCase):
     def stage(self, root):
         stage = root / "stage"
         stage.mkdir()
-        for name, content in {"GamePtAgent.exe": b"MZ-runtime", "interface.json": b'{"version":"0.2.2"}',
+        for name, content in {"MaaPetit.exe": b"MZ-runtime", "interface.json": b'{"version":"0.2.2"}',
                               "python/python.exe": b"runtime", "python/module.py": b"pass", "python/__pycache__/bad.pyc": b"bad",
                               "debug/old.log": b"bad", "cache/image.png": b"bad", "config/user.json": b"bad",
                               "logs/old.log": b"bad", "debug_exports/bundle.zip": b"bad", "screenshots/shot.png": b"bad",
@@ -33,11 +33,13 @@ class InstallerPackagingTests(unittest.TestCase):
         return stage
 
     def test_nsis_is_unicode_user_writable_and_preserves_data(self):
-        raw = (ROOT / "build/installer/gameptagent.nsi").read_bytes()
+        raw = (ROOT / "build/installer/maapetit.nsi").read_bytes()
         self.assertTrue(raw.startswith(b"\xef\xbb\xbfUnicode true"))
         text = raw.decode("utf-8-sig")
         for expected in ('!include "MUI2.nsh"', 'MUI_LANGUAGE "SimpChinese"', 'MUI_LANGUAGE "English"',
-                         'RequestExecutionLevel user', 'InstallDir "$LOCALAPPDATA\\Programs\\GamePtAgent"',
+                         'RequestExecutionLevel user', 'InstallDir "$LOCALAPPDATA\\Programs\\${APP_PROJECT}"',
+                         'InstallDirRegKey HKCU "Software\\${APP_PROJECT}" "InstallDir"',
+                         '!define UNINSTALL_KEY "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${APP_PROJECT}"',
                          'Function .onVerifyInstDir', '"$TEMP"', '"$PROGRAMFILES64"', 'Process32FirstW',
                          'WriteRegStr HKCU', '"InstallLocation"', '"DisplayVersion"', 'Section /o "$(Desktop)"',
                          'IfSilent keep_data', 'MB_DEFBUTTON2', '"${UNINSTALL_FILES}"'):
@@ -74,14 +76,14 @@ class InstallerPackagingTests(unittest.TestCase):
         self.assertIn('StrCmp $R0 $R3 python_found', check_running)
         self.assertNotIn('lstrcmpiW', check_running)
         on_init = text.split('Function .onInit', 1)[1].split('FunctionEnd', 1)[0]
-        self.assertNotIn('ReadRegStr $0 HKCU "Software\\GamePtAgent" "InstallDir"', on_init)
+        self.assertNotIn('ReadRegStr $0 HKCU "Software\\MaaPetit" "InstallDir"', on_init)
         self.assertIn('Call InitInstallDirectory', on_init)
         self.assertIn('MUI_DIRECTORYPAGE_VERIFYONLEAVE', text)
         self.assertIn('MUI_PAGE_CUSTOMFUNCTION_LEAVE DirectoryLeave', text)
-        self.assertIn('!define APP_PROJECT "GamePtAgent"', text)
+        self.assertIn('!define APP_PROJECT "MaaPetit"', text)
         self.assertIn('!define RUN_REG_KEY "Software\\Microsoft\\Windows\\CurrentVersion\\Run"', text)
         self.assertIn('Function un.CleanLegacyRunKeys', text)
-        self.assertIn('${If} $1 S== "gameptagent"', text)
+        self.assertIn('${If} $1 S== "mxu"', text)
         self.assertIn('RMDir /r "$INSTDIR\\debug_exports"', text)
         self.assertIn('--no-elevation', text)
         self.assertIn('--clear-credentials', text)
@@ -101,8 +103,8 @@ class InstallerPackagingTests(unittest.TestCase):
             stage = self.stage(root)
             (stage / "ai").mkdir()
             (stage / "ai" / "mcp.py").write_bytes(b"pass")
-            (stage / ".gameptagent-upgrade-old").mkdir()
-            (stage / ".gameptagent-upgrade-old" / "stale.py").write_bytes(b"bad")
+            (stage / ".maapetit-upgrade-old").mkdir()
+            (stage / ".maapetit-upgrade-old" / "stale.py").write_bytes(b"bad")
             output = root / "artifacts/setup.exe"
 
             def compile_fixture(command, **kwargs):
@@ -110,11 +112,11 @@ class InstallerPackagingTests(unittest.TestCase):
                 definitions = dict(arg[2:].split("=", 1) for arg in command if arg.startswith("/D"))
                 install = Path(definitions["INSTALL_FILES"]).read_text(encoding="utf-8-sig")
                 uninstall = Path(definitions["UNINSTALL_FILES"]).read_text(encoding="utf-8-sig")
-                self.assertIn('File "/oname=GamePtAgent.exe"', install)
+                self.assertIn('File "/oname=MaaPetit.exe"', install)
                 self.assertNotIn('$INSTDIR\\.', install)
                 self.assertTrue(install.startswith('SetOutPath "$INSTDIR"\nIfErrors upgrade_rollback_abort\nFile '))
                 root_block = install.split('SetOutPath "$INSTDIR\\ai"')[0]
-                self.assertIn('File "/oname=GamePtAgent.exe"', root_block)
+                self.assertIn('File "/oname=MaaPetit.exe"', root_block)
                 self.assertIn('File "/oname=interface.json"', root_block)
                 self.assertEqual(install.count('SetOutPath "$INSTDIR"'), 1)
                 self.assertEqual(install.count('SetOutPath "$INSTDIR\\ai"'), 1)
@@ -126,7 +128,7 @@ class InstallerPackagingTests(unittest.TestCase):
                 self.assertNotIn('RMDir /r', uninstall)
                 stash = Path(definitions["STASH_MANAGED_ENTRIES"]).read_text(encoding="utf-8-sig")
                 restore = Path(definitions["RESTORE_MANAGED_ENTRIES"]).read_text(encoding="utf-8-sig")
-                expected_entries = ("ai", "python", "GamePtAgent.exe", "interface.json")
+                expected_entries = ("ai", "python", "MaaPetit.exe", "interface.json")
                 self.assertEqual(
                     stash.strip(),
                     "\n".join(f'Push "{name}"\nCall StashManagedEntry' for name in expected_entries),
@@ -135,7 +137,7 @@ class InstallerPackagingTests(unittest.TestCase):
                     restore.strip(),
                     "\n".join(f'Push "{name}"\nCall RestoreManagedEntry' for name in expected_entries),
                 )
-                forbidden_tokens = ('__pycache__', '.pdb', '.gameptagent-upgrade-old\\') + tuple(
+                forbidden_tokens = ('__pycache__', '.pdb', '.maapetit-upgrade-old\\') + tuple(
                     f'{d}\\' for d in sorted(release.USER_DATA_DIRS)
                 )
                 for forbidden in forbidden_tokens:
@@ -145,7 +147,7 @@ class InstallerPackagingTests(unittest.TestCase):
                     self.assertNotIn(f'Push "{protected}"', stash)
                     self.assertNotIn(f'Push "{protected}"', restore)
                 self.assertEqual(definitions["APP_VERSION"], '0.2.2')
-                self.assertEqual(definitions["APP_PROJECT"], 'GamePtAgent')
+                self.assertEqual(definitions["APP_PROJECT"], 'MaaPetit')
                 Path(definitions["OUTPUT_FILE"]).write_bytes(b"MZ-fixture-installer-not-a-real-build")
             with mock.patch.object(release.subprocess, "run", side_effect=compile_fixture):
                 self.assertEqual(
@@ -178,16 +180,16 @@ class InstallerPackagingTests(unittest.TestCase):
             with self.subTest(collision=label), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp).resolve()
                 stage = self.stage(root)
-                fake_files = [stage / "GamePtAgent.exe", stage / "interface.json"] + [stage / rel for rel in extra_rels]
+                fake_files = [stage / "MaaPetit.exe", stage / "interface.json"] + [stage / rel for rel in extra_rels]
                 output = root / "artifacts/setup.exe"
                 with mock.patch.object(release, "staged_release_files", return_value=fake_files):
                     with self.assertRaisesRegex(ValueError, "Case-insensitive collision"):
                         release.build_installer(stage, "0.2.2", output, makensis_path=Path("fake-makensis.exe"))
 
     def test_nsis_stashes_and_rolls_back_managed_entries_on_upgrade(self):
-        text = (ROOT / "build/installer/gameptagent.nsi").read_text(encoding="utf-8-sig")
+        text = (ROOT / "build/installer/maapetit.nsi").read_text(encoding="utf-8-sig")
         for expected in (
-            '!define UPGRADE_STASH_PREFIX ".gameptagent-upgrade-old"',
+            '!define UPGRADE_STASH_PREFIX ".maapetit-upgrade-old"',
             'Var /GLOBAL UpgradeStashDir',
             'Var /GLOBAL UpgradeStashError',
             'Var /GLOBAL UpgradeInstallPhase',
@@ -234,7 +236,7 @@ class InstallerPackagingTests(unittest.TestCase):
                 (root / "client/package.json").write_text('{"version":"2.7.1"}', encoding="utf-8")
                 stage = self.stage(root)
                 for rel, data in {
-                    "python/Lib/site-packages/gameptagent/__init__.py": b"",
+                    "python/Lib/site-packages/maapetit/__init__.py": b"",
                     "tasks/main.json": b"{}",
                     "options/Runtime.json": b"{}",
                     "resource/pipeline/core.json": b"{}",
@@ -242,9 +244,9 @@ class InstallerPackagingTests(unittest.TestCase):
                     p = stage / rel
                     p.parent.mkdir(parents=True, exist_ok=True)
                     p.write_bytes(data)
-                executable = root / 'gameptagent.exe'
+                executable = root / 'mxu.exe'
                 executable.write_bytes(b'MZ-fixture-client')
-                (root / 'gameptagentd.exe').write_bytes(b'MZ-fixture-daemon')
+                (root / 'maapetitd.exe').write_bytes(b'MZ-fixture-daemon')
                 (root / "interface.json").write_text('{"version":"0.2.2"}')
                 source = root / "source.py"
                 source.write_text('pass')
@@ -256,7 +258,7 @@ class InstallerPackagingTests(unittest.TestCase):
                         mock.patch.object(release, "verify_source", return_value=[source]), mock.patch.object(release, "prepare", return_value=stage), \
                         mock.patch.object(release, "collect_dependency_licenses"), mock.patch.object(release, "build_installer", side_effect=installer) as build:
                     release.package(executable, installer_mode=mode)
-                    sums = (root / "artifacts/GamePtAgent-v0.2.2-SHA256SUMS.txt").read_text()
+                    sums = (root / "artifacts/MaaPetit-v0.2.2-SHA256SUMS.txt").read_text()
                     self.assertEqual('-setup.exe' in sums, compiler is not None)
                     self.assertEqual(build.call_count, int(compiler is not None))
         with mock.patch.object(release, "find_makensis", return_value=None):
@@ -269,11 +271,11 @@ class InstallerPackagingTests(unittest.TestCase):
             root = Path(temp)
             stage = root / "stage"
             stage.mkdir()
-            (stage / "GamePtAgent.exe").write_bytes(b"MZ-fixture")
+            (stage / "MaaPetit.exe").write_bytes(b"MZ-fixture")
             (stage / "interface.json").write_text('{"version":"0.2.2"}', encoding="utf-8")
             (stage / "python").mkdir()
             (stage / "python" / "python.exe").write_bytes(b"MZ-python-fixture")
-            output = root / "artifacts" / "GamePtAgent-setup.exe"
+            output = root / "artifacts" / "MaaPetit-setup.exe"
 
             result = release.build_installer(stage, "0.2.2", output)
 
@@ -285,7 +287,7 @@ class InstallerPackagingTests(unittest.TestCase):
     def test_real_makensis_command_line_preserves_install_directory(self):
         # No fixture normalization: run the real .onInit with a real /D= argument.
         # Removing the production input handling must change the observed target.
-        text = (ROOT / "build/installer/gameptagent.nsi").read_text(encoding="utf-8-sig")
+        text = (ROOT / "build/installer/maapetit.nsi").read_text(encoding="utf-8-sig")
         definitions = "\n".join(
             match.group(0) for match in
             re.finditer(r"(?ms)^!macro (\w+)[^\n]*\n.*?^!macroend[^\S\n]*$", text)
@@ -294,17 +296,17 @@ class InstallerPackagingTests(unittest.TestCase):
         on_init = re.search(r"(?ms)^Function \.onInit\n.*?^FunctionEnd", text).group(0)
         input_instance = ('!insertmacro DefineInstallDirectoryInput'
                           if '!macro DefineInstallDirectoryInput' in text else '')
-        suffix = "GamePtAgent-cli-test-" + uuid.uuid4().hex
-        with tempfile.TemporaryDirectory(prefix="gameptagent-nsis-input-") as temp:
+        suffix = "MaaPetit-cli-test-" + uuid.uuid4().hex
+        with tempfile.TemporaryDirectory(prefix="maapetit-nsis-input-") as temp:
             root = Path(temp)
             executable = root / "input.exe"
             source = root / "input.nsi"
             source.write_text('\n'.join([
                 'Unicode true', 'SetCompress off', 'CRCCheck off',
                 '!include "MUI2.nsh"', '!include "LogicLib.nsh"',
-                '!include "FileFunc.nsh"', 'Name "GamePtAgent directory input test"',
+                '!include "FileFunc.nsh"', 'Name "MaaPetit directory input test"',
                 f'OutFile "{release.nsis_string(str(executable))}"',
-                'InstallDir "$LOCALAPPDATA\\Programs\\GamePtAgent-cli-default"',
+                'InstallDir "$LOCALAPPDATA\\Programs\\MaaPetit-cli-default"',
                 'RequestExecutionLevel user', 'SilentInstall silent',
                 '!insertmacro MUI_LANGUAGE "SimpChinese"', '!insertmacro MUI_LANGUAGE "English"',
                 'LangString InvalidPath ${LANG_ENGLISH} "Invalid path"',
@@ -339,9 +341,9 @@ class InstallerPackagingTests(unittest.TestCase):
                     self.assertEqual(actual, [expected, "ACCEPT"])
                     self.assertFalse(Path(expected).exists(), "Probe must not create its install target")
             rejected_candidates = (
-                '', 'D:/', 'D:relative', 'relative', '//server/share/GamePtAgent',
-                '1:/GamePtAgent', 'D:/foo/..', 'C:/Windows/GamePtAgent',
-                'C:/Program Files/GamePtAgent', f'D:/Games/literal"/{suffix}',
+                '', 'D:/', 'D:relative', 'relative', '//server/share/MaaPetit',
+                '1:/MaaPetit', 'D:/foo/..', 'C:/Windows/MaaPetit',
+                'C:/Program Files/MaaPetit', f'D:/Games/literal"/{suffix}',
                 'D:/' + 'a' * 1100,
             )
             # Concurrent NSIS probes can intermittently accept invalid /D= values.
@@ -359,14 +361,14 @@ class InstallerPackagingTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0)
                 actual = (root / 'input.txt').read_text(encoding='utf-16-le').splitlines()
                 self.assertEqual(actual, [str(Path(os.environ['LOCALAPPDATA']) / 'Programs' /
-                                              'GamePtAgent-cli-default'), 'ACCEPT'])
+                                              'MaaPetit-cli-default'), 'ACCEPT'])
 
     @unittest.skipUnless(release.find_makensis() is not None, "NSIS makensis not installed")
     def test_real_makensis_directory_page_preserves_raw_input(self):
         # Run an isolated real MUI directory page, never the product installer.
         # The fixture only types raw text and clicks Next; the product leave callback
         # must preserve its hierarchy before NSIS sanitizes the special variable.
-        text = (ROOT / 'build/installer/gameptagent.nsi').read_text(encoding='utf-8-sig')
+        text = (ROOT / 'build/installer/maapetit.nsi').read_text(encoding='utf-8-sig')
         definitions = '\n'.join(
             match.group(0) for match in
             re.finditer(r'(?ms)^!macro (\w+)[^\n]*\n.*?^!macroend[^\S\n]*$', text)
@@ -377,17 +379,17 @@ class InstallerPackagingTests(unittest.TestCase):
         ).group(0)
         directory_leave = re.search(r'(?ms)^Function DirectoryLeave\n.*?^FunctionEnd', text).group(0)
         on_verify = re.search(r'(?ms)^Function \.onVerifyInstDir\n.*?^FunctionEnd', text).group(0)
-        suffix = 'GamePtAgent-page-test-' + uuid.uuid4().hex
-        with tempfile.TemporaryDirectory(prefix='gameptagent-nsis-page-') as temp:
+        suffix = 'MaaPetit-page-test-' + uuid.uuid4().hex
+        with tempfile.TemporaryDirectory(prefix='maapetit-nsis-page-') as temp:
             root = Path(temp)
             executable = root / 'page.exe'
             source = root / 'page.nsi'
             source.write_text('\n'.join([
                 'Unicode true', 'SetCompress off', 'CRCCheck off',
                 '!include "MUI2.nsh"', '!include "LogicLib.nsh"',
-                '!include "FileFunc.nsh"', 'Name "GamePtAgent directory page test"',
+                '!include "FileFunc.nsh"', 'Name "MaaPetit directory page test"',
                 f'OutFile "{release.nsis_string(str(executable))}"',
-                'InstallDir "$LOCALAPPDATA\\Programs\\GamePtAgent-page-default"',
+                'InstallDir "$LOCALAPPDATA\\Programs\\MaaPetit-page-default"',
                 'RequestExecutionLevel user', 'AutoCloseWindow true',
                 '!define MUI_PAGE_CUSTOMFUNCTION_SHOW TypeDirectory', directory_page,
                 '!insertmacro MUI_PAGE_INSTFILES', '!insertmacro MUI_LANGUAGE "English"',
@@ -426,7 +428,7 @@ class InstallerPackagingTests(unittest.TestCase):
     @unittest.skipUnless(release.find_makensis() is not None, "NSIS makensis not installed")
     def test_real_makensis_verify_directory_accepts_nonexistent_and_rejects_unsafe(self):
         # Compile the production macros, not a Python reimplementation of their policy.
-        text = (ROOT / "build/installer/gameptagent.nsi").read_text(encoding="utf-8-sig")
+        text = (ROOT / "build/installer/maapetit.nsi").read_text(encoding="utf-8-sig")
         macros = {
             match.group(1): match.group(0)
             for match in re.finditer(r"(?ms)^!macro (\w+)[^\n]*\n.*?^!macroend[^\S\n]*$", text)
@@ -437,7 +439,7 @@ class InstallerPackagingTests(unittest.TestCase):
             '!insertmacro DefineNormalizePath ""\n!insertmacro DefineNormalizePath "un."'
             if "DefineNormalizePath" in macros else ""
         )
-        suffix = "GamePtAgent-nonexistent-test-" + uuid.uuid4().hex
+        suffix = "MaaPetit-nonexistent-test-" + uuid.uuid4().hex
         cases = [
             ("default_new", f"$LOCALAPPDATA\\Programs\\{suffix}", True),
             ("alternate_drive_new", f"D:\\{suffix}", True),
@@ -450,20 +452,20 @@ class InstallerPackagingTests(unittest.TestCase):
             ("system_drive_root", "C:\\", False),
             ("alternate_drive_root", "D:\\", False),
             ("bare_drive", "D:", False),
-            ("drive_relative", "D:GamePtAgent", False),
-            ("relative", "GamePtAgent", False),
-            ("unc", "\\\\server\\share\\GamePtAgent", False),
-            ("invalid_drive_letter", "1:\\GamePtAgent", False),
+            ("drive_relative", "D:MaaPetit", False),
+            ("relative", "MaaPetit", False),
+            ("unc", "\\\\server\\share\\MaaPetit", False),
+            ("invalid_drive_letter", "1:\\MaaPetit", False),
             ("parent_to_root", "D:\\foo\\..", False),
             ("temp_root", "$TEMP", False),
-            ("temp_child", "$TEMP\\GamePtAgent", False),
+            ("temp_child", "$TEMP\\MaaPetit", False),
             ("program_files_root", "$PROGRAMFILES", False),
-            ("program_files_child", "$PROGRAMFILES\\GamePtAgent", False),
+            ("program_files_child", "$PROGRAMFILES\\MaaPetit", False),
             ("program_files64_root", "$PROGRAMFILES64", False),
-            ("program_files64_child", "$PROGRAMFILES64\\GamePtAgent", False),
+            ("program_files64_child", "$PROGRAMFILES64\\MaaPetit", False),
             ("windows_root", "$WINDIR", False),
-            ("windows_child", "$WINDIR\\GamePtAgent", False),
-            ("parent_into_windows", "C:\\Program Files\\..\\Windows\\GamePtAgent", False),
+            ("windows_child", "$WINDIR\\MaaPetit", False),
+            ("parent_into_windows", "C:\\Program Files\\..\\Windows\\MaaPetit", False),
         ]
         statements = []
         absent_labels = []
@@ -534,11 +536,11 @@ class InstallerPackagingTests(unittest.TestCase):
                 '  ${If} ${Errors}', '    FileWrite $R9 "verify_clears_error:FAIL$\\r$\\n"',
                 '  ${Else}', '    FileWrite $R9 "verify_clears_error:PASS$\\r$\\n"', '  ${EndIf}',
                 '  FileWrite $R9 "verify_registers:$0|$1|$2|$3|$4|$5$\\r$\\n"',
-                '  StrCpy $INSTDIR "$WINDIR\\GamePtAgent"', '  Call ${PREFIX}VerifyDirectory',
+                '  StrCpy $INSTDIR "$WINDIR\\MaaPetit"', '  Call ${PREFIX}VerifyDirectory',
                 '  FileWrite $R9 "reject_registers:$0|$1|$2|$3|$4|$5$\\r$\\n"',
             ])
 
-        with tempfile.TemporaryDirectory(prefix="gameptagent-nsis-path-") as temp:
+        with tempfile.TemporaryDirectory(prefix="maapetit-nsis-path-") as temp:
             root = Path(temp)
             executable = root / "verify-path.exe"
             source = root / "verify-path.nsi"
@@ -546,7 +548,7 @@ class InstallerPackagingTests(unittest.TestCase):
                 '\n'.join([
                     'Unicode true', 'SetCompress off', 'CRCCheck off',
                     '!include "LogicLib.nsh"', '!include "FileFunc.nsh"',
-                    'Name "GamePtAgent directory validation test"',
+                    'Name "MaaPetit directory validation test"',
                     f'OutFile "{release.nsis_string(str(executable))}"',
                     'RequestExecutionLevel user', 'SilentInstall silent', 'SilentUnInstall silent',
                     definitions, normalize_instances,
@@ -608,14 +610,18 @@ class InstallerPackagingTests(unittest.TestCase):
                 )
             self.assertEqual(captured[-1]["APP_PROJECT"], "OverrideProj")
 
-            # Missing interface.json falls back to GamePtAgent
+            # Missing interface.json falls back to MaaPetit
             (stage / "interface.json").unlink()
             with mock.patch.object(release.subprocess, "run", side_effect=fake_run):
                 release.build_installer(stage, "0.2.2", output, makensis_path=Path("fake-makensis.exe"))
-            self.assertEqual(captured[-1]["APP_PROJECT"], "GamePtAgent")
+            self.assertEqual(captured[-1]["APP_PROJECT"], "MaaPetit")
 
-            # Unsafe characters rejected (including leading/trailing/control-only inputs)
-            for bad in ('Bad"Name', "Bad'Name", "Bad`Name", "Bad\\Name", "Bad\nName", "Bad\n", "\tBad", "\n"):
+            # Unsafe characters rejected (including leading/trailing/control-only inputs and path separators)
+            for bad in (
+                'Bad"Name', "Bad'Name", "Bad`Name", "Bad\\Name", "Bad/Name", "Bad:Name",
+                "Bad*Name", "Bad?Name", "Bad<Name", "Bad>Name", "Bad|Name", "..", "a..b",
+                "Bad\nName", "Bad\n", "\tBad", "\n", "Bad.", "Bad ",
+            ):
                 with self.subTest(bad=bad):
                     with self.assertRaisesRegex(ValueError, "Invalid installer project name"):
                         release.build_installer(
@@ -624,14 +630,14 @@ class InstallerPackagingTests(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt" and release.find_makensis() is not None, "Windows NSIS makensis not available")
     def test_real_makensis_clean_legacy_run_keys_isolated_registry(self):
-        text = (ROOT / "build/installer/gameptagent.nsi").read_text(encoding="utf-8-sig")
+        text = (ROOT / "build/installer/maapetit.nsi").read_text(encoding="utf-8-sig")
         normalize_macro = re.search(
             r"(?ms)^!macro DefineNormalizePath PREFIX\n.*?^!macroend[^\S\n]*$", text
         ).group(0)
         clean_fn = re.search(
             r"(?ms)^Function un\.CleanLegacyRunKeys\n.*?^FunctionEnd", text
         ).group(0)
-        test_key = f"Software\\GamePtAgent-Test-{uuid.uuid4().hex}\\Run"
+        test_key = f"Software\\MaaPetit-Test-{uuid.uuid4().hex}\\Run"
         test_root_key = test_key.rsplit("\\", 1)[0]
         # Always remove the isolated key, even if an assertion fails mid-test.
         self.addCleanup(
@@ -642,7 +648,7 @@ class InstallerPackagingTests(unittest.TestCase):
                 check=False,
             )
         )
-        with tempfile.TemporaryDirectory(prefix="gameptagent-nsis-runkeys-") as temp:
+        with tempfile.TemporaryDirectory(prefix="maapetit-nsis-runkeys-") as temp:
             root = Path(temp)
             executable = root / "runkeys.exe"
             source = root / "runkeys.nsi"
@@ -650,13 +656,13 @@ class InstallerPackagingTests(unittest.TestCase):
                 "\n".join([
                     'Unicode true',
                     '!include "LogicLib.nsh"',
-                    'Name "GamePtAgent CleanLegacyRunKeys test"',
+                    'Name "MaaPetit CleanLegacyRunKeys test"',
                     f'OutFile "{release.nsis_string(str(executable))}"',
                     'RequestExecutionLevel user',
                     'SilentInstall silent',
                     'SilentUnInstall silent',
                     f'!define RUN_REG_KEY "{test_key}"',
-                    '!define APP_EXE "GamePtAgent.exe"',
+                    '!define APP_EXE "MaaPetit.exe"',
                     normalize_macro,
                     '!insertmacro DefineNormalizePath "un."',
                     clean_fn,
@@ -667,18 +673,18 @@ class InstallerPackagingTests(unittest.TestCase):
                     '  SetRegView 64',
                     '  FileOpen $R9 "$EXEDIR\\runkeys.txt" w',
                     '  ; Case 1a: quoted path with spaces & --autostart (tested sequentially; Registry names are case-insensitive)',
-                    '  StrCpy $R6 "C:\\Program Files\\GamePtAgent Test"',
-                    f'  WriteRegStr HKCU "{test_key}" "gameptagent" \'$\\"c:\\program files\\gameptagent test\\GamePtAgent.exe$\\" --autostart\'',
+                    '  StrCpy $R6 "C:\\Program Files\\MaaPetit Test"',
+                    f'  WriteRegStr HKCU "{test_key}" "mxu" \'$\\"c:\\program files\\maapetit test\\MaaPetit.exe$\\" --autostart\'',
                     '  Call un.CleanLegacyRunKeys',
                     '  ClearErrors',
-                    f'  ReadRegStr $0 HKCU "{test_key}" "gameptagent"',
+                    f'  ReadRegStr $0 HKCU "{test_key}" "mxu"',
                     '  ${If} ${Errors}',
                     '    FileWrite $R9 "case1_quoted:DELETED$\\r$\\n"',
                     '  ${Else}',
                     '    FileWrite $R9 "case1_quoted:KEPT$\\r$\\n"',
                     '  ${EndIf}',
                     '  ; Case 1b: unquoted path with spaces & --autostart',
-                    f'  WriteRegStr HKCU "{test_key}" "MXU" \'C:\\Program Files\\GamePtAgent Test\\GamePtAgent.exe --autostart\'',
+                    f'  WriteRegStr HKCU "{test_key}" "MXU" \'C:\\Program Files\\MaaPetit Test\\MaaPetit.exe --autostart\'',
                     '  Call un.CleanLegacyRunKeys',
                     '  ClearErrors',
                     f'  ReadRegStr $0 HKCU "{test_key}" "MXU"',
@@ -687,20 +693,20 @@ class InstallerPackagingTests(unittest.TestCase):
                     '  ${Else}',
                     '    FileWrite $R9 "case1_unquoted:KEPT$\\r$\\n"',
                     '  ${EndIf}',
-                    '  ; Case 2a: quoted prefix collision must NOT delete C:\\GamePtAgent2\\GamePtAgent.exe',
-                    '  StrCpy $R6 "C:\\GamePtAgent"',
-                    f'  WriteRegStr HKCU "{test_key}" "gameptagent" \'$\\"C:\\GamePtAgent2\\GamePtAgent.exe$\\" --autostart\'',
+                    '  ; Case 2a: quoted prefix collision must NOT delete C:\\MaaPetit2\\MaaPetit.exe',
+                    '  StrCpy $R6 "C:\\MaaPetit"',
+                    f'  WriteRegStr HKCU "{test_key}" "mxu" \'$\\"C:\\MaaPetit2\\MaaPetit.exe$\\" --autostart\'',
                     '  Call un.CleanLegacyRunKeys',
                     '  ClearErrors',
-                    f'  ReadRegStr $0 HKCU "{test_key}" "gameptagent"',
+                    f'  ReadRegStr $0 HKCU "{test_key}" "mxu"',
                     '  ${If} ${Errors}',
                     '    FileWrite $R9 "case2_quoted:DELETED$\\r$\\n"',
                     '  ${Else}',
                     '    FileWrite $R9 "case2_quoted:KEPT$\\r$\\n"',
                     '  ${EndIf}',
-                    f'  DeleteRegValue HKCU "{test_key}" "gameptagent"',
-                    '  ; Case 2b: unquoted prefix collision must NOT delete C:\\GamePtAgent2\\GamePtAgent.exe',
-                    f'  WriteRegStr HKCU "{test_key}" "MXU" \'C:\\GamePtAgent2\\GamePtAgent.exe --autostart\'',
+                    f'  DeleteRegValue HKCU "{test_key}" "mxu"',
+                    '  ; Case 2b: unquoted prefix collision must NOT delete C:\\MaaPetit2\\MaaPetit.exe',
+                    f'  WriteRegStr HKCU "{test_key}" "MXU" \'C:\\MaaPetit2\\MaaPetit.exe --autostart\'',
                     '  Call un.CleanLegacyRunKeys',
                     '  ClearErrors',
                     f'  ReadRegStr $0 HKCU "{test_key}" "MXU"',
@@ -711,10 +717,10 @@ class InstallerPackagingTests(unittest.TestCase):
                     '  ${EndIf}',
                     f'  DeleteRegValue HKCU "{test_key}" "MXU"',
                     '  ; Case 3: empty quotes "" must not match or delete',
-                    f'  WriteRegStr HKCU "{test_key}" "gameptagent" \'$\\"$\\" C:\\GamePtAgent\\GamePtAgent.exe\'',
+                    f'  WriteRegStr HKCU "{test_key}" "mxu" \'$\\"$\\" C:\\MaaPetit\\MaaPetit.exe\'',
                     '  Call un.CleanLegacyRunKeys',
                     '  ClearErrors',
-                    f'  ReadRegStr $0 HKCU "{test_key}" "gameptagent"',
+                    f'  ReadRegStr $0 HKCU "{test_key}" "mxu"',
                     '  ${If} ${Errors}',
                     '    FileWrite $R9 "case3_empty_quotes:DELETED$\\r$\\n"',
                     '  ${Else}',
@@ -743,7 +749,7 @@ class InstallerPackagingTests(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt" and release.find_makensis() is not None, "Windows NSIS makensis not installed")
     def test_real_makensis_upgrade_cleans_stale_files_preserves_data_and_rolls_back(self):
-        text = (ROOT / "build/installer/gameptagent.nsi").read_text(encoding="utf-8-sig")
+        text = (ROOT / "build/installer/maapetit.nsi").read_text(encoding="utf-8-sig")
         upgrade_block = text.split('Var /GLOBAL UpgradeStashDir', 1)[1].split('Section "$(Core)" SEC_CORE', 1)[0]
         upgrade_block = 'Var /GLOBAL UpgradeStashDir' + upgrade_block
         sec_core_body = text.split('Section "$(Core)" SEC_CORE', 1)[1].split('core_files_ready:', 1)[0]
@@ -791,11 +797,11 @@ class InstallerPackagingTests(unittest.TestCase):
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_bytes(data)
 
-        with tempfile.TemporaryDirectory(prefix="gameptagent-nsis-upgrade-") as temp:
+        with tempfile.TemporaryDirectory(prefix="maapetit-nsis-upgrade-") as temp:
             root = Path(temp).resolve()
             stage_v2 = root / "stage-v2"
             write_tree(stage_v2, {
-                "GamePtAgent.exe": b"MZ-v2",
+                "MaaPetit.exe": b"MZ-v2",
                 "interface.json": b'{"version":"0.2.6-beta.9"}',
                 "python/keep.py": b"v2",
                 "resource/new.png": b"png-v2",
@@ -809,22 +815,22 @@ class InstallerPackagingTests(unittest.TestCase):
             write_tree(target_fresh, {"unrelated_note.txt": b"keep-fresh"})
             res = subprocess.run(f'"{v2_ok}" /S /D={target_fresh}', cwd=root, timeout=30)
             self.assertEqual(res.returncode, 0)
-            self.assertEqual((target_fresh / "GamePtAgent.exe").read_bytes(), b"MZ-v2")
+            self.assertEqual((target_fresh / "MaaPetit.exe").read_bytes(), b"MZ-v2")
             self.assertEqual((target_fresh / "tasks/main.json").read_bytes(), b'{"v":2}')
             self.assertEqual((target_fresh / "unrelated_note.txt").read_bytes(), b"keep-fresh")
-            self.assertEqual(list(target_fresh.glob(".gameptagent-upgrade-old*")), [])
+            self.assertEqual(list(target_fresh.glob(".maapetit-upgrade-old*")), [])
 
             # 1. Successful v1 -> v2 upgrade cleans stale files & leftover stash while preserving all user data.
             target_ok = root / "install-ok"
             v1_files = {
-                "GamePtAgent.exe": b"MZ-v1",
+                "MaaPetit.exe": b"MZ-v1",
                 "interface.json": b'{"version":"0.2.6-beta.8"}',
                 "python/keep.py": b"v1",
                 "python/stale_deleted.py": b"must-be-removed",
                 "resource/old.png": b"must-be-removed",
                 "tasks/main.json": b'{"v":1}',
                 "unrelated_note.txt": b"keep-me",
-                ".gameptagent-upgrade-old/leftover.txt": b"prior-failed-backup",
+                ".maapetit-upgrade-old/leftover.txt": b"prior-failed-backup",
             }
             for user_dir in sorted(release.USER_DATA_DIRS):
                 v1_files[f"{user_dir}/keep.txt"] = f"user-{user_dir}".encode()
@@ -833,18 +839,18 @@ class InstallerPackagingTests(unittest.TestCase):
             self.assertEqual(res.returncode, 0)
             self.assertFalse((target_ok / "python/stale_deleted.py").exists())
             self.assertFalse((target_ok / "resource/old.png").exists())
-            self.assertEqual((target_ok / "GamePtAgent.exe").read_bytes(), b"MZ-v2")
+            self.assertEqual((target_ok / "MaaPetit.exe").read_bytes(), b"MZ-v2")
             self.assertEqual((target_ok / "python/keep.py").read_bytes(), b"v2")
             self.assertEqual((target_ok / "resource/new.png").read_bytes(), b"png-v2")
             self.assertEqual((target_ok / "unrelated_note.txt").read_bytes(), b"keep-me")
             for user_dir in sorted(release.USER_DATA_DIRS):
                 self.assertEqual((target_ok / user_dir / "keep.txt").read_bytes(), f"user-{user_dir}".encode())
-            self.assertEqual(list(target_ok.glob(".gameptagent-upgrade-old*")), [])
+            self.assertEqual(list(target_ok.glob(".maapetit-upgrade-old*")), [])
 
             # 2. Install-phase error rolls back cleanly even after SetOutPath enters the last managed dir (tasks).
             target_fail = root / "install-fail"
             write_tree(target_fail, {
-                "GamePtAgent.exe": b"MZ-v1",
+                "MaaPetit.exe": b"MZ-v1",
                 "interface.json": b'{"version":"0.2.6-beta.8"}',
                 "python/keep.py": b"v1",
                 "tasks/main.json": b'{"v":1}',
@@ -852,17 +858,17 @@ class InstallerPackagingTests(unittest.TestCase):
             })
             res = subprocess.run(f'"{v2_fail}" /S /D={target_fail}', cwd=root, timeout=30)
             self.assertNotEqual(res.returncode, 0)
-            self.assertEqual((target_fail / "GamePtAgent.exe").read_bytes(), b"MZ-v1")
+            self.assertEqual((target_fail / "MaaPetit.exe").read_bytes(), b"MZ-v1")
             self.assertEqual((target_fail / "python/keep.py").read_bytes(), b"v1")
             self.assertEqual((target_fail / "tasks/main.json").read_bytes(), b'{"v":1}')
             self.assertFalse((target_fail / "resource").exists(), "Partial new managed dir must be removed on rollback")
             self.assertEqual((target_fail / "config/user.json").read_bytes(), b"keep-config")
-            self.assertEqual(list(target_fail.glob(".gameptagent-upgrade-old*")), [], "Stash dir must be removed after clean rollback")
+            self.assertEqual(list(target_fail.glob(".maapetit-upgrade-old*")), [], "Stash dir must be removed after clean rollback")
 
             # 3. Stash-phase lock on one managed directory rolls back previously stashed entries cleanly.
             target_locked = root / "install-locked"
             write_tree(target_locked, {
-                "GamePtAgent.exe": b"MZ-v1",
+                "MaaPetit.exe": b"MZ-v1",
                 "interface.json": b'{"version":"0.2.6-beta.8"}',
                 "python/keep.py": b"v1",
                 "tasks/main.json": b'{"v":1}',
@@ -870,18 +876,18 @@ class InstallerPackagingTests(unittest.TestCase):
             with (target_locked / "tasks/main.json").open("rb"):
                 res = subprocess.run(f'"{v2_ok}" /S /D={target_locked}', cwd=root, timeout=30)
             self.assertNotEqual(res.returncode, 0)
-            self.assertEqual((target_locked / "GamePtAgent.exe").read_bytes(), b"MZ-v1")
+            self.assertEqual((target_locked / "MaaPetit.exe").read_bytes(), b"MZ-v1")
             self.assertEqual((target_locked / "python/keep.py").read_bytes(), b"v1")
             self.assertEqual((target_locked / "tasks/main.json").read_bytes(), b'{"v":1}')
-            self.assertEqual(list(target_locked.glob(".gameptagent-upgrade-old*")), [])
+            self.assertEqual(list(target_locked.glob(".maapetit-upgrade-old*")), [])
 
     def test_zip_input_rejects_traversal_and_supports_a_wrapped_runtime(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             archive = root / "portable.zip"
             with zipfile.ZipFile(archive, 'w') as z:
-                z.writestr('GamePtAgent/GamePtAgent.exe', b'MZ')
-                z.writestr('GamePtAgent/interface.json', '{"version":"0.2.2"}')
+                z.writestr('MaaPetit/MaaPetit.exe', b'MZ')
+                z.writestr('MaaPetit/interface.json', '{"version":"0.2.2"}')
             with mock.patch.object(release, 'build_installer', return_value=root / 'setup.exe') as build:
                 release.installer_from_input(archive)
                 self.assertEqual(build.call_args.args[1], '0.2.2')
@@ -891,11 +897,109 @@ class InstallerPackagingTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Unsafe'):
                     release.installer_from_input(archive)
 
+    def test_custom_exe_name_and_project_name_packaging_and_installer_input(self):
+        for valid in ("MaaPetit.exe", "GamePtAgent.exe", "GamePtAgent-20261231.exe"):
+            self.assertEqual(release.validate_exe_name(valid), valid)
+        for bad in (
+            "", "../foo.exe", "sub/foo.exe", "sub\\foo.exe", "C:foo.exe",
+            "maapetitd.exe", "MAAPETITD.EXE", "Uninstall.exe", "uninstall.exe",
+            "NoExtension", "bad*.exe", "bad?.exe", 'bad".exe', "bad .exe.",
+        ):
+            with self.subTest(bad_exe=bad):
+                with self.assertRaisesRegex(ValueError, "Invalid executable filename"):
+                    release.validate_exe_name(bad)
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "client").mkdir()
+            (root / "client/package.json").write_text('{"version":"2.7.1"}', encoding="utf-8")
+            stage = self.stage(root)
+            (stage / "MaaPetit.exe").unlink()
+            (stage / "interface.json").write_text('{"name":"GamePtAgent","version":"0.3.0-beta.5"}', encoding="utf-8")
+            for rel, data in {
+                "python/Lib/site-packages/maapetit/__init__.py": b"",
+                "tasks/main.json": b"{}",
+                "options/Runtime.json": b"{}",
+                "resource/pipeline/core.json": b"{}",
+            }.items():
+                p = stage / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(data)
+            executable = root / "mxu.exe"
+            executable.write_bytes(b"MZ-fixture-client")
+            (root / "maapetitd.exe").write_bytes(b"MZ-fixture-daemon")
+            (root / "interface.json").write_text('{"name":"GamePtAgent","version":"0.3.0-beta.5"}', encoding="utf-8")
+            source = root / "source.py"
+            source.write_text("pass", encoding="utf-8")
+
+            def fake_installer(_stage, _version, output, **kwargs):
+                self.assertEqual(kwargs.get("exe_name"), "GamePtAgent-20261231.exe")
+                self.assertEqual(kwargs.get("project"), "GamePtAgent")
+                output.write_bytes(b"MZ-custom-setup")
+                return output
+
+            with mock.patch.object(release, "ROOT", root), \
+                    mock.patch.object(release, "find_makensis", return_value=Path("fake.exe")), \
+                    mock.patch.object(release, "verify_source", return_value=[source]), \
+                    mock.patch.object(release, "prepare", return_value=stage), \
+                    mock.patch.object(release, "collect_dependency_licenses"), \
+                    mock.patch.object(release, "build_installer", side_effect=fake_installer) as build:
+                release.package(executable, installer_mode="required", exe_name="GamePtAgent-20261231.exe")
+                self.assertEqual(build.call_count, 1)
+
+            portable_zip = root / "artifacts/GamePtAgent-v0.3.0-beta.5-win-x86_64.zip"
+            self.assertTrue(portable_zip.is_file())
+            sums = (root / "artifacts/GamePtAgent-v0.3.0-beta.5-SHA256SUMS.txt").read_text(encoding="utf-8")
+            self.assertIn("GamePtAgent-v0.3.0-beta.5-win-x86_64.zip", sums)
+            self.assertIn("GamePtAgent-v0.3.0-beta.5-win-x86_64-setup.exe", sums)
+            with zipfile.ZipFile(portable_zip) as zf:
+                names = set(zf.namelist())
+                self.assertIn("GamePtAgent-20261231.exe", names)
+                self.assertNotIn("MaaPetit.exe", names)
+                manifest = json.loads(zf.read("integrity-manifest.json").decode("utf-8"))
+                self.assertIn("GamePtAgent-20261231.exe", manifest["tier2"])
+
+            # installer_from_input supports wrapped ZIP with custom exe_name
+            wrapped_zip = root / "wrapped-custom.zip"
+            with zipfile.ZipFile(wrapped_zip, "w") as zf:
+                zf.writestr("GamePtAgent/GamePtAgent-20261231.exe", b"MZ-custom")
+                zf.writestr("GamePtAgent/maapetitd.exe", b"MZ-daemon")
+                zf.writestr("GamePtAgent/interface.json", '{"name":"GamePtAgent","version":"0.3.0-beta.5"}')
+            with mock.patch.object(release, "ROOT", root), \
+                    mock.patch.object(release, "build_installer", return_value=root / "out.exe") as build_in:
+                release.installer_from_input(wrapped_zip)
+                self.assertEqual(build_in.call_args.kwargs["exe_name"], "GamePtAgent-20261231.exe")
+                self.assertEqual(build_in.call_args.kwargs["project"], "GamePtAgent")
+                self.assertEqual(
+                    build_in.call_args.args[2],
+                    root / "artifacts/GamePtAgent-v0.3.0-beta.5-win-x86_64-setup.exe",
+                )
+
+            # Directory input ignores Uninstall.exe and rejects ambiguous multi-exe unless exe_name is given
+            dir_in = root / "runtime_dir"
+            dir_in.mkdir()
+            (dir_in / "interface.json").write_text('{"name":"GamePtAgent","version":"0.3.0-beta.5"}', encoding="utf-8")
+            (dir_in / "GamePtAgent.exe").write_bytes(b"MZ-main")
+            (dir_in / "maapetitd.exe").write_bytes(b"MZ-daemon")
+            (dir_in / "Uninstall.exe").write_bytes(b"MZ-uninst")
+            with mock.patch.object(release, "ROOT", root), \
+                    mock.patch.object(release, "build_installer", return_value=root / "out.exe") as build_dir:
+                release.installer_from_input(dir_in)
+                self.assertEqual(build_dir.call_args.kwargs["exe_name"], "GamePtAgent.exe")
+
+            (dir_in / "ExtraTool.exe").write_bytes(b"MZ-extra")
+            with self.assertRaisesRegex(ValueError, "Expected exactly one main executable"):
+                release.installer_from_input(dir_in)
+            with mock.patch.object(release, "ROOT", root), \
+                    mock.patch.object(release, "build_installer", return_value=root / "out.exe") as build_explicit:
+                release.installer_from_input(dir_in, exe_name="GamePtAgent.exe")
+                self.assertEqual(build_explicit.call_args.kwargs["exe_name"], "GamePtAgent.exe")
+
     def test_compiler_discovery_honors_explicit_local_path_without_installing(self):
         with tempfile.TemporaryDirectory() as temp:
             compiler = Path(temp) / 'makensis.exe'
             compiler.write_bytes(b'MZ')
-            with mock.patch.dict(os.environ, {'GAMEPTAGENT_MAKENSIS': str(compiler)}):
+            with mock.patch.dict(os.environ, {'MAAPETIT_MAKENSIS': str(compiler)}):
                 self.assertEqual(release.find_makensis(), compiler.resolve())
 
     def test_publish_requires_runtime_source_and_verifies_optional_setup(self):
@@ -903,10 +1007,10 @@ class InstallerPackagingTests(unittest.TestCase):
             root = Path(temp)
             out = root / 'artifacts'
             out.mkdir()
-            names = ['GamePtAgent-v0.2.2-win-x86_64.zip', 'GamePtAgent-v0.2.2-source.zip', 'GamePtAgent-v0.2.2-win-x86_64-setup.exe']
+            names = ['MaaPetit-v0.2.2-win-x86_64.zip', 'MaaPetit-v0.2.2-source.zip', 'MaaPetit-v0.2.2-win-x86_64-setup.exe']
             for name in names:
                 (out / name).write_bytes(name.encode())
-            sums = out / 'GamePtAgent-v0.2.2-SHA256SUMS.txt'
+            sums = out / 'MaaPetit-v0.2.2-SHA256SUMS.txt'
             def write_sums(files):
                 sums.write_text(''.join(f'{hashlib.sha256((out / name).read_bytes()).hexdigest()}  {name}\n' for name in files))
             with mock.patch.object(publish_release, 'ROOT', root):
@@ -927,27 +1031,27 @@ class InstallerPackagingTests(unittest.TestCase):
             root = Path(temp)
             version = "0.3.0-beta.1"
             (root / "CHANGELOG.md").write_text(f"## [{version}]\n- updates\n", encoding="utf-8")
-            env = {"GITHUB_SERVER_URL": "https://git.example", "GITHUB_REPOSITORY": "example/GamePtAgent"}
+            env = {"GITHUB_SERVER_URL": "https://git.example", "GITHUB_REPOSITORY": "example/MaaPetit"}
             with mock.patch.object(publish_release, "ROOT", root), mock.patch.dict(os.environ, env):
                 notes = publish_release.release_notes(version, f"v{version}", "fixture")
 
-        self.assertIn(f"https://git.example/example/GamePtAgent/releases/download/v{version}/GamePtAgent-v{version}-win-x86_64.zip", notes)
-        self.assertNotIn(f"GamePtAgent-v{version}-win-x86_64-setup.exe", notes)
-        self.assertNotIn(f"GamePtAgent-v{version}-macos-aarch64.dmg", notes)
-        self.assertNotIn(f"GamePtAgent-v{version}-linux-x86_64.tar.gz", notes)
-        self.assertIn("](https://git.example/example/GamePtAgent/blob/fixture/docs/zh-cn/manual/macos.md)", notes)
+        self.assertIn(f"https://git.example/example/MaaPetit/releases/download/v{version}/MaaPetit-v{version}-win-x86_64.zip", notes)
+        self.assertNotIn(f"MaaPetit-v{version}-win-x86_64-setup.exe", notes)
+        self.assertNotIn(f"MaaPetit-v{version}-macos-aarch64.dmg", notes)
+        self.assertNotIn(f"MaaPetit-v{version}-linux-x86_64.tar.gz", notes)
+        self.assertIn("](https://git.example/example/MaaPetit/blob/fixture/docs/zh-cn/manual/macos.md)", notes)
         self.assertIn(".patch.zip", notes)
 
     def test_release_notes_and_ci_retain_portable_patch_and_installer_paths(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / 'CHANGELOG.md').write_text('## [0.2.2]\n- updates\n')
-            with mock.patch.object(publish_release, 'ROOT', root), mock.patch.dict(os.environ, {'GITHUB_REPOSITORY': 'example/GamePtAgent'}):
+            with mock.patch.object(publish_release, 'ROOT', root), mock.patch.dict(os.environ, {'GITHUB_REPOSITORY': 'example/MaaPetit'}):
                 notes = publish_release.release_notes(
                     '0.2.2',
                     'v0.2.2',
                     'fixture',
-                    assets={'GamePtAgent-v0.2.2-win-x86_64-setup.exe', 'GamePtAgent-v0.2.2-win-x86_64.zip'},
+                    assets={'MaaPetit-v0.2.2-win-x86_64-setup.exe', 'MaaPetit-v0.2.2-win-x86_64.zip'},
                 )
             for suffix in ('-setup.exe', '-win-x86_64.zip', '.patch.zip'):
                 self.assertIn(suffix, notes)
@@ -965,40 +1069,40 @@ class InstallerPackagingTests(unittest.TestCase):
     def test_release_notes_download_table_strict_assets_and_escaping(self):
         version = "0.3.0-beta.4"
         tag = f"v{version}"
-        env = {"GITHUB_SERVER_URL": "https://git.example", "GITHUB_REPOSITORY": "example/GamePtAgent"}
+        env = {"GITHUB_SERVER_URL": "https://git.example", "GITHUB_REPOSITORY": "example/MaaPetit"}
         with mock.patch.dict(os.environ, env):
             empty = publish_release.render_download_section(version, tag, "abc1234", assets=set())
-            self.assertNotIn(f"GamePtAgent-{tag}-win-x86_64.zip", empty)
-            self.assertNotIn(f"GamePtAgent-{tag}-win-x86_64-setup.exe", empty)
+            self.assertNotIn(f"MaaPetit-{tag}-win-x86_64.zip", empty)
+            self.assertNotIn(f"MaaPetit-{tag}-win-x86_64-setup.exe", empty)
             self.assertIn("![x64 待上传](https://img.shields.io/badge/x64-%E5%BE%85%E4%B8%8A%E4%BC%A0-lightgrey)", empty)
             self.assertNotIn("Windows-%E5%BE%85%E4%B8%8A%E4%BC%A0", empty)
 
             only_setup = publish_release.render_download_section(
-                version, tag, "abc1234", assets={f"GamePtAgent-{tag}-win-x86_64-setup.exe"},
+                version, tag, "abc1234", assets={f"MaaPetit-{tag}-win-x86_64-setup.exe"},
             )
-            self.assertIn(f"GamePtAgent-{tag}-win-x86_64-setup.exe", only_setup)
-            self.assertNotIn(f"GamePtAgent-{tag}-win-x86_64.zip", only_setup)
+            self.assertIn(f"MaaPetit-{tag}-win-x86_64-setup.exe", only_setup)
+            self.assertNotIn(f"MaaPetit-{tag}-win-x86_64.zip", only_setup)
 
             non_win = publish_release.render_download_section(
                 version,
                 tag,
                 "abc1234",
                 assets={
-                    f"GamePtAgent-{tag}-macos-aarch64.dmg",
-                    f"GamePtAgent-{tag}-linux-x86_64.tar.gz",
+                    f"MaaPetit-{tag}-macos-aarch64.dmg",
+                    f"MaaPetit-{tag}-linux-x86_64.tar.gz",
                 },
             )
-            self.assertNotIn(f"GamePtAgent-{tag}-win-x86_64.zip", non_win)
+            self.assertNotIn(f"MaaPetit-{tag}-win-x86_64.zip", non_win)
             self.assertIn("![x64 待上传](https://img.shields.io/badge/x64-%E5%BE%85%E4%B8%8A%E4%BC%A0-lightgrey)", non_win)
-            self.assertIn(f"GamePtAgent-{tag}-macos-aarch64.dmg", non_win)
-            self.assertIn(f"GamePtAgent-{tag}-linux-x86_64.tar.gz", non_win)
+            self.assertIn(f"MaaPetit-{tag}-macos-aarch64.dmg", non_win)
+            self.assertIn(f"MaaPetit-{tag}-linux-x86_64.tar.gz", non_win)
 
             self.assertIn("x86--64-Apple_Silicon-1f6feb", publish_release._badge("x86-64", "Apple Silicon", "1f6feb"))
 
             branch_ref = publish_release.render_download_section(version, tag, "release/0.3", assets=set())
             self.assertIn("/blob/release/0.3/docs/zh-cn/manual/macos.md", branch_ref)
             self.assertNotIn("release%2F0.3", branch_ref)
-            self.assertIn("请勿手动下载。\n\n<!-- GAMEPTAGENT-DOWNLOAD-TABLE:END -->", branch_ref)
+            self.assertIn("请勿手动下载。\n\n<!-- MAAPETIT-DOWNLOAD-TABLE:END -->", branch_ref)
 
             # HTTPError is a URLError subclass; 403/404 must not be treated as transient.
             self.assertFalse(publish_release._is_transient_api_error(
@@ -1020,7 +1124,7 @@ class InstallerPackagingTests(unittest.TestCase):
     def test_release_notes_download_table_and_refresh(self):
         version = "0.3.0-beta.4"
         tag = f"v{version}"
-        env = {"GITHUB_SERVER_URL": "https://git.example", "GITHUB_REPOSITORY": "example/GamePtAgent"}
+        env = {"GITHUB_SERVER_URL": "https://git.example", "GITHUB_REPOSITORY": "example/MaaPetit"}
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "CHANGELOG.md").write_text(f"## [{version}]\n### 新功能\n- item\n", encoding="utf-8")
@@ -1030,8 +1134,8 @@ class InstallerPackagingTests(unittest.TestCase):
                     tag,
                     "abc1234",
                     assets={
-                        f"GamePtAgent-{tag}-win-x86_64-setup.exe",
-                        f"GamePtAgent-{tag}-win-x86_64.zip",
+                        f"MaaPetit-{tag}-win-x86_64-setup.exe",
+                        f"MaaPetit-{tag}-win-x86_64.zip",
                     },
                 )
         self.assertIn("| 系统 | 下载 | 说明 |", initial)
@@ -1046,20 +1150,20 @@ class InstallerPackagingTests(unittest.TestCase):
         self.assertIn("logo=apple", initial)
         self.assertIn("logo=linux", initial)
         self.assertIn("docs/zh-cn/manual/macos.md", initial)
-        self.assertNotIn(f"GamePtAgent-{tag}-macos-aarch64.dmg", initial)
-        self.assertNotIn(f"GamePtAgent-{tag}-linux-x86_64.tar.gz", initial)
+        self.assertNotIn(f"MaaPetit-{tag}-macos-aarch64.dmg", initial)
+        self.assertNotIn(f"MaaPetit-{tag}-linux-x86_64.tar.gz", initial)
 
         patched: dict[str, object] = {}
         attempts = {"assets_p1": 0}
         page1_assets = [
-            {"name": f"GamePtAgent-{tag}-win-x86_64-setup.exe", "state": "uploaded"},
-            {"name": f"GamePtAgent-{tag}-win-x86_64.zip", "state": "uploaded"},
-            {"name": f"GamePtAgent-{tag}-macos-aarch64.zip", "state": "starter"},
-            *({"name": f"GamePtAgent-{tag}-extra-{i}.patch.zip", "state": "uploaded"} for i in range(97)),
+            {"name": f"MaaPetit-{tag}-win-x86_64-setup.exe", "state": "uploaded"},
+            {"name": f"MaaPetit-{tag}-win-x86_64.zip", "state": "uploaded"},
+            {"name": f"MaaPetit-{tag}-macos-aarch64.zip", "state": "starter"},
+            *({"name": f"MaaPetit-{tag}-extra-{i}.patch.zip", "state": "uploaded"} for i in range(97)),
         ]
         page2_assets = [
-            {"name": f"GamePtAgent-{tag}-macos-aarch64.dmg", "state": "uploaded"},
-            {"name": f"GamePtAgent-{tag}-linux-x86_64.tar.gz", "state": "uploaded"},
+            {"name": f"MaaPetit-{tag}-macos-aarch64.dmg", "state": "uploaded"},
+            {"name": f"MaaPetit-{tag}-linux-x86_64.tar.gz", "state": "uploaded"},
         ]
 
         def fake_api(path: str, method: str = "GET", data=None, *, missing_ok: bool = False):
@@ -1088,10 +1192,10 @@ class InstallerPackagingTests(unittest.TestCase):
         self.assertTrue(updated)
         self.assertEqual(attempts["assets_p1"], 2)
         body = str(patched["body"])
-        self.assertIn(f"releases/download/{tag}/GamePtAgent-{tag}-macos-aarch64.dmg", body)
+        self.assertIn(f"releases/download/{tag}/MaaPetit-{tag}-macos-aarch64.dmg", body)
         # state != "uploaded" (starter) must be ignored
-        self.assertNotIn(f"GamePtAgent-{tag}-macos-aarch64.zip", body)
-        self.assertIn(f"releases/download/{tag}/GamePtAgent-{tag}-linux-x86_64.tar.gz", body)
+        self.assertNotIn(f"MaaPetit-{tag}-macos-aarch64.zip", body)
+        self.assertIn(f"releases/download/{tag}/MaaPetit-{tag}-linux-x86_64.tar.gz", body)
         self.assertNotIn("%E5%BE%85%E4%B8%8A%E4%BC%A0", body)
         self.assertNotIn("logo=windows", body)
         self.assertIn("logo=apple", body)

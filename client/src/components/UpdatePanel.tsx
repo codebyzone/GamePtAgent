@@ -7,7 +7,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { applyUpdateAndRestart, checkForUpdateNow, retryUpdateDownload } from '@/services/silentUpdater';
 import { platformHasInstallableUpdate } from '@/services/updateService';
 import { DownloadProgressBar, InstallErrorAlert, useOpenUpdateSettings } from './UpdateInfoCard';
-import { computeAnchoredPopoverStyle } from './shell/popoverPosition';
+import { computeAnchoredPopoverStyle } from '@/components/ui/popoverPosition';
 import { ModalPortal } from './ui/Modal';
 
 export function UpdatePanel({
@@ -115,7 +115,7 @@ export function UpdatePanel({
         ref={panel}
         role="dialog"
         aria-label={t('mirrorChyan.title')}
-        className="gameptagent-overlay-surface fixed z-[145] w-80 max-w-[calc(100vw-16px)] rounded-xl border border-border bg-bg-secondary text-text-primary shadow-xl overflow-hidden"
+        className="mxu-overlay-surface fixed z-[145] w-80 max-w-[calc(100vw-16px)] rounded-xl border border-border bg-bg-secondary text-text-primary shadow-xl overflow-hidden"
         style={position}
       >
         <header className="px-4 py-3 flex items-center justify-between border-b border-border">

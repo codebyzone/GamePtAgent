@@ -4,7 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
-from gameptagent.agent.cuisine_catalog import load_catalog, load_tiers
+from maapetit.agent.cooking.catalog import load_catalog, load_tiers
 
 ROOT = Path(__file__).resolve().parents[1]
 HANDBOOK = ROOT / "client/src/data/handbook"

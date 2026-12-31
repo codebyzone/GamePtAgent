@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 import { toast } from 'sonner';
+import { normalizeVisitStarCode } from '@/catalog/starCode';
 import i18n, { getInterfaceLangKey } from '@/i18n';
 import { useAppStore } from '@/stores/appStore';
-import { isControllerAllowed } from '@/stores/helpers';
+import { isControllerAllowed, generateTaskPipelineOverride } from '@/tasks';
 import {
   normalizeAgentConfigs,
   type ControllerItem,
@@ -14,9 +15,8 @@ import {
   getDesktopWindowFilters,
   requiresUnlockedWorkstation,
   resolvePreferredController,
-} from '@/utils/controller';
+} from './controller';
 import { computeResourcePaths } from '@/utils/resourcePath';
-import { generateTaskPipelineOverride } from '@/utils/pipelineOverride';
 import { buildPiEnvVars } from '@/utils/piEnv';
 import { isTauri, isWindowsOS } from '@/utils/paths';
 import {
@@ -26,15 +26,15 @@ import {
   waitForCtrlResult,
   waitForResResult,
   waitForTaskResult,
-} from '@/components/connection/callbackCache';
+} from './callbackCache';
 import { maaService, type MaaCallbackDetails } from '@/services/maaService';
 import { dailyWindowReserved, reserveDailyWindow } from '@/services/explorationService';
 import { syncDisplayProfile } from '@/services/displayProfileService';
 import { stopInstanceTasks, type RunCleanup } from '@/services/taskStopService';
 
-export const STAR_VISIT_INSTANCE_ID = 'gameptagent-star-visit';
+export const STAR_VISIT_INSTANCE_ID = 'maapetit-star-visit';
 export const STAR_VISIT_TASK_NAME = 'star_visit';
-export const STAR_VISIT_ENTRY = 'GamePtAgent_StarVisit';
+export const STAR_VISIT_ENTRY = 'MaaPetit_StarVisit';
 
 /**
  * Python `visit_by_star_code` waits up to 90s for arrival after opening the panel
@@ -81,19 +81,6 @@ export const useStarVisitStore = create<StarVisitState>(() => ({ ...INITIAL_STAT
 
 let pending: Promise<boolean> | null = null;
 let cancellation: AbortController | null = null;
-
-/**
- * Match `src/gameptagent/agent/star_visit.py::normalize_code` strictly:
- * Keep the server prefix for verification against the game panel before typing.
- * Never silently truncate longer strings or accept all-digit UIDs.
- */
-export function normalizeVisitStarCode(value: unknown): string {
-  if (typeof value !== 'string') return '';
-  const trimmed = value.normalize('NFKC').trim();
-  const match = /^(?:(?:ASIA|USA|EUR|THM)-)?([A-Z0-9]{8})$/i.exec(trimmed);
-  if (!match || !/[a-z]/i.test(match[1])) return '';
-  return trimmed.toUpperCase();
-}
 
 /** Resolve a controller compatible with the `star_visit` task definition. */
 export function resolveStarVisitController(

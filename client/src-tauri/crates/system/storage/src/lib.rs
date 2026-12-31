@@ -66,7 +66,7 @@ fn default_app_data_dir() -> Result<PathBuf, String> {
 }
 
 /// 获取应用数据目录
-/// - 若宿主已注入覆盖路径（如 `gameptagentd --data-dir`），优先返回覆盖路径
+/// - 若宿主已注入覆盖路径（如 `maapetitd --data-dir`），优先返回覆盖路径
 /// - macOS: ~/Library/Application Support/MXU/
 /// - Windows/Linux: exe 所在目录（保持便携式部署）
 pub fn get_app_data_dir() -> Result<PathBuf, String> {
@@ -128,7 +128,7 @@ fn default_exe_directory() -> Result<PathBuf, String> {
     #[cfg(debug_assertions)]
     {
         // Lets a debug build run against a separate home, such as sample data for screenshots.
-        if let Some(home) = std::env::var_os("GAMEPTAGENT_DEV_HOME") {
+        if let Some(home) = std::env::var_os("MAAPETIT_DEV_HOME") {
             return Ok(normalize_path(&PathBuf::from(home).to_string_lossy()));
         }
         // The storage crate is one level below crates/system.
@@ -196,7 +196,11 @@ pub fn write_atomic(path: &std::path::Path, bytes: impl AsRef<[u8]>) -> Result<(
     }
     write_res
 }
+
 /// Read a possibly BOM-prefixed JSON document with the shared 64 MiB limit.
+///
+/// The error only says what is wrong, for it can be shown to a player and stand in a log. Which file that is only the caller can say in
+/// words that mean something to him.
 pub fn read_json(path: &Path) -> Result<Option<Value>, String> {
     read_json_with(path, |text| serde_json::from_str(text))
 }
@@ -215,7 +219,52 @@ pub fn read_json_with<T>(
     let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
     decode(text.trim_start_matches('\u{feff}'))
         .map(Some)
-        .map_err(|_| format!("JSON 格式无效：{}", path.display()))
+        .map_err(|_| "JSON 格式无效。".into())
+}
+
+/// Resolve the active `config/mxu-<project>.json` file for a data directory.
+///
+/// Mirrors `AppConfigState`'s filename sanitization (`/\.:` -> `_`) while falling back cleanly to
+/// `config/mxu-MaaPetit.json` in isolated test directories that lack an `interface.json`.
+pub fn resolve_mxu_config_path(data_dir: &Path) -> PathBuf {
+    let interface_name = |dir: &Path| -> Option<String> {
+        let doc = read_json(&dir.join("interface.json")).ok().flatten()?;
+        let raw = doc.get("name")?.as_str()?.trim();
+        if raw.is_empty() {
+            return None;
+        }
+        Some(
+            raw.chars()
+                .map(|c| {
+                    if matches!(c, '/' | '\\' | '.' | ':') {
+                        '_'
+                    } else {
+                        c
+                    }
+                })
+                .collect(),
+        )
+    };
+
+    let project = interface_name(data_dir)
+        .or_else(|| {
+            if data_dir.join("config/mxu-MaaPetit.json").is_file() {
+                return Some("MaaPetit".to_string());
+            }
+            get_exe_directory().ok().and_then(|d| interface_name(&d))
+        })
+        .unwrap_or_else(|| "MaaPetit".to_string());
+
+    let primary = data_dir.join("config").join(format!("mxu-{project}.json"));
+    if primary.is_file() || project == "MaaPetit" {
+        return primary;
+    }
+    let legacy = data_dir.join("config/mxu-MaaPetit.json");
+    if legacy.is_file() {
+        legacy
+    } else {
+        primary
+    }
 }
 
 #[cfg(test)]
@@ -224,8 +273,35 @@ mod tests {
     use std::path::Path;
 
     #[test]
+    fn resolve_mxu_config_path_honors_interface_name_and_legacy_fallback() {
+        let dir = std::env::temp_dir().join(format!("maapetit-cfg-path-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("config")).unwrap();
+
+        std::fs::write(dir.join("interface.json"), r#"{"name": "GamePtAgent"}"#).unwrap();
+        assert_eq!(
+            resolve_mxu_config_path(&dir),
+            dir.join("config/mxu-GamePtAgent.json")
+        );
+
+        std::fs::write(dir.join("config/mxu-MaaPetit.json"), "{}").unwrap();
+        assert_eq!(
+            resolve_mxu_config_path(&dir),
+            dir.join("config/mxu-MaaPetit.json")
+        );
+
+        std::fs::write(dir.join("config/mxu-GamePtAgent.json"), "{}").unwrap();
+        assert_eq!(
+            resolve_mxu_config_path(&dir),
+            dir.join("config/mxu-GamePtAgent.json")
+        );
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn resolve_dir_with_override_prefers_override_without_calling_fallback() {
-        let overridden = Path::new("/srv/gameptagent/custom");
+        let overridden = Path::new("/srv/maapetit/custom");
         let resolved = resolve_dir_with_override(Some(overridden), || {
             Err("fallback should not be invoked when override is set".to_string())
         })
@@ -237,9 +313,9 @@ mod tests {
     #[test]
     fn resolve_dir_with_override_uses_fallback_when_unset() {
         let resolved =
-            resolve_dir_with_override(None, || Ok(PathBuf::from("/opt/gameptagent/default")))
+            resolve_dir_with_override(None, || Ok(PathBuf::from("/opt/maapetit/default")))
                 .expect("fallback should resolve when override is unset");
-        assert_eq!(resolved, PathBuf::from("/opt/gameptagent/default"));
+        assert_eq!(resolved, PathBuf::from("/opt/maapetit/default"));
 
         let err = resolve_dir_with_override(None, || Err("missing default dir".to_string()));
         assert_eq!(err, Err("missing default dir".to_string()));
@@ -255,20 +331,31 @@ mod tests {
     }
 
     #[test]
+    fn why_a_file_does_not_read_does_not_say_which_one_it_is() {
+        let dir = std::env::temp_dir().join(format!("maapetit-read-json-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for name in ["index.json", "100000001.json"] {
+            std::fs::write(dir.join(name), "{").unwrap();
+            assert_eq!(read_json(&dir.join(name)).unwrap_err(), "JSON 格式无效。");
+        }
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn write_atomic_handles_concurrent_writes_without_tmp_collision() {
         use std::sync::atomic::{AtomicU64, Ordering};
         use std::sync::{Arc, Barrier};
 
         static SEQ: AtomicU64 = AtomicU64::new(1);
         let dir = std::env::temp_dir().join(format!(
-            "gameptagent-write-atomic-{}-{}",
+            "maapetit-write-atomic-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, Ordering::Relaxed)
         ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
-        let target = Arc::new(dir.join("gameptagent-GamePtAgent.json"));
+        let target = Arc::new(dir.join("mxu-MaaPetit.json"));
         let workers = 8usize;
         let barrier = Arc::new(Barrier::new(workers));
         let mut handles = Vec::with_capacity(workers);

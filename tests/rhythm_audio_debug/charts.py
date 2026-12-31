@@ -2,7 +2,7 @@
 recording and choose each round's keys.
 
 The chart model, the file format, ``DELTA`` and ``assign`` live in
-``gameptagent.agent.rhythm_charts`` (shared with the live session); this module
+``maapetit.agent.rhythm_charts`` (shared with the live session); this module
 re-exports them for the UI and adds saving, alignment and the review list.
 
 Alignment model
@@ -40,9 +40,9 @@ from pathlib import Path
 
 import numpy as np
 
-from gameptagent.agent import rhythm_audio as ra
+from maapetit.agent import rhythm_audio as ra
 # The chart model and the tunables the live session shares, re-exported for the UI modules.
-from gameptagent.agent.rhythm_charts import (  # noqa: F401
+from maapetit.agent.rhythm_charts import (  # noqa: F401
     BIN,
     CLASSES,
     DELTA,

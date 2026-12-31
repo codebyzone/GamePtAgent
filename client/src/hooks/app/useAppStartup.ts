@@ -1,9 +1,10 @@
 import { initializeExploration } from '@/services/explorationService';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppStore, flushSaveConfig } from '@/stores/appStore';
-import type { BadPathType } from '@/components';
-import { autoLoadInterface, loadConfig, maaService } from '@/services';
-import type { ConfigRecoveryNotice } from '@/services';
+import type { BadPathType } from '@/components/BadPathModal';
+import { autoLoadInterface } from '@/services/interfaceLoader';
+import { maaService } from '@/services/maaService';
+import { loadConfig, type ConfigRecoveryNotice } from '@/stores/configFile';
 import { clearIconDataUrlCache } from '@/services/contentResolver';
 import {
   peekUpdateCompleteInfo,
@@ -11,21 +12,23 @@ import {
   setLastSeenAppVersion,
   resolveUpdateCompletion,
   getPendingUpdateInfo,
-  isDebugVersion,
 } from '@/services/updateService';
 import { setAutoTaskLaunchPending, tryAutoInstallUpdate } from '@/services/silentUpdater';
 import { taskStartService, type DesktopStartupQueue } from '@/services/taskStartService';
-import { initTelemetry, isTelemetryBlockedByBuild } from '@/services/telemetryService';
+import { initTelemetry } from '@/services/telemetryService';
+import { isTelemetryBlockedByBuild } from '@/stores/telemetrySwitch';
 import { invoke } from '@tauri-apps/api/core';
 import { logClientDiagnosticContext, loggers } from '@/utils/logger';
-import { collectRuntimeDiagnosticContext } from '@/utils/diagnosticContext';
+import { isDebugVersion } from '@/utils/version';
+import { collectRuntimeDiagnosticContext } from '@/services/runtimeDiagnostics';
 import { getAllLogsFromBackend, type LogEntryDto } from '@/utils/logStdout';
-import { cleanupOrphanCache } from '@/utils/logRetention';
+import { cleanupOrphanCache } from '@/services/logRetention';
 import i18n, { getInterfaceLangKey } from '@/i18n';
 import { applyTheme, resolveThemeMode, registerCustomAccent, clearCustomAccents } from '@/themes';
 import { isWeixinLab, watchWeixinSession } from '@/utils/weixinSession';
 import { toast } from 'sonner';
-import { loadWebUIAppearance, loadWebUILayout } from '@/services/appearanceStorage';
+import { loadWebUIAppearance, loadWebUILayout } from '@/stores/appearanceStorage';
+import { settingsOfThisBrowser } from '@/stores/settings';
 import {
   STARTUP_FREE_NOTICE_LOG_ID,
   clearPersistedRuntimeLogs,
@@ -34,15 +37,16 @@ import {
   persistRuntimeLogs,
 } from '@/utils/runtimeLogPersistence';
 import { isTauri, isValidWindowSize, setWindowSize, setWindowPosition, showWindow } from '@/utils/windowUtils';
+import { syncNativeWindowAppearance } from '@/utils/nativeAppearance';
 import { resolveRestoredWindowBounds } from '@/utils/windowBounds';
-import { loadLastPage } from '@/utils/pageMemory';
+import { loadLastPage } from '@/components/shell/pageMemory';
 import {
   defaultConfig,
   defaultWindowSize,
   isValidMxuConfig,
   parseGameServer,
-  serverForSource,
 } from '@/types/config';
+import { serverForSource } from '@/catalog/aggregatorSource';
 import type { AppBindings } from './useAppBindings';
 import { SETUP_VERSION } from './useAppBindings';
 
@@ -108,7 +112,7 @@ export function useAppStartup(
         setInterfaceTranslations(lang, trans);
       }
 
-      // 加载用户配置（gameptagent-{项目名}.json）- 从数据目录加载
+      // 加载用户配置（mxu-{项目名}.json）- 从数据目录加载
       const projectName = result.interface.name;
       const loaded = await loadConfig(result.dataPath, projectName);
       let config = loaded.config;
@@ -166,15 +170,16 @@ export function useAppStartup(
       // 即便用户当前关闭，也传入配置以便后端缓存，用户在设置中开启时无需重启
       const sentryCfg = result.interface.telemetry?.sentry;
       if (sentryCfg?.dsn && !isTelemetryBlockedByBuild(result.interface)) {
-        const gameptagentVersion = typeof __MXU_VERSION__ !== 'undefined' ? __MXU_VERSION__ : '0.0.0';
+        const mxuVersion = typeof __MXU_VERSION__ !== 'undefined' ? __MXU_VERSION__ : '0.0.0';
         const appName = result.interface.name;
         const appVersion = result.interface.version ?? '0.0.0';
         const channel = config.settings.mirrorChyan?.channel ?? 'production';
         void initTelemetry({
           dsn: sentryCfg.dsn,
+          // 问文件，不问 store：没有自动流的文件不读进 store，玩家关掉了的在那里还是一开始的开着
           enabled: config.settings.helpImproveSoftware ?? true,
           routeTelemetryEnabled: false,
-          release: `MXU@${gameptagentVersion}+${appName}@${appVersion}`,
+          release: `MXU@${mxuVersion}+${appName}@${appVersion}`,
           environment: sentryCfg.environment ?? channel,
           tracing: sentryCfg.tracing ?? true,
           tracesSampleRate: sentryCfg.traces_sample_rate ?? 1.0,
@@ -183,7 +188,7 @@ export function useAppStartup(
           failureUploadEndpoint: sentryCfg.failure_upload_endpoint ?? '',
           appName,
           appVersion,
-          gameptagentVersion,
+          mxuVersion,
         });
       }
 
@@ -414,7 +419,7 @@ export function useAppStartup(
                     label: t('framework.downloadFullPackage', '下载完整包'),
                     onClick: () => {
                       void import('@tauri-apps/plugin-opener')
-                        .then(({ openUrl }) => openUrl('https://github.com/architect9331/GamePtAgent/releases'))
+                        .then(({ openUrl }) => openUrl('https://github.com/architect9331/MaaPetit/releases'))
                         .catch((error) => log.warn('打开下载页面失败:', error));
                     },
                   }
@@ -613,34 +618,18 @@ export function useAppStartup(
       if (localAppearance) {
         clearCustomAccents();
         localAppearance.customAccents?.forEach((a) => registerCustomAccent(a));
-        useAppStore.setState({
-          theme: localAppearance.theme,
-          accentColor: localAppearance.accentColor,
-          language: localAppearance.language,
-          backgroundImage: localAppearance.backgroundImage,
-          backgroundOpacity: localAppearance.backgroundOpacity,
-          winterSnowEnabled: localAppearance.winterSnowEnabled ?? true,
-          backgroundBlur: localAppearance.backgroundBlur,
-          customAccents: localAppearance.customAccents || [],
-        });
+        useAppStore.setState({ customAccents: localAppearance.customAccents || [] });
       }
-      const localLayout = loadWebUILayout();
-      if (localLayout) {
-        useAppStore.setState({
-          sidePanelExpanded: localLayout.sidePanelExpanded,
-          rightPanelWidth: localLayout.rightPanelWidth,
-          rightPanelCollapsed: localLayout.rightPanelCollapsed,
-          addTaskPanelHeight: localLayout.addTaskPanelHeight,
-          connectionPanelExpanded: localLayout.connectionPanelExpanded,
-          showOptionPreview: localLayout.showOptionPreview,
-          ...(localLayout.windowSize && { windowSize: localLayout.windowSize }),
-          ...(localLayout.windowPosition && { windowPosition: localLayout.windowPosition }),
-        });
-      }
+      useAppStore.setState(settingsOfThisBrowser({ appearance: localAppearance, layout: loadWebUILayout() }));
     }
     const { theme: initialTheme, accentColor: initialAccent } = useAppStore.getState();
     const mode = resolveThemeMode(initialTheme);
     applyTheme(mode, initialAccent);
+    // 建窗时已开启 macOS 毛玻璃；首帧前就把原生外观对齐，避免窗口显示后闪一下系统外观。
+    // 这里用的是 store 当前值：持久化配置要等 loadConfig 之后才写回 store，此时同步一次
+    // 可能仍是默认浅色。配置落地后会再走一次同步（useWindowPreferences 监听 theme），
+    // 窗口此时通常还没显示（showWindow 在路径检查之后），因此不会看到错误外观。
+    void syncNativeWindowAppearance(initialTheme === 'system' ? null : mode);
 
     // 先检查程序路径，有问题就弹窗不继续加载
     const initApp = async () => {

@@ -5,10 +5,10 @@ from unittest.mock import Mock, call, patch
 
 import numpy as np
 
-from gameptagent.agent.action import auto_recovery
-from gameptagent.agent.action.auto_recovery import open_recovery_friend_list, request_recovery_planet_visit
-from gameptagent.agent.daily.runtime import FULL_ROI, OCRHit, Runtime
-from gameptagent.agent.navigation.controller import LinuxForegroundInput, NavigationError
+from maapetit.agent.action import auto_recovery
+from maapetit.agent.action.auto_recovery import open_recovery_friend_list, request_recovery_planet_visit
+from maapetit.agent.daily.runtime import FULL_ROI, OCRHit, Runtime
+from maapetit.agent.navigation.controller import LinuxForegroundInput, NavigationError
 
 
 class AutoRecoveryPhoneTests(TestCase):
@@ -54,8 +54,14 @@ class AutoRecoveryPhoneTests(TestCase):
             state.selected = None
             return True
 
+        looks = iter(frames)
+
+        def ocr(*, roi, **_):
+            x, y, w, h = roi
+            return [hit for hit in next(looks) if x <= hit.center[0] < x + w and y <= hit.center[1] < y + h]
+
         return SimpleNamespace(
-            stopped=False, capture=Mock(side_effect=capture), ocr=Mock(side_effect=frames),
+            stopped=False, capture=Mock(side_effect=capture), ocr=Mock(side_effect=ocr),
             press_key=Mock(return_value=True), click=Mock(side_effect=click), swipe=Mock(side_effect=swipe),
             sleep=Mock(side_effect=sleep), log=Mock(),
             ui=SimpleNamespace(is_main_hud=Mock(return_value=False)),
