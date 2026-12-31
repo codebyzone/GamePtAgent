@@ -101,7 +101,8 @@ mod tests {
     fn a_saved_flow_of_the_experimental_task_keeps_its_settings_everywhere() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
         let data = std::env::temp_dir().join(format!("maapetit-renamed-{}", std::process::id()));
-        let file = data.join("config/mxu-MaaPetit.json");
+        let project = crate::read_interface_project_name(&root).unwrap_or_else(|| "MaaPetit".to_string());
+        let file = data.join(format!("config/mxu-{project}.json"));
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         let plan = r#"[{"recipe":"时鱼汤","portions":8}]"#;
         let old = json!({"version": "1.0", "settings": {}, "instances": [{"id": "i", "name": "做菜", "tasks": [
