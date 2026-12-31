@@ -166,7 +166,7 @@ impl PublicExport {
         // Never enumerate config: account registries, web devices and all current
         // and future fishing ledgers stay outside the candidate set.
         let config = data.join("config");
-        let settings = config.join("mxu-MaaPetit.json");
+        let settings = maapetit_storage::resolve_mxu_config_path(data);
         if !config.is_symlink() && settings.is_file() {
             match self.stage(&settings, "config/settings.json".into()) {
                 Ok(entry) => context.push(entry),

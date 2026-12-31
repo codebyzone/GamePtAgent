@@ -30,9 +30,9 @@ def node_action_params(context, name: str) -> dict[str, Any]:
 
 
 def mxu_config(root: Path) -> dict[str, Any] | None:
-    from maapetit.agent.runtime_paths import data_directory
+    from maapetit.agent.runtime_paths import data_directory, resolve_mxu_config_path
 
-    path = data_directory(root) / "config" / "mxu-MaaPetit.json"
+    path = resolve_mxu_config_path(data_directory(root), base_dir=root)
     return read_json(path) if path.is_file() else None
 
 

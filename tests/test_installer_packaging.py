@@ -37,7 +37,9 @@ class InstallerPackagingTests(unittest.TestCase):
         self.assertTrue(raw.startswith(b"\xef\xbb\xbfUnicode true"))
         text = raw.decode("utf-8-sig")
         for expected in ('!include "MUI2.nsh"', 'MUI_LANGUAGE "SimpChinese"', 'MUI_LANGUAGE "English"',
-                         'RequestExecutionLevel user', 'InstallDir "$LOCALAPPDATA\\Programs\\MaaPetit"',
+                         'RequestExecutionLevel user', 'InstallDir "$LOCALAPPDATA\\Programs\\${APP_PROJECT}"',
+                         'InstallDirRegKey HKCU "Software\\${APP_PROJECT}" "InstallDir"',
+                         '!define UNINSTALL_KEY "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${APP_PROJECT}"',
                          'Function .onVerifyInstDir', '"$TEMP"', '"$PROGRAMFILES64"', 'Process32FirstW',
                          'WriteRegStr HKCU', '"InstallLocation"', '"DisplayVersion"', 'Section /o "$(Desktop)"',
                          'IfSilent keep_data', 'MB_DEFBUTTON2', '"${UNINSTALL_FILES}"'):
@@ -614,8 +616,12 @@ class InstallerPackagingTests(unittest.TestCase):
                 release.build_installer(stage, "0.2.2", output, makensis_path=Path("fake-makensis.exe"))
             self.assertEqual(captured[-1]["APP_PROJECT"], "MaaPetit")
 
-            # Unsafe characters rejected (including leading/trailing/control-only inputs)
-            for bad in ('Bad"Name', "Bad'Name", "Bad`Name", "Bad\\Name", "Bad\nName", "Bad\n", "\tBad", "\n"):
+            # Unsafe characters rejected (including leading/trailing/control-only inputs and path separators)
+            for bad in (
+                'Bad"Name', "Bad'Name", "Bad`Name", "Bad\\Name", "Bad/Name", "Bad:Name",
+                "Bad*Name", "Bad?Name", "Bad<Name", "Bad>Name", "Bad|Name", "..", "a..b",
+                "Bad\nName", "Bad\n", "\tBad", "\n", "Bad.", "Bad ",
+            ):
                 with self.subTest(bad=bad):
                     with self.assertRaisesRegex(ValueError, "Invalid installer project name"):
                         release.build_installer(
@@ -656,6 +662,7 @@ class InstallerPackagingTests(unittest.TestCase):
                     'SilentInstall silent',
                     'SilentUnInstall silent',
                     f'!define RUN_REG_KEY "{test_key}"',
+                    '!define APP_EXE "MaaPetit.exe"',
                     normalize_macro,
                     '!insertmacro DefineNormalizePath "un."',
                     clean_fn,
@@ -889,6 +896,104 @@ class InstallerPackagingTests(unittest.TestCase):
                     z.writestr(unsafe, 'bad')
                 with self.assertRaisesRegex(ValueError, 'Unsafe'):
                     release.installer_from_input(archive)
+
+    def test_custom_exe_name_and_project_name_packaging_and_installer_input(self):
+        for valid in ("MaaPetit.exe", "GamePtAgent.exe", "GamePtAgent-20261231.exe"):
+            self.assertEqual(release.validate_exe_name(valid), valid)
+        for bad in (
+            "", "../foo.exe", "sub/foo.exe", "sub\\foo.exe", "C:foo.exe",
+            "maapetitd.exe", "MAAPETITD.EXE", "Uninstall.exe", "uninstall.exe",
+            "NoExtension", "bad*.exe", "bad?.exe", 'bad".exe', "bad .exe.",
+        ):
+            with self.subTest(bad_exe=bad):
+                with self.assertRaisesRegex(ValueError, "Invalid executable filename"):
+                    release.validate_exe_name(bad)
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "client").mkdir()
+            (root / "client/package.json").write_text('{"version":"2.7.1"}', encoding="utf-8")
+            stage = self.stage(root)
+            (stage / "MaaPetit.exe").unlink()
+            (stage / "interface.json").write_text('{"name":"GamePtAgent","version":"0.3.0-beta.5"}', encoding="utf-8")
+            for rel, data in {
+                "python/Lib/site-packages/maapetit/__init__.py": b"",
+                "tasks/main.json": b"{}",
+                "options/Runtime.json": b"{}",
+                "resource/pipeline/core.json": b"{}",
+            }.items():
+                p = stage / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(data)
+            executable = root / "mxu.exe"
+            executable.write_bytes(b"MZ-fixture-client")
+            (root / "maapetitd.exe").write_bytes(b"MZ-fixture-daemon")
+            (root / "interface.json").write_text('{"name":"GamePtAgent","version":"0.3.0-beta.5"}', encoding="utf-8")
+            source = root / "source.py"
+            source.write_text("pass", encoding="utf-8")
+
+            def fake_installer(_stage, _version, output, **kwargs):
+                self.assertEqual(kwargs.get("exe_name"), "GamePtAgent-20261231.exe")
+                self.assertEqual(kwargs.get("project"), "GamePtAgent")
+                output.write_bytes(b"MZ-custom-setup")
+                return output
+
+            with mock.patch.object(release, "ROOT", root), \
+                    mock.patch.object(release, "find_makensis", return_value=Path("fake.exe")), \
+                    mock.patch.object(release, "verify_source", return_value=[source]), \
+                    mock.patch.object(release, "prepare", return_value=stage), \
+                    mock.patch.object(release, "collect_dependency_licenses"), \
+                    mock.patch.object(release, "build_installer", side_effect=fake_installer) as build:
+                release.package(executable, installer_mode="required", exe_name="GamePtAgent-20261231.exe")
+                self.assertEqual(build.call_count, 1)
+
+            portable_zip = root / "artifacts/GamePtAgent-v0.3.0-beta.5-win-x86_64.zip"
+            self.assertTrue(portable_zip.is_file())
+            sums = (root / "artifacts/GamePtAgent-v0.3.0-beta.5-SHA256SUMS.txt").read_text(encoding="utf-8")
+            self.assertIn("GamePtAgent-v0.3.0-beta.5-win-x86_64.zip", sums)
+            self.assertIn("GamePtAgent-v0.3.0-beta.5-win-x86_64-setup.exe", sums)
+            with zipfile.ZipFile(portable_zip) as zf:
+                names = set(zf.namelist())
+                self.assertIn("GamePtAgent-20261231.exe", names)
+                self.assertNotIn("MaaPetit.exe", names)
+                manifest = json.loads(zf.read("integrity-manifest.json").decode("utf-8"))
+                self.assertIn("GamePtAgent-20261231.exe", manifest["tier2"])
+
+            # installer_from_input supports wrapped ZIP with custom exe_name
+            wrapped_zip = root / "wrapped-custom.zip"
+            with zipfile.ZipFile(wrapped_zip, "w") as zf:
+                zf.writestr("GamePtAgent/GamePtAgent-20261231.exe", b"MZ-custom")
+                zf.writestr("GamePtAgent/maapetitd.exe", b"MZ-daemon")
+                zf.writestr("GamePtAgent/interface.json", '{"name":"GamePtAgent","version":"0.3.0-beta.5"}')
+            with mock.patch.object(release, "ROOT", root), \
+                    mock.patch.object(release, "build_installer", return_value=root / "out.exe") as build_in:
+                release.installer_from_input(wrapped_zip)
+                self.assertEqual(build_in.call_args.kwargs["exe_name"], "GamePtAgent-20261231.exe")
+                self.assertEqual(build_in.call_args.kwargs["project"], "GamePtAgent")
+                self.assertEqual(
+                    build_in.call_args.args[2],
+                    root / "artifacts/GamePtAgent-v0.3.0-beta.5-win-x86_64-setup.exe",
+                )
+
+            # Directory input ignores Uninstall.exe and rejects ambiguous multi-exe unless exe_name is given
+            dir_in = root / "runtime_dir"
+            dir_in.mkdir()
+            (dir_in / "interface.json").write_text('{"name":"GamePtAgent","version":"0.3.0-beta.5"}', encoding="utf-8")
+            (dir_in / "GamePtAgent.exe").write_bytes(b"MZ-main")
+            (dir_in / "maapetitd.exe").write_bytes(b"MZ-daemon")
+            (dir_in / "Uninstall.exe").write_bytes(b"MZ-uninst")
+            with mock.patch.object(release, "ROOT", root), \
+                    mock.patch.object(release, "build_installer", return_value=root / "out.exe") as build_dir:
+                release.installer_from_input(dir_in)
+                self.assertEqual(build_dir.call_args.kwargs["exe_name"], "GamePtAgent.exe")
+
+            (dir_in / "ExtraTool.exe").write_bytes(b"MZ-extra")
+            with self.assertRaisesRegex(ValueError, "Expected exactly one main executable"):
+                release.installer_from_input(dir_in)
+            with mock.patch.object(release, "ROOT", root), \
+                    mock.patch.object(release, "build_installer", return_value=root / "out.exe") as build_explicit:
+                release.installer_from_input(dir_in, exe_name="GamePtAgent.exe")
+                self.assertEqual(build_explicit.call_args.kwargs["exe_name"], "GamePtAgent.exe")
 
     def test_compiler_discovery_honors_explicit_local_path_without_installing(self):
         with tempfile.TemporaryDirectory() as temp:

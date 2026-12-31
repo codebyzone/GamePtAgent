@@ -5,7 +5,8 @@ param(
     [string]$SaveClientCache = '',
     [string]$PnpmStore = '',
     [ValidateSet('Auto', 'Required', 'Skip')]
-    [string]$InstallerMode = 'Auto'
+    [string]$InstallerMode = 'Auto',
+    [string]$ExeName = 'MaaPetit.exe'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -41,7 +42,7 @@ except (OSError, ValueError) as err:
 '@
         & uv run --no-project python -c $cacheCheck $ClientCache
         if ($LASTEXITCODE -eq 0) {
-            Invoke-BuildStep 'uv' @('run', '--no-project', 'python', 'scripts/release.py', 'package', '--client-cache', $ClientCache, '--installer', $InstallerMode.ToLowerInvariant())
+            Invoke-BuildStep 'uv' @('run', '--no-project', 'python', 'scripts/release.py', 'package', '--client-cache', $ClientCache, '--installer', $InstallerMode.ToLowerInvariant(), '--exe-name', $ExeName)
             return
         }
         Write-Host "Prebuilt client cache unavailable; building desktop client from source."
@@ -83,7 +84,7 @@ except (OSError, ValueError) as err:
         Pop-Location
     }
     if ($Action -eq 'Package') {
-        $packageArgs = @('run', '--no-project', 'python', 'scripts/release.py', 'package', '--installer', $InstallerMode.ToLowerInvariant())
+        $packageArgs = @('run', '--no-project', 'python', 'scripts/release.py', 'package', '--installer', $InstallerMode.ToLowerInvariant(), '--exe-name', $ExeName)
         if ($SaveClientCache) {
             $packageArgs += @('--save-client-cache', $SaveClientCache)
         }

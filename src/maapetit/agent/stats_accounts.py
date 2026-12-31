@@ -50,10 +50,15 @@ def is_valid_game_uid(uid: object) -> bool:
 
 
 def is_multi_account_stats_enabled(root: Path | None = None) -> bool:
-    """Return True unless `settings.multiAccountStats` is explicitly `False` in `mxu-MaaPetit.json`."""
+    """Return True unless `settings.multiAccountStats` is explicitly `False` in the active MXU config."""
     try:
-        base = Path(root) if root is not None else data_directory(ROOT)
-        cfg_path = base / "config" / "mxu-MaaPetit.json"
+        from maapetit.agent.runtime_paths import resolve_mxu_config_path
+
+        if root is not None:
+            base = Path(root)
+            cfg_path = resolve_mxu_config_path(base, base_dir=base)
+        else:
+            cfg_path = resolve_mxu_config_path(data_directory(ROOT))
         if not cfg_path.is_file():
             return True
         cfg = read_json(cfg_path, default=None)

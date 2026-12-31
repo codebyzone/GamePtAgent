@@ -3,16 +3,19 @@
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
 
-Name "MaaPetit"
-OutFile "${OUTPUT_FILE}"
-InstallDir "$LOCALAPPDATA\Programs\MaaPetit"
-InstallDirRegKey HKCU "Software\MaaPetit" "InstallDir"
-RequestExecutionLevel user
-SetCompressor /SOLID lzma
-!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\MaaPetit"
 !ifndef APP_PROJECT
   !define APP_PROJECT "MaaPetit"
 !endif
+!ifndef APP_EXE
+  !define APP_EXE "MaaPetit.exe"
+!endif
+Name "${APP_PROJECT}"
+OutFile "${OUTPUT_FILE}"
+InstallDir "$LOCALAPPDATA\Programs\${APP_PROJECT}"
+InstallDirRegKey HKCU "Software\${APP_PROJECT}" "InstallDir"
+RequestExecutionLevel user
+SetCompressor /SOLID lzma
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_PROJECT}"
 !ifndef RUN_REG_KEY
   !define RUN_REG_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 !endif
@@ -23,7 +26,7 @@ SetCompressor /SOLID lzma
 !define MUI_UNICON "${APP_ICON}"
 !define MUI_ABORTWARNING
 !define MUI_COMPONENTSPAGE_NODESC
-!define MUI_FINISHPAGE_RUN "$INSTDIR\MaaPetit.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 ; The built-in page rejects A:/ before .onVerifyInstDir. Read its raw edit on
@@ -38,20 +41,20 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_LANGUAGE "SimpChinese"
 !insertmacro MUI_LANGUAGE "English"
 
-LangString Core ${LANG_SIMPCHINESE} "MaaPetit 程序文件（必需）"
-LangString Core ${LANG_ENGLISH} "MaaPetit application (required)"
+LangString Core ${LANG_SIMPCHINESE} "${APP_PROJECT} 程序文件（必需）"
+LangString Core ${LANG_ENGLISH} "${APP_PROJECT} application (required)"
 LangString StartMenu ${LANG_SIMPCHINESE} "开始菜单快捷方式"
 LangString StartMenu ${LANG_ENGLISH} "Start menu shortcut"
 LangString Desktop ${LANG_SIMPCHINESE} "桌面快捷方式"
 LangString Desktop ${LANG_ENGLISH} "Desktop shortcut"
-LangString Running ${LANG_SIMPCHINESE} "MaaPetit、maapetitd 或内置 Python 正在运行。请先关闭程序，再继续安装或卸载。"
-LangString Running ${LANG_ENGLISH} "MaaPetit, maapetitd or the embedded Python runtime is running. Close it before installing or uninstalling."
+LangString Running ${LANG_SIMPCHINESE} "${APP_PROJECT}、maapetitd 或内置 Python 正在运行。请先关闭程序，再继续安装或卸载。"
+LangString Running ${LANG_ENGLISH} "${APP_PROJECT}, maapetitd or the embedded Python runtime is running. Close it before installing or uninstalling."
 LangString InvalidPath ${LANG_SIMPCHINESE} "请选择独立的用户可写目录。不能使用磁盘根目录、系统临时目录或 Program Files。"
 LangString InvalidPath ${LANG_ENGLISH} "Choose a separate writable user folder, outside drive roots, Temp and Program Files."
-LangString KeepData ${LANG_SIMPCHINESE} "是否同时删除本目录中的配置、缓存、日志、诊断导出包，以及当前 Windows 账户下 MaaPetit 共享的系统凭据与配置加密主密钥？删除主密钥后，其他副本及历史备份中的加密字段可能无法恢复。选择“否”保留用户数据和凭据（推荐）。"
-LangString KeepData ${LANG_ENGLISH} "Also delete configuration, cache, logs, debug exports, and shared MaaPetit credentials & config master key in this Windows account? Removing the master key may lock encrypted fields in other copies and older backups. Choose No to keep data and credentials (recommended)."
+LangString KeepData ${LANG_SIMPCHINESE} "是否同时删除本目录中的配置、缓存、日志、诊断导出包，以及当前 Windows 账户下 ${APP_PROJECT} 共享的系统凭据与配置加密主密钥？删除主密钥后，其他副本及历史备份中的加密字段可能无法恢复。选择“否”保留用户数据和凭据（推荐）。"
+LangString KeepData ${LANG_ENGLISH} "Also delete configuration, cache, logs, debug exports, and shared ${APP_PROJECT} credentials & config master key in this Windows account? Removing the master key may lock encrypted fields in other copies and older backups. Choose No to keep data and credentials (recommended)."
 LangString CleanupWarning ${LANG_SIMPCHINESE} "未能自动完成部分自启动计划任务或凭据清理（例如取消了管理员权限确认，或主程序已缺失）。卸载将继续进行；如需彻底清理，请参阅文档中的卸载 FAQ。"
-LangString CleanupWarning ${LANG_ENGLISH} "Some scheduled autostart tasks or credentials could not be cleaned automatically (for example, elevation was cancelled or MaaPetit.exe was missing). Uninstall will continue; see the uninstall FAQ for manual cleanup steps."
+LangString CleanupWarning ${LANG_ENGLISH} "Some scheduled autostart tasks or credentials could not be cleaned automatically (for example, elevation was cancelled or ${APP_EXE} was missing). Uninstall will continue; see the uninstall FAQ for manual cleanup steps."
 LangString InstallFailed ${LANG_SIMPCHINESE} "无法写入目标目录中的程序文件（磁盘空间不足、文件被占用或缺少写入权限）。请检查后重试。"
 LangString InstallFailed ${LANG_ENGLISH} "Could not write application files to the target folder (disk full, file in use, or write permission denied). Please check and try again."
 LangString UpgradeRestored ${LANG_SIMPCHINESE} "无法替换目标目录中的旧版程序文件（文件可能被占用或缺少写入权限）。原安装已自动恢复，请关闭相关程序后重试。"
@@ -341,7 +344,7 @@ loop:
   StrCmp $3 0 done
   System::Call '*$1(i, i, i.r4)'
   System::Call '*$1(i, i, i, p, i, i, i, i, i, &w260.r2)'
-  StrCmp $2 "MaaPetit.exe" found
+  StrCmp $2 "${APP_EXE}" found
   StrCmp $2 "maapetitd.exe" found
   StrCmp $INSTDIR "" next
   StrCmp $2 "python.exe" inspect_python
@@ -446,7 +449,7 @@ Function BeginUpgradeStash
   StrCpy $UpgradeStashError 0
   StrCpy $UpgradeInstallPhase 0
   StrCpy $UpgradeRestoreError 0
-  ${IfNot} ${FileExists} "$INSTDIR\MaaPetit.exe"
+  ${IfNot} ${FileExists} "$INSTDIR\${APP_EXE}"
   ${AndIfNot} ${FileExists} "$INSTDIR\interface.json"
   ${AndIfNot} ${FileExists} "$INSTDIR\maapetitd.exe"
   ${AndIfNot} ${FileExists} "$INSTDIR\${UPGRADE_STASH_PREFIX}*"
@@ -648,11 +651,11 @@ upgrade_rollback_abort:
 core_files_ready:
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  WriteRegStr HKCU "Software\MaaPetit" "InstallDir" "$INSTDIR"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "MaaPetit"
+  WriteRegStr HKCU "Software\${APP_PROJECT}" "InstallDir" "$INSTDIR"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP_PROJECT}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${APP_VERSION}"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "MaaPetit contributors"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\MaaPetit.exe"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "${APP_PROJECT} contributors"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\${APP_EXE}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '$\"$INSTDIR\Uninstall.exe$\" /S'
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
@@ -661,11 +664,11 @@ core_files_ready:
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
 SectionEnd
 Section "$(StartMenu)" SEC_START
-  CreateDirectory "$SMPROGRAMS\MaaPetit"
-  CreateShortcut "$SMPROGRAMS\MaaPetit\MaaPetit.lnk" "$INSTDIR\MaaPetit.exe"
+  CreateDirectory "$SMPROGRAMS\${APP_PROJECT}"
+  CreateShortcut "$SMPROGRAMS\${APP_PROJECT}\${APP_PROJECT}.lnk" "$INSTDIR\${APP_EXE}"
 SectionEnd
 Section /o "$(Desktop)" SEC_DESKTOP
-  CreateShortcut "$DESKTOP\MaaPetit.lnk" "$INSTDIR\MaaPetit.exe"
+  CreateShortcut "$DESKTOP\${APP_PROJECT}.lnk" "$INSTDIR\${APP_EXE}"
 SectionEnd
 
 Function un.CleanLegacyRunKeys
@@ -680,7 +683,7 @@ Function un.CleanLegacyRunKeys
     StrCpy $5 1
   ${EndIf}
   ${If} $R6 != ""
-    StrCpy $0 "$R6\MaaPetit.exe"
+    StrCpy $0 "$R6\${APP_EXE}"
     StrCpy $1 "mxu"
   clean_run_loop:
     ClearErrors
@@ -789,16 +792,16 @@ Section "Uninstall"
   ${EndIf}
   ; 5. Run maintenance cleanup before deleting MaaPetit.exe and manifest files.
   ${If} $R6 != ""
-    IfFileExists "$INSTDIR\MaaPetit.exe" 0 missing_main_exe
+    IfFileExists "$INSTDIR\${APP_EXE}" 0 missing_main_exe
       StrCpy $0 1
       ClearErrors
       ${If} ${Silent}
-        ExecWait '"$INSTDIR\MaaPetit.exe" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}" --no-elevation' $0
+        ExecWait '"$INSTDIR\${APP_EXE}" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}" --no-elevation' $0
       ${ElseIf} $R8 == 0
       ${AndIf} $R7 == 1
-        ExecWait '"$INSTDIR\MaaPetit.exe" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}" --clear-credentials' $0
+        ExecWait '"$INSTDIR\${APP_EXE}" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}" --clear-credentials' $0
       ${Else}
-        ExecWait '"$INSTDIR\MaaPetit.exe" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}"' $0
+        ExecWait '"$INSTDIR\${APP_EXE}" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}"' $0
       ${EndIf}
       ${If} ${Errors}
       ${OrIf} $0 != 0
@@ -818,9 +821,9 @@ Section "Uninstall"
   ${EndIf}
   ; 6. Delete only the installed runtime manifest, not arbitrary user files.
   !include "${UNINSTALL_FILES}"
-  Delete "$SMPROGRAMS\MaaPetit\MaaPetit.lnk"
-  RMDir "$SMPROGRAMS\MaaPetit"
-  Delete "$DESKTOP\MaaPetit.lnk"
+  Delete "$SMPROGRAMS\${APP_PROJECT}\${APP_PROJECT}.lnk"
+  RMDir "$SMPROGRAMS\${APP_PROJECT}"
+  Delete "$DESKTOP\${APP_PROJECT}.lnk"
   Delete "$INSTDIR\Uninstall.exe"
   ; 7. Delete runtime data directories only when user opted in interactively.
   IfSilent keep_data
@@ -849,7 +852,7 @@ keep_data:
   ${EndIf}
   StrCpy $0 ""
   ClearErrors
-  ReadRegStr $0 HKCU "Software\MaaPetit" "InstallDir"
+  ReadRegStr $0 HKCU "Software\${APP_PROJECT}" "InstallDir"
   ${IfNot} ${Errors}
   ${AndIf} $0 != ""
     Push $0
@@ -858,7 +861,7 @@ keep_data:
     ${If} $R6 != ""
     ${AndIf} $0 != ""
     ${AndIf} $0 == $R6
-      DeleteRegKey HKCU "Software\MaaPetit"
+      DeleteRegKey HKCU "Software\${APP_PROJECT}"
     ${EndIf}
   ${EndIf}
   RMDir "$INSTDIR"

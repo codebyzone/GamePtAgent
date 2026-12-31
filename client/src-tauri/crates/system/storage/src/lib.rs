@@ -222,10 +222,82 @@ pub fn read_json_with<T>(
         .map_err(|_| "JSON 格式无效。".into())
 }
 
+/// Resolve the active `config/mxu-<project>.json` file for a data directory.
+///
+/// Mirrors `AppConfigState`'s filename sanitization (`/\.:` -> `_`) while falling back cleanly to
+/// `config/mxu-MaaPetit.json` in isolated test directories that lack an `interface.json`.
+pub fn resolve_mxu_config_path(data_dir: &Path) -> PathBuf {
+    let interface_name = |dir: &Path| -> Option<String> {
+        let doc = read_json(&dir.join("interface.json")).ok().flatten()?;
+        let raw = doc.get("name")?.as_str()?.trim();
+        if raw.is_empty() {
+            return None;
+        }
+        Some(
+            raw.chars()
+                .map(|c| {
+                    if matches!(c, '/' | '\\' | '.' | ':') {
+                        '_'
+                    } else {
+                        c
+                    }
+                })
+                .collect(),
+        )
+    };
+
+    let project = interface_name(data_dir)
+        .or_else(|| {
+            if data_dir.join("config/mxu-MaaPetit.json").is_file() {
+                return Some("MaaPetit".to_string());
+            }
+            get_exe_directory().ok().and_then(|d| interface_name(&d))
+        })
+        .unwrap_or_else(|| "MaaPetit".to_string());
+
+    let primary = data_dir.join("config").join(format!("mxu-{project}.json"));
+    if primary.is_file() || project == "MaaPetit" {
+        return primary;
+    }
+    let legacy = data_dir.join("config/mxu-MaaPetit.json");
+    if legacy.is_file() {
+        legacy
+    } else {
+        primary
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::path::Path;
+
+    #[test]
+    fn resolve_mxu_config_path_honors_interface_name_and_legacy_fallback() {
+        let dir = std::env::temp_dir().join(format!("maapetit-cfg-path-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("config")).unwrap();
+
+        std::fs::write(dir.join("interface.json"), r#"{"name": "GamePtAgent"}"#).unwrap();
+        assert_eq!(
+            resolve_mxu_config_path(&dir),
+            dir.join("config/mxu-GamePtAgent.json")
+        );
+
+        std::fs::write(dir.join("config/mxu-MaaPetit.json"), "{}").unwrap();
+        assert_eq!(
+            resolve_mxu_config_path(&dir),
+            dir.join("config/mxu-MaaPetit.json")
+        );
+
+        std::fs::write(dir.join("config/mxu-GamePtAgent.json"), "{}").unwrap();
+        assert_eq!(
+            resolve_mxu_config_path(&dir),
+            dir.join("config/mxu-GamePtAgent.json")
+        );
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn resolve_dir_with_override_prefers_override_without_calling_fallback() {

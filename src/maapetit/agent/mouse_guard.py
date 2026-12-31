@@ -449,6 +449,21 @@ class _ActiveGuardChannel:
 _GuardState = _UninitializedGuard | _ActiveGuardChannel | _GuardUnavailable
 
 
+def _candidate_standalone_exes(root: Path) -> list[Path]:
+    reserved = {"maapetitd.exe", "uninstall.exe"}
+    candidates: list[Path] = []
+    default_exe = root / "MaaPetit.exe"
+    if default_exe.is_file():
+        candidates.append(default_exe)
+    try:
+        for entry in sorted(root.glob("*.exe")):
+            if entry.is_file() and entry.name.lower() not in reserved and entry != default_exe:
+                candidates.append(entry)
+    except OSError:
+        pass
+    return candidates
+
+
 class _NativeMouseGuard:
     """Shared-memory client for the native WH_MOUSE_LL mouse guard."""
 
@@ -524,8 +539,11 @@ class _NativeMouseGuard:
     def _spawn_standalone(self, k32: ctypes.WinDLL) -> _ActiveGuardChannel | None:
         from maapetit.paths import app_root
 
-        exe_path = app_root() / "MaaPetit.exe"
-        if not exe_path.is_file() or not _exe_supports_mouse_guard(exe_path):
+        exe_path = next(
+            (candidate for candidate in _candidate_standalone_exes(app_root()) if _exe_supports_mouse_guard(candidate)),
+            None,
+        )
+        if exe_path is None:
             return None
 
         prefix = f"Local\\MaaPetitMG_{os.getpid()}_{uuid.uuid4().hex[:12]}"

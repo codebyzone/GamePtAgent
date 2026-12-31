@@ -263,6 +263,58 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid runtime file path"):
             incremental.checked_path("screenshots/fishing/a.png")
 
+    def test_fork_branding_telemetry_isolation_and_dynamic_config_resolution(self) -> None:
+        import tempfile
+        from unittest import mock
+
+        from maapetit.agent import client_config, mouse_guard, runtime_paths, stats_accounts
+        from maapetit.agent.daily import clock as daily_clock
+        from maapetit.mcp import config_store
+
+        interface = json.loads((ROOT / "interface.json").read_text(encoding="utf-8-sig"))
+        self.assertEqual(interface["name"], "GamePtAgent")
+        self.assertEqual(interface["label"], "GamePtAgent")
+        self.assertEqual(interface["github"], "https://github.com/codebyzone/GamePtAgent")
+        sentry = interface.get("telemetry", {}).get("sentry", {})
+        self.assertEqual(sentry.get("dsn", ""), "")
+        self.assertEqual(sentry.get("failure_upload_endpoint", ""), "")
+        self.assertEqual(sentry.get("coastal_sample_endpoint", ""), "")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_root = Path(tmp)
+            (fake_root / "interface.json").write_text('{"name": "GamePtAgent"}', encoding="utf-8")
+            cfg_dir = fake_root / "config"
+            cfg_dir.mkdir()
+            (cfg_dir / "mxu-GamePtAgent.json").write_text(
+                '{"settings": {"gameServer": "us", "multiAccountStats": false}}',
+                encoding="utf-8",
+            )
+            self.assertEqual(runtime_paths.mxu_config_filename(fake_root), "mxu-GamePtAgent.json")
+            self.assertEqual(
+                client_config.mxu_config(fake_root),
+                {"settings": {"gameServer": "us", "multiAccountStats": False}},
+            )
+            self.assertFalse(stats_accounts.is_multi_account_stats_enabled(fake_root))
+
+            with mock.patch.dict("os.environ", MAAPETIT_DATA_DIR=str(fake_root)):
+                from datetime import datetime
+                self.assertEqual(
+                    daily_clock.server_day_key(datetime.fromisoformat("2026-12-07T10:59:59Z")),
+                    "2026-12-06",
+                )
+
+            # Standalone exe discovery excludes maapetitd.exe and Uninstall.exe
+            (fake_root / "maapetitd.exe").write_bytes(b"MZ-daemon")
+            (fake_root / "Uninstall.exe").write_bytes(b"MZ-uninst")
+            (fake_root / "GamePtAgent-20261231.exe").write_bytes(b"MZ-main")
+            self.assertEqual(
+                mouse_guard._candidate_standalone_exes(fake_root),
+                [fake_root / "GamePtAgent-20261231.exe"],
+            )
+            self.assertIn("GamePtAgent-20261231.exe", config_store._windows_app_exe_names(fake_root))
+            self.assertNotIn("maapetitd.exe", {n.lower() for n in config_store._windows_app_exe_names(fake_root)})
+            self.assertNotIn("uninstall.exe", {n.lower() for n in config_store._windows_app_exe_names(fake_root)})
+
 
 if __name__ == "__main__":
     unittest.main()

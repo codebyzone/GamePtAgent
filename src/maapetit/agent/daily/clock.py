@@ -8,7 +8,7 @@ from typing import Any
 
 from maapetit.agent.account_state import account_state_lock, load_account_state, save_account_state
 from maapetit.agent.client_config import read_json
-from maapetit.agent.runtime_paths import data_directory
+from maapetit.agent.runtime_paths import data_directory, resolve_mxu_config_path
 from maapetit.paths import app_root
 
 # Verified from ed.obb BRefreshPolicyCfg (slot 583):
@@ -31,7 +31,8 @@ def _read_timezone(path: Path, mtime_ns: int) -> timezone:
 
 
 def server_timezone() -> timezone:
-    path = data_directory(app_root()) / "config" / "mxu-MaaPetit.json"
+    root = app_root()
+    path = resolve_mxu_config_path(data_directory(root))
     try:
         return _read_timezone(path, path.stat().st_mtime_ns)
     except (OSError, ValueError):

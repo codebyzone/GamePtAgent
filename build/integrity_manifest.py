@@ -222,6 +222,7 @@ def _validate_strict_manifest(
     site_packages: str,
     tier1: Mapping[str, object],
     tier2: Mapping[str, object],
+    exe_name: str = "MaaPetit.exe",
 ) -> None:
     missing_reasons: list[str] = []
     if "interface.json" not in tier1:
@@ -232,8 +233,8 @@ def _validate_strict_manifest(
     for req_dir in ("tasks/", "options/", "resource/pipeline/"):
         if not any(rel.startswith(req_dir) for rel in tier1):
             missing_reasons.append(f"no files found under '{req_dir}'")
-    if platform.startswith("windows") and "MaaPetit.exe" not in tier2:
-        missing_reasons.append("missing required Windows executable 'MaaPetit.exe' in tier2")
+    if platform.startswith("windows") and exe_name not in tier2:
+        missing_reasons.append(f"missing required Windows executable {exe_name!r} in tier2")
     elif platform.startswith("linux") and "MaaPetit" not in tier2:
         missing_reasons.append("missing required Linux executable 'MaaPetit' in tier2")
     # Note: on macOS, Contents/MacOS/MaaPetit sits outside Contents/Resources/runtime
@@ -278,6 +279,7 @@ def build_manifest(
     client_version: str,
     commit: str,
     strict: bool = True,
+    exe_name: str = "MaaPetit.exe",
 ) -> dict[str, Any]:
     root = root.resolve()
     site_packages = _detect_site_packages_dir(root, platform)
@@ -399,6 +401,7 @@ def build_manifest(
             site_packages=site_packages,
             tier1=tier1,
             tier2=tier2,
+            exe_name=exe_name,
         )
 
     return {
@@ -687,6 +690,7 @@ def generate_and_sign(
     strict: bool = True,
     verify_embedded_pubkey: bool = True,
     integrity_rs_path: Path | None = None,
+    exe_name: str = "MaaPetit.exe",
 ) -> tuple[Path, Path | None]:
     """Generate integrity-manifest.json and optionally sign integrity-manifest.sig."""
     root = root.resolve()
@@ -697,6 +701,7 @@ def generate_and_sign(
         client_version=client_version,
         commit=commit or resolve_git_commit(Path(__file__).resolve().parent.parent),
         strict=strict,
+        exe_name=exe_name,
     )
     manifest_bytes = (
         json.dumps(manifest, separators=(",", ":"), ensure_ascii=False) + "\n"
@@ -748,6 +753,7 @@ def main() -> None:
     parser.add_argument("--commit", default="", help="Git commit SHA")
     parser.add_argument("--require-signature", action="store_true", help="Fail if signing key is missing")
     parser.add_argument("--no-strict", action="store_true", help="Allow incomplete staging directories")
+    parser.add_argument("--exe-name", default="MaaPetit.exe", help="Expected main Windows executable filename")
     args = parser.parse_args()
 
     generate_and_sign(
@@ -758,6 +764,7 @@ def main() -> None:
         commit=args.commit or None,
         require_signature=args.require_signature or None,
         strict=not args.no_strict,
+        exe_name=args.exe_name,
     )
 
 

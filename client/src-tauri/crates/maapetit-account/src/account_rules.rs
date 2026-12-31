@@ -94,7 +94,7 @@ pub(super) fn multi_account_stats_enabled_in(root: &Path) -> bool {
 }
 
 pub(super) fn read_multi_account_stats(root: &Path) -> Result<bool, String> {
-    let cfg_path = root.join("config/mxu-MaaPetit.json");
+    let cfg_path = maapetit_storage::resolve_mxu_config_path(root);
     let doc = read_json(&cfg_path).map_err(|error| unread("客户端设置", error))?.unwrap_or_default();
     Ok(doc.get("settings")
         .and_then(|s| s.get("multiAccountStats"))

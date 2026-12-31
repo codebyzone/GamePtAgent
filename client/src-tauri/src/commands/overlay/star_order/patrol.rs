@@ -109,7 +109,8 @@ fn exhausted(config: &std::path::Path, day: &str) -> bool {
 pub(super) fn basic() -> Outcome {
     if maapetit_storage::get_app_data_dir().is_ok_and(|root| {
         let dir = root.join("config");
-        let config = maapetit_storage::read_json(&dir.join("mxu-MaaPetit.json")).ok().flatten();
+        let cfg_path = maapetit_storage::resolve_mxu_config_path(&root);
+        let config = maapetit_storage::read_json(&cfg_path).ok().flatten();
         let server = config.as_ref().map(maapetit_config::game_server);
         let day = maapetit_game_time::game_day(chrono::Utc::now(), server);
         exhausted(&dir, &day)

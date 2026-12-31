@@ -73,22 +73,43 @@ def _macos_running():
     return False
 
 
+_RESERVED_WIN_EXES = {"maapetitd.exe", "uninstall.exe"}
+
+
+def _windows_app_exe_names(root: Path | None = None) -> list[str]:
+    base = root if root is not None else shared.ROOT
+    names: list[str] = ["MaaPetit.exe"]
+    seen = {"maapetit.exe"}
+    try:
+        for entry in sorted(base.glob("*.exe")):
+            lower = entry.name.lower()
+            if entry.is_file() and lower not in _RESERVED_WIN_EXES and lower not in seen:
+                seen.add(lower)
+                names.append(entry.name)
+    except OSError:
+        pass
+    return names
+
+
 def running():
     """Whether the app holds the config. Unknown counts as running, so writes stay safe."""
     if os.name == "nt":
-        try:
-            # tasklist can use the Windows code page even in Python's UTF-8 mode.
-            # Only the ASCII image name is needed, so keep the output as bytes.
-            res = subprocess.run(
-                ["tasklist", "/FI", "IMAGENAME eq MaaPetit.exe", "/NH"],
-                capture_output=True, timeout=10,
-                creationflags=subprocess.CREATE_NO_WINDOW,
-            )
-        except (OSError, subprocess.SubprocessError):
-            return True
-        if res.returncode != 0 or not res.stdout:
-            return True
-        return b"maapetit.exe" in res.stdout.lower()
+        for exe_name in _windows_app_exe_names():
+            try:
+                # tasklist can use the Windows code page even in Python's UTF-8 mode.
+                # Only the ASCII image name is needed, so keep the output as bytes.
+                res = subprocess.run(
+                    ["tasklist", "/FI", f"IMAGENAME eq {exe_name}", "/NH"],
+                    capture_output=True, timeout=10,
+                    creationflags=subprocess.CREATE_NO_WINDOW,
+                )
+            except (OSError, subprocess.SubprocessError):
+                return True
+            if res.returncode != 0 or not res.stdout:
+                return True
+            if exe_name.lower().encode("ascii", errors="ignore") in res.stdout.lower():
+                return True
+        return False
     if sys.platform.startswith("linux"):
         return _linux_running()
     if sys.platform == "darwin":
@@ -228,12 +249,13 @@ def _discard_file(path: Path):
 def save_config(config):
     """Back up, then replace in one step, so a failure leaves the old file intact."""
     shared.BACKUPS.mkdir(parents=True, exist_ok=True)
-    backup = shared.BACKUPS / f"mxu-MaaPetit-{datetime.now():%Y%m%d-%H%M%S}-{uuid4().hex[:6]}.json"
+    prefix = shared.CONFIG.stem if shared.CONFIG.stem.startswith("mxu-") else "mxu-MaaPetit"
+    backup = shared.BACKUPS / f"{prefix}-{datetime.now():%Y%m%d-%H%M%S}-{uuid4().hex[:6]}.json"
     previous = read_json(shared.CONFIG)
     _remove_legacy_webhooks(previous)
     _prepare_backup(previous)
     # Same-second suffixes are random. Reserve the current rollback even if the clock went back.
-    history = [p for p in shared.BACKUPS.glob("mxu-MaaPetit-*.json") if p != backup]
+    history = [p for p in shared.BACKUPS.glob(f"{prefix}-*.json") if p != backup]
     if len(history) >= shared.MAX_BACKUPS:
         history.sort(key=lambda p: (p.lstat().st_mtime_ns, p.name), reverse=True)
     with ExitStack() as rollback:
